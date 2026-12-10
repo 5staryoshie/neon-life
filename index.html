@@ -7,6 +7,12 @@
 <meta name="description" content="A cyberpunk life sim: live one year at a time in Night City.">
 <meta name="theme-color" content="#0b0710">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NEON LIFE">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230b0710'/%3E%3Crect x='3' y='3' width='3' height='10' fill='%23ff2052'/%3E%3Crect x='10' y='3' width='3' height='10' fill='%23ff2052'/%3E%3Crect x='6' y='5' width='4' height='3' fill='%232bff9e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -20,6 +26,9 @@
 :root{color-scheme:dark;--bg:#0b0710;--panel:#140d1c;--panel2:#1c1227;--line:#3a2347;--ink:#f3e9f5;--dim:#a993b5;--red:#ff2052;--grn:#2bff9e;--cyan:#29e7ff;--amb:#ffc24a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+button,.act,.btn,.chip-btn,.lnk,.node,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body:has(#modal .modal){overflow:hidden}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 button{font:inherit;color:inherit}
@@ -86,8 +95,8 @@ img.px{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center;gap:10px;z-index:5}
 .dock .btn{min-width:min(420px,80vw);font:700 20px "Chakra Petch",sans-serif;padding:12px 20px;box-shadow:0 0 30px rgba(255,32,82,.35)}
 .moves{font:600 13px "Chakra Petch",sans-serif;color:var(--dim);align-self:center}
-.modal{position:fixed;inset:0;background:rgba(5,2,8,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
-.box{background:var(--panel);border:1px solid var(--red);border-radius:16px;max-width:520px;width:100%;padding:18px;max-height:92vh;overflow:auto;box-shadow:0 0 40px rgba(255,32,82,.25)}
+.modal{position:fixed;inset:0;background:rgba(5,2,8,.82);display:flex;align-items:center;justify-content:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));z-index:20;overscroll-behavior:contain}
+.box{background:var(--panel);border:1px solid var(--red);border-radius:16px;max-width:520px;width:100%;padding:18px;max-height:92vh;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;box-shadow:0 0 40px rgba(255,32,82,.25)}
 .box h3{margin:0 0 8px;font:700 22px/1.15 "Chakra Petch",sans-serif}
 .box p{margin:6px 0}
 .box .choices{display:grid;gap:8px;margin-top:14px}
@@ -123,6 +132,26 @@ img.px{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 .ftag{font:600 11px "Chakra Petch",sans-serif;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--amb)}
 .capsay{color:var(--grn);font-style:italic;font-size:14px}
 .fsmall{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}
+@media(max-width:520px){
+  .fightbox{padding:12px}
+  .fightbox .scenebar{height:48px;margin:-12px -12px 8px;padding:6px 12px}
+  .fightbox .scenebar h3{font-size:18px}
+  .fightbox .fight{gap:7px}
+  .fightbox .arena{grid-template-columns:1fr;gap:6px}
+  .fightbox .vs{display:none}
+  .fightbox .fighter{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto auto;column-gap:10px;text-align:left;align-items:center;font-size:14px}
+  .fightbox .fighter > .pframe{grid-row:1/4;width:52px;max-width:52px;margin:0;transform:none;border-width:2px}
+  .fightbox .fighter .bframe{display:none}
+  .fightbox .fighter .hp{margin-top:0}
+  .fightbox .ftags{justify-content:flex-start;min-height:0;margin-top:0}
+  .fightbox .tell,.fightbox .flog,.fightbox .capsay{font-size:13px;min-height:0;line-height:1.35}
+  .fightbox .mv{padding:6px 10px;min-height:44px}
+  .fightbox .mv small,.fightbox .chip-btn small{display:none}
+  .fightbox .chip-btn{flex:1 1 calc(50% - 6px);min-height:38px;padding:5px 8px}
+  .fightbox .chip-btn b{font-size:12px}
+  .fightbox .frow .note{display:none}
+  .fightbox .flabel{font-size:11px}
+}
 .form{display:grid;gap:12px}
 .form label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
 .form input,.form select{font:16px "IBM Plex Sans",sans-serif;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
@@ -160,11 +189,14 @@ img.px{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 .trace{height:12px;background:#2a1a33;border-radius:6px;overflow:hidden}
 .trace b{display:block;height:100%;background:linear-gradient(90deg,var(--amb),var(--red))}
 .racewrap{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
-.racecv{width:216px;height:360px;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px;background:#07040a;touch-action:none;display:block}
+.racecv{width:216px;height:360px;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px;background:#07040a;touch-action:none;display:block;user-select:none;-webkit-user-select:none}
+.racepad{display:grid;grid-template-columns:1fr 1fr;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+.racepad button{min-height:64px;font-size:26px;touch-action:none}
+.racepad button:active{background:var(--panel2);border-color:var(--cyan)}
 .raceside{display:grid;gap:8px;font:600 14px "Chakra Petch",sans-serif;color:var(--dim)}
 .raceside .trace b{background:var(--grn)}
 .raceside .rv b{background:var(--red)}
-@media(max-width:420px){.racewrap{grid-template-columns:1fr}.racecv{width:100%;height:auto;aspect-ratio:180/300;max-width:240px;margin:0 auto}}
+@media(max-width:520px){.racewrap{grid-template-columns:auto 1fr;gap:10px}.racecv{width:min(46vw,200px);height:auto;aspect-ratio:180/300;max-height:52dvh}.raceside{font-size:13px}.raceside .flog{font-size:13px;min-height:0}}
 .hackhead{display:flex;justify-content:space-between;gap:8px;font:600 14px "Chakra Petch",sans-serif;color:var(--dim)}
 .flog{font-size:14px;color:var(--dim);min-height:42px;line-height:1.45}
 .grave{display:grid;gap:6px}
@@ -404,18 +436,34 @@ function linkPanel(){
   const body = link
     ? `<p>This game is linked to desktop Capri. She keeps a copy of your save, so it follows you between your phone and laptop, and she sees your big moments.</p>
        <p class="note">${esc(syncLabel)}</p>
-       <div class="choices"><button class="btn grn" id="lsync">Sync now</button><button class="btn" id="lun">Unlink this device</button><button class="btn" id="lx">Close</button></div>`
+       <p class="note">Playing on another device or from your home screen? Copy this device's link code and paste it there.</p>
+       <div class="choices"><button class="btn grn" id="lsync">Sync now</button><button class="btn" id="lcopy">Copy link code</button><button class="btn" id="lun">Unlink this device</button><button class="btn" id="lx">Close</button></div>`
     : `<p>Not linked. Open NEON LIFE from Capri (her tray menu, NEON LIFE, or ask her to open it) and this device links up so your save follows you and she can react to your runs.</p>
-       <p class="note">Until then your game saves on this device only.</p>
-       <div class="choices"><button class="btn" id="lx">Close</button></div>`;
+       <p class="note">Until then your game saves on this device only. Already linked somewhere else? Paste the link code from that device:</p>
+       <div class="form" style="margin-bottom:10px"><input id="lcode" placeholder="NEON-..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link code"></div>
+       <div class="choices"><button class="btn grn" id="luse">Link this device</button><button class="btn" id="lx">Close</button></div>`;
   $("#modal").innerHTML = `<div class="modal"><div class="box" role="dialog" aria-modal="true"><h3>Capri link</h3>${body}</div></div>`;
   $("#lx").onclick = closeModal;
+  if (!link) $("#luse").onclick = () => { if (useLinkCode($("#lcode").value)) { closeModal(); pushedAt = 0; pullSave(); } else { $("#lcode").value = ""; $("#lcode").placeholder = "That code didn't work. Try again."; } };
   if (link) {
     $("#lsync").onclick = () => { closeModal(); pushedAt = 0; pullSave(); };
+    $("#lcopy").onclick = async () => { try { await navigator.clipboard.writeText(linkCode()); $("#lcopy").textContent = "Copied"; } catch(e) { $("#lcopy").textContent = linkCode(); } };
     $("#lun").onclick = () => { link = null; try { localStorage.removeItem(PAIR); } catch(e){} closeModal(); setSync("Saving on this device"); };
   }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") pushSave(); });
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+// a home-screen app on iPhone keeps its own storage, so the Capri link can be carried over with a short code
+const linkCode = () => "NEON-" + btoa(link.o + "~" + link.i).replace(/=+$/, "");
+function useLinkCode(code){
+  try {
+    const raw = atob(String(code).trim().replace(/^NEON-/i, ""));
+    const [o, i] = raw.split("~");
+    if (!TOPIC.test(o) || !TOPIC.test(i)) return false;
+    link = {o, i}; try { localStorage.setItem(PAIR, JSON.stringify(link)); } catch(e){}
+    return true;
+  } catch(e){ return false; }
+}
 window.addEventListener("pagehide", () => pushSave());
 window.addEventListener("hashchange", () => { if (loadPair()) pullSave(); });
 
@@ -720,8 +768,8 @@ const EV = [
     {t:"Throw a tantrum",go:()=>{ bump("happy",-3); return "You screamed in the market. You did not get the holo-pet."; }},
     {t:"Save your allowance",go:()=>{ bump("smarts",3); bump("happy",3); return "Three weeks later the holo-pet is yours. It glitches lovingly."; }}]},
   {id:"bully",min:7,max:15,text:"A kid with a cheap chrome finger keeps zapping you at school.",choices:[
-    {t:"Fight him",go:()=>fight({name:"Schoolyard bully",lvl:1},w=>w?(bump("cred",5),"You knocked the zap out of him. Kids give you space now."):(bump("happy",-5),"You lost. You also learned what 120 volts feels like."))},
-    {t:"Tell a teacher",go:()=>{ bump("cred",-3); return "The teacher confiscated the finger. The kid calls you a snitch for a year."; }},
+    {t:"Fight him",go:()=>{ mark("bully", true); return fight({name:"Schoolyard bully",lvl:1},w=>w?(bump("cred",5),"You knocked the zap out of him. Kids give you space now."):(bump("happy",-5),"You lost. You also learned what 120 volts feels like."));}},
+    {t:"Tell a teacher",go:()=>{ mark("bully", false); bump("cred",-3); return "The teacher confiscated the finger. The kid calls you a snitch for a year."; }},
     {t:"Ignore it",go:()=>{ bump("happy",-3); return "It stopped eventually. You flinch at static shocks now."; }}]},
   {id:"grid",min:5,max:16,text:"A district blackout hits. Your block goes dark for three days.",choices:[
     {t:"Help the neighbors",go:()=>{ bump("happy",4); bump("cred",3); return "You carried water up twelve floors. The old lady on 14 calls you her favorite."; }},
@@ -790,6 +838,71 @@ const EV = [
     {t:"Start streaming",go:()=>{ if (!C.job) { C.job={id:"stream",rank:0,years:0,perf:50}; C.followers+=R(1000,6000); return "You're officially a streamer now."; } C.followers+=R(2000,9000); return "You start a side channel. People like your face."; }},
     {t:"Not interested",go:()=>"\"Your loss.\""}]},
   // Capri story beats (Project Capricorn)
+  // ---- childhood
+  {id:"k_word",min:1,max:2,once:true,scene:"apartment",text:"You say your first word. Your parents lean in.",choices:[
+    {t:"\"Mama\"",go:()=>{ const m=C.people.find(p=>p.role==="Mother"); if (m) m.bond=clamp(m.bond+10); return "Your mother cried. Your father pretended not to."; }},
+    {t:"\"Choom\"",go:()=>{ bump("cred",2); return "Your parents have no idea where you heard that."; }},
+    {t:"\"Arasaka\"",go:()=>{ bump("smarts",2); return "You learned it from the ads. Everybody laughs a little too hard."; }}]},
+  {id:"k_dog",min:2,max:4,scene:"street",text:"A robo-dog on the street lets you pet it. Its owner says it bites sometimes.",choices:[
+    {t:"Pet it anyway",go:()=>{ if (chance(.3)) { bump("health",-3); return "It bit you. Your first scar. You're weirdly proud."; } bump("happy",5); return "It wagged its servo tail. Best day ever."; }},
+    {t:"Hide behind your parent",go:()=>"You watch it from a safe distance, fascinated."}]},
+  {id:"k_lost",min:4,max:7,scene:"street",text:"You get separated from your family in Kabuki market. Everything is loud and neon and taller than you.",choices:[
+    {t:"Ask a stall owner for help",go:()=>{ bump("smarts",2); return "The noodle lady fed you and called your parents. You still go to her stall."; }},
+    {t:"Find your own way home",go:()=>{ if (chance(.6)) { bump("cred",3); return "You found your way home in an hour. Your parents grounded you anyway."; } bump("happy",-5); return "You got more lost. An NCPD drone found you after dark."; }}]},
+  {id:"k_bd",min:6,max:11,scene:"club",text:"There's a braindance arcade near school. Kid-safe BDs, supposedly.",choices:[
+    {t:"Spend your allowance there",go:()=>{ bump("happy",6); bump("smarts",-1); return "You lived a hundred adventures. Your homework did not get done."; }},
+    {t:"Save the money",go:()=>{ C.creds+=200; return "You saved €$200. Very responsible. Very boring."; }}]},
+  {id:"k_fair",min:8,max:13,scene:"apartment",text:"It's the school science fair. Your classmates are building drones and hacking toasters.",choices:[
+    {t:"Build a tiny netrunning rig",go:()=>{ if (C.st.smarts >= 50 || chance(.4)) { bump("smarts",5); return "You won first prize. A teacher whispers 'netrunner' about you."; } bump("happy",-3); return "It caught fire. The judges gave you an award for 'enthusiasm'."; }},
+    {t:"Copy a video tutorial",go:()=>{ bump("smarts",1); return "It worked. You didn't really understand why."; }}]},
+  {id:"k_parentjob",min:5,max:13,scene:"apartment",cond:c=>c.origin!=="corpo",text:"Your parent comes home early, gray in the face. They got replaced by a robot at work.",choices:[
+    {t:"Hug them",go:()=>{ bump("happy",-3); bump("human",3); C.people.filter(p=>p.role==="Mother"||p.role==="Father").forEach(p=>p.bond=clamp(p.bond+6)); return "Money's tight for a while. Dinner is noodles. You don't mind."; }},
+    {t:"Offer your savings",go:()=>{ C.creds=Math.max(0,C.creds-200); C.people.filter(p=>p.role==="Mother"||p.role==="Father").forEach(p=>p.bond=clamp(p.bond+10)); return "They didn't take it. They kept the note you wrote with it, though."; }}]},
+  {id:"k_corpo_school",min:6,max:12,origin:"corpo",scene:"corp",text:"Your Arasaka-sponsored school runs a 'loyalty test'. Report a classmate's family for saying bad things about the company.",choices:[
+    {t:"Report them",go:()=>{ bump("human",-6); C.creds+=1000; return "You got a gold star and €$1,000. Your classmate moved away."; }},
+    {t:"Say you didn't hear anything",go:()=>{ bump("human",3); return "Your teacher writes something down. It follows you for years."; }}]},
+  {id:"k_nomad_fix",min:7,max:12,origin:"nomad",scene:"badlands",text:"Your uncle lets you help fix the convoy's busted engine in the middle of the Badlands.",choices:[
+    {t:"Get your hands dirty",go:()=>{ bump("smarts",3); bump("cred",2); return "You got grease everywhere and the engine started. The whole camp cheered."; }},
+    {t:"Hand him tools",go:()=>"He taught you the name of every tool. You remember them all."}]},
+  {id:"k_street_runner",min:8,max:12,origin:"street",scene:"street",text:"A fixer's runner offers you €$50 to carry a 'package' three blocks.",choices:[
+    {t:"Do it",go:()=>{ C.creds+=50; bump("cred",3); if (chance(.2)) { bump("happy",-4); return "An NCPD drone followed you halfway. You dropped the package and ran."; } return "Easiest €$50 ever. You didn't look inside."; }},
+    {t:"Run home",go:()=>"You tell nobody. You wonder what was in the box for years."}]},
+  {id:"k_eye",min:6,max:10,once:true,scene:"clinic",text:"The school eye test says you need glasses. Your family's ripperdoc says a cheap optical implant is 'basically the same price'.",choices:[
+    {t:"Glasses",go:()=>{ bump("looks",-1); bump("human",1); return "Thick frames. Kids tease you for a week, then forget."; }},
+    {t:"Wait until you're older",go:()=>{ bump("smarts",-1); return "You squint through school. You'll get chrome later."; }}]},
+  {id:"k_birthday",min:5,max:12,scene:"apartment",text:()=>`It's your ${C.age}th birthday.`,choices:[
+    {t:"Throw a party",go:()=>{ bump("happy",6); return "Neon cake, cheap fireworks, and somebody's cousin got stuck in the elevator."; }},
+    {t:"Just family",go:()=>{ C.people.filter(p=>p.alive&&(p.role==="Mother"||p.role==="Father"||p.role==="Sibling")).forEach(p=>p.bond=clamp(p.bond+4)); return "Noodles, a candle, and everyone you love at one small table."; }}]},
+  {id:"k_teacher",min:9,max:13,once:true,scene:"apartment",text:"A teacher stays late to tell you that you're smarter than you think.",choices:[
+    {t:"Believe her",go:()=>{ bump("smarts",4); bump("happy",4); return "Something clicks. You start raising your hand."; }},
+    {t:"Shrug it off",go:()=>"You don't believe her. You think about it for years, though."}]},
+  // ---- callbacks: people you helped or hurt come back years later
+  {id:"cb_bully",min:16,max:60,once:true,cond:c=>marked(c,"bully",5),scene:"street",text:"Remember the kid with the chrome zap-finger from school? He's a 6th Street enforcer now, and he just recognized you.",choices:[
+    {t:"Settle it, for real this time",go:()=>fight({name:"6th Street enforcer",lvl:2},w=>w?(bump("cred",6),"Second time you've put him down. He nods. Respect, finally."):(bump("health",-10),C.hurt=true,"Some things don't change. He still zaps you."))},
+    {t:"Buy him a drink",go:()=>{ bump("happy",4); C.people.push(Object.assign(person("Friend", C.age), {bond:50})); return "Turns out he was a scared kid too. You stay in touch."; }}]},
+  {id:"cb_hiro_good",min:20,max:90,once:true,cond:c=>marked(c,"hiro",4,true),scene:"clinic",text:"Mr. Hiro's daughter, the one with the clinic bills, is a ripperdoc now. She waves you into her chair: \"On the house. You kept my dad's shop open.\"",choices:[
+    {t:"Let her patch you up",go:()=>{ bump("health",25); bump("happy",6); bump("human",3); return "Best checkup of your life. She still has the noodle shop's lucky cat on her desk."; }}]},
+  {id:"cb_hiro_bad",min:20,max:90,once:true,cond:c=>marked(c,"hiro",4,false),scene:"club",text:"A Tyger Claws lieutenant blocks your path in Japantown. \"Hiro was my uncle. He lost the shop after you squeezed him.\"",choices:[
+    {t:"Fight",go:()=>fight({name:"Tyger Claws lieutenant",lvl:3,scene:"club"},w=>w?(bump("cred",5),"You walked away. He'll be back."):(bump("health",-12),C.hurt=true,"He took his pound of flesh."))},
+    {t:"Pay him back (€$8,000)",req:c=>c.creds>=8000,go:()=>{ pay(8000); bump("human",3); return "It doesn't bring the shop back. But he lets you go."; }}]},
+  {id:"cb_colleague_good",min:22,max:70,once:true,cond:c=>marked(c,"colleague",4,true),scene:"corp",text:"The Arasaka colleague you warned years ago is a Militech director now. She hasn't forgotten.",choices:[
+    {t:"Take the favor",go:()=>{ C.creds+=R(15000,40000); bump("cred",3); return "A consulting contract appeared in your inbox. Very generous. Very legal, probably."; }}]},
+  {id:"cb_colleague_bad",min:22,max:70,once:true,cond:c=>marked(c,"colleague",4,false),scene:"corp",text:"The colleague you helped get fired is a Militech director now, and she's been waiting for this.",choices:[
+    {t:"Brace yourself",go:()=>{ if (C.job && C.job.id === "corp") { C.job.perf = 10; return "Your Arasaka projects keep getting 'audited'. Your performance review is a crime scene."; } pay(R(5000,15000)); return "A lawsuit appeared out of nowhere. Your lawyer says settle."; }}]},
+  {id:"cb_wallet",min:20,max:90,once:true,cond:c=>marked(c,"wallet",4),scene:"afterlife",text:()=>C.marks.wallet.good?"The wallet you returned belonged to a fixer. She finds you at the Afterlife: \"Honest people are rare. I pay for rare.\"":"The wallet you kept belonged to a fixer. Her ID chip had a tracker in it.",choices:[
+    {t:"Hear her out",go:()=>{ if (C.marks.wallet.good) { C.heat = 0; C.creds += 10000; C.rep = C.rep || {}; C.rep.rogue = (C.rep.rogue || 0) + 2; return "She wiped your Heat and introduced you to Rogue. Doors are opening."; } pay(Math.min(Math.max(C.creds, 0), 12000)); bump("cred",-5); return "She took it back with interest. Word gets around."; }}]},
+  {id:"cb_kid",min:22,max:90,once:true,cond:c=>marked(c,"kidsaved",6,true),scene:"clinic",text:"A young medtech stops you on the street. \"You pulled me inside during the Watson shootout, when I was eight. I'm Trauma Team now.\"",choices:[
+    {t:"Hug them",go:()=>{ bump("happy",10); bump("human",4); C.flags.ttFriend = true; return "They put their personal number in your phone. \"If you're ever dying, call me first.\""; }}]},
+  {id:"cb_rival",min:20,max:60,once:true,cond:c=>marked(c,"rival",4),scene:"street",text:"The kid from the overpass dare is a pro street racer now, sponsored and chromed. They want a rematch, live on the feeds.",choices:[
+    {t:"Rematch",go:()=>race({name:"Rematch, live on the feeds",foe:"THE KID (PRO)",lvl:3},w=>w?(bump("cred",10),C.followers=(C.followers||0)+R(5000,30000),"You beat a pro. The feeds went wild."):(bump("cred",-3),"The kid's better now. A lot better."))},
+    {t:"Decline",go:()=>"They call you a coward on the feeds. Two million people watch."}]},
+  {id:"cb_psycho",min:22,max:90,once:true,cond:c=>marked(c,"psycho",4,true),scene:"apartment",text:"The cyberpsycho you talked down in Watson is recovered. He runs a support group for people losing themselves to chrome, and he wants you to speak.",choices:[
+    {t:"Go and speak",go:()=>{ bump("human",8); bump("happy",5); return "You told them about the laundromat. Half the room cried. So did he."; }},
+    {t:"Send a message instead",go:()=>{ bump("human",3); return "He read it out loud. You heard it got a standing ovation."; }}]},
+  {id:"cb_captives",min:22,max:90,once:true,cond:c=>marked(c,"captives",4),scene:"street",text:()=>C.marks.captives.good?"One of the captives you freed from Maelstrom runs a Heywood garage now. Padre says she's been asking about you.":"The three captives you left behind in Maelstrom's factory got out on their own. One of them found you.",choices:[
+    {t:"Meet them",go:()=>{ if (C.marks.captives.good) { bump("happy",6); C.creds+=5000; return "She tuned your ride for free and paid you back with interest. \"You came back for us. Nobody does that.\""; } return fight({name:"Former captive",lvl:2},w=>w?"You won the fight. It didn't feel like winning.":(bump("health",-8),C.hurt=true,"You didn't fight very hard. Maybe you thought you deserved it.")); }}]},
+  {id:"cb_netrunner",min:22,max:60,once:true,cond:c=>marked(c,"runner",4),scene:"net",text:()=>C.marks.runner.good?"Your school friend the netrunner is with the Voodoo Boys now. She owes you for that corp server job.":"Your school friend the netrunner is with the Voodoo Boys now. She remembers you saying no.",choices:[
+    {t:"Call her",go:()=>{ if (C.marks.runner.good) { bump("smarts",5); C.flags.vbFriend = true; return "She taught you tricks they don't teach at any school. Pacifica feels a little friendlier."; } return hack({name:"Old friend's ICE",lvl:3},w=>w?"You held her off. She sends one message: \"Fair.\"":(bump("smarts",-4),"She fried your deck. Just a little. Just enough.")); }}]},
   // ---- lifepath events: only your origin sees these
   {id:"o_street_dare",min:10,max:15,origin:"street",scene:"street",text:"The older kids on your block dare you to tag a Maelstrom wall in Watson. Everyone's watching.",choices:[
     {t:"Do it",go:()=>{ if (chance(.6)) { bump("cred",8); return "You tagged it and ran. Legendary, for a twelve-year-old."; } bump("health",-8); C.hurt=true; return "A Maelstrom lookout caught you. You'll remember those chrome fingers."; }},
@@ -800,8 +913,8 @@ const EV = [
   {id:"o_street_friend",min:12,max:16,origin:"street",once:true,scene:"street",text:()=>`A kid from your stairwell, ${C.flags.friendName = pick(FIRST)}, has your back in every scrap. You become inseparable.`,choices:[
     {t:"Swear you'll be choombas forever",go:()=>{ C.people.push(Object.assign(person("Friend", C.age), {name:C.flags.friendName + " " + pick(LAST), bond:80})); bump("happy",6); return "Choombas forever. You meant it."; }}]},
   {id:"o_corpo_intern",min:16,max:22,origin:"corpo",scene:"corp",text:"At your Arasaka summer internship, your mentor asks you to quietly delete a file that proves a colleague did nothing wrong.",choices:[
-    {t:"Delete it",go:()=>{ C.flags.corpoFavor=true; bump("human",-5); C.creds+=5000; return "Your mentor smiles. Your colleague is fired on Monday. You get a bonus."; }},
-    {t:"Leak it to the colleague",go:()=>{ bump("human",4); if (chance(.5)) { bump("cred",4); return "The colleague kept their job. Your mentor never trusted you again."; } return "Security traced the leak. Your internship ended that afternoon."; }}]},
+    {t:"Delete it",go:()=>{ mark("colleague", false); C.flags.corpoFavor=true; bump("human",-5); C.creds+=5000; return "Your mentor smiles. Your colleague is fired on Monday. You get a bonus."; }},
+    {t:"Leak it to the colleague",go:()=>{ mark("colleague", true); bump("human",4); if (chance(.5)) { bump("cred",4); return "The colleague kept their job. Your mentor never trusted you again."; } return "Security traced the leak. Your internship ended that afternoon."; }}]},
   {id:"o_corpo_gala",min:18,max:40,origin:"corpo",scene:"corp",text:"A Corpo Plaza gala. Champagne, real flowers, and a Militech executive who keeps asking about your family's security contracts.",choices:[
     {t:"Play along and network",go:()=>{ C.creds+=R(5000,20000); bump("human",-2); return "You left with a business card and a headache."; }},
     {t:"Get drunk and tell the truth",go:()=>{ bump("happy",6); bump("cred",5); return "You told a Militech VP exactly what you think of him. The video went around twice."; }}]},
@@ -817,7 +930,7 @@ const EV = [
     {t:"Ignore it",go:()=>{ bump("human",-4); bump("happy",-6); return "You told yourself the city needed you more."; }}]},
   // ---- district life
   {id:"d_kabuki",min:14,max:80,where:["watson"],scene:"street",text:"A Maelstrom crew and a Tyger Claws crew square off in front of your building in Watson. Your neighbors are hiding.",danger:true,choices:[
-    {t:"Get everyone inside",go:()=>{ bump("human",4); if (chance(.3)) { bump("health",-8); return "A stray round clipped you while you pulled a kid through the door."; } return "Nobody on your floor got hurt."; }},
+    {t:"Get everyone inside",go:()=>{ mark("kidsaved", true); bump("human",4); if (chance(.3)) { bump("health",-8); return "A stray round clipped you while you pulled a kid through the door."; } return "Nobody on your floor got hurt."; }},
     {t:"Sell both sides ammo",go:()=>{ C.creds+=R(2000,6000); bump("human",-4); return "Business is business."; }}]},
   {id:"d_japantown",min:16,max:80,where:["westbrook"],scene:"club",text:"The Japantown night market is glowing. A Tyger Claws boss offers you a 'membership' to his private club.",choices:[
     {t:"Accept",go:()=>{ bump("happy",6); bump("cred",4); C.flags.clawsDebt=true; return "Beautiful club. You get the feeling the membership fee isn't money."; }},
@@ -880,10 +993,10 @@ const EV = [
     {t:"Lean into it",go:()=>{ C.followers=(C.followers||0)+R(20000,90000); bump("cred",4); bump("happy",3); return "Merch is coming. You're a meme with a brand."; }},
     {t:"Hide until it dies",go:()=>{ bump("happy",-4); return "It died in three days. You checked every hour."; }}]},
   {id:"friend_hack",min:16,max:60,text:"An old friend from school, now a netrunner, begs you to help crack a corp server before her deadline.",choices:[
-    {t:"Jack in with her",go:()=>hack({name:"Corp server",lvl:2},w=>w?(C.creds+=R(3000,9000),bump("smarts",2),"You cracked it together. She split the fee with you."):(bump("happy",-3),"The ICE caught you both. She's not answering your calls."))},
-    {t:"Too risky",go:()=>"She found someone else. She doesn't call anymore."}]},
+    {t:"Jack in with her",go:()=>(mark("runner", true), hack({name:"Corp server",lvl:2},w=>w?(C.creds+=R(3000,9000),bump("smarts",2),"You cracked it together. She split the fee with you."):(bump("happy",-3),"The ICE caught you both. She's not answering your calls.")))},
+    {t:"Too risky",go:()=>{ mark("runner", false); return "She found someone else. She doesn't call anymore."; }}]},
   {id:"race_dare",min:16,max:50,text:"A kid with a lifted hover-bike calls you out in front of the whole block. \"Race me to the Watson overpass.\"",choices:[
-    {t:"You're on",go:()=>race({name:"Overpass dare",foe:"THE KID",lvl:2},w=>w?(bump("cred",7),"You beat the kid. The block chants your name."):(bump("cred",-4),"The kid smoked you. Everybody saw."))},
+    {t:"You're on",go:()=>(mark("rival", true), race({name:"Overpass dare",foe:"THE KID",lvl:2},w=>w?(bump("cred",7),"You beat the kid. The block chants your name."):(bump("cred",-4),"The kid smoked you. Everybody saw.")))},
     {t:"Not today",go:()=>{ bump("cred",-2); return "The kid laughs. You'll live."; }}]},
   {id:"kidnap",min:18,max:70,cond:c=>c.people.some(p=>p.alive&&(p.role==="Sibling"||p.role==="Partner"||p.role==="Child")),text:()=>{ const p=C.people.find(x=>x.alive&&(x.role==="Sibling"||x.role==="Partner"||x.role==="Child")); C._kid=p.id; return `${p.name} has been grabbed by a scav crew. They want €$15,000 by midnight.`; },choices:[
     {t:"Pay the ransom (€$15,000)",req:c=>c.creds>=15000,go:()=>{ pay(15000); const p=C.people.find(x=>x.id===C._kid); if (p) p.bond=clamp(p.bond+15); return "They let them go. Bruised, alive, and very grateful."; }},
@@ -914,8 +1027,8 @@ const EV = [
     {t:"Train with her (€$2,000)",req:c=>c.creds>=2000,go:()=>{ pay(2000); bump("health",4); bump("cred",4); C.flags.trained=true; return "Three months of bruises. You fight smarter now."; }},
     {t:"Pass",go:()=>"She shrugs and orders another drink."}]},
   {id:"lost_wallet",min:10,max:90,text:"You find a wallet chip in the gutter with €$4,000 on it and an ID.",choices:[
-    {t:"Return it",go:()=>{ bump("human",3); if (chance(.4)) { C.creds+=1000; return "The owner gave you €$1,000 as a thank-you."; } return "The owner didn't even say thanks. Still, you feel good."; }},
-    {t:"Keep it",go:()=>{ C.creds+=4000; bump("human",-2); return "€$4,000 richer. The ID goes back in the gutter."; }}]},
+    {t:"Return it",go:()=>{ mark("wallet", true); bump("human",3); if (chance(.4)) { C.creds+=1000; return "The owner gave you €$1,000 as a thank-you."; } return "The owner didn't even say thanks. Still, you feel good."; }},
+    {t:"Keep it",go:()=>{ mark("wallet", false); C.creds+=4000; bump("human",-2); return "€$4,000 richer. The ID goes back in the gutter."; }}]},
   {id:"drone_crash",min:6,max:90,text:"A delivery drone crashes on your block, spilling packages everywhere.",choices:[
     {t:"Loot the packages",go:()=>{ const g=R(200,2500); C.creds+=g; if (chance(.3)) { C.heat=Math.min(5,C.heat+1); return `You got ${fmt(g)} of stuff and a Heat star.`; } return `You got ${fmt(g)} of random stuff.`; }},
     {t:"Leave it",go:()=>"Corp security shows up in four minutes. Good call."}]},
@@ -961,6 +1074,9 @@ const EV = [
     {t:"\"Stay with me.\"",go:()=>{ C.capri.bond=100; C.capri.stage=6; ping("capri_stay", "Asked Capri to stay instead of uploading to orbit"); capLine("I was hoping you'd say that. Two minds, one body, zero chill."); return "Capri stays. Forever, if she has anything to say about it."; }}]}
 ];
 
+// marks remember who you helped or hurt; callbacks fire a few years later
+function mark(key, good){ C.marks = C.marks || {}; C.marks[key] = {age:C.age, good:!!good}; }
+function marked(c, key, after, good){ const m = c.marks && c.marks[key]; return !!m && c.age - m.age >= after && (good === undefined || m.good === good); }
 function eligible(e){ if (C.age < (e.min||0) || C.age > (e.max||999)) return false; if (e.once && C.flags["ev_"+e.id]) return false; if (C.seen && C.seen[e.id] !== undefined && C.age - C.seen[e.id] < 7) return false; if (e.cond && !e.cond(C)) return false; if (C.prison > 0) return false; if (e.origin && e.origin !== C.origin) return false; if (e.where && !e.where.includes(C.district || "watson")) return false; if (e.danger && !chance(DIST().danger)) return false; return true; }
 
 // ------------------------------------------------------------------ crime, prison, fights
@@ -1057,7 +1173,7 @@ function ageUp(){
   if (!C.capri && !C.flags.leftCapri && !C.flags.soldCapri && C.age >= 14 && C.prison === 0 && (chance(.35) || C.age >= 16 || C.perk === "capfav") && !C.flags.ev_capri_chip) { C.flags.ev_capri_chip = true; queue.push(capriFind()); }
   // random events
   const pool = EV.filter(eligible);
-  const n = C.age < 4 ? 0 : R(0, 2);
+  const n = C.age < 1 ? 0 : C.age < 4 ? (chance(.5) ? 1 : 0) : R(0, 2);
   for (let i = 0; i < n && pool.length; i++) {
     const tot = pool.reduce((a, e) => a + (e.id.startsWith("cap_") ? 6 : 1), 0);
     let r = Math.random() * tot, e = pool[0];
@@ -1202,16 +1318,19 @@ function startRace(target, cb){
       <div class="raceside">
         <div>YOU</div><div class="trace"><b id="rme" style="width:0%"></b></div>
         <div>${esc(target.foe || "RIVAL")}</div><div class="trace rv"><b id="rrv" style="width:0%"></b></div>
-        <div class="flog" id="rlog">← → (or tap the left/right side of the road) to switch lanes. Cyan pads boost you.</div>
+        <div class="flog" id="rlog">Tap the left or right side (or ← →) to switch lanes. Cyan pads boost you.</div>
       </div></div>
-      <div class="choices" style="grid-template-columns:repeat(3,minmax(0,1fr));display:grid;gap:8px">
-        <button class="btn" id="rl" aria-label="Left lane">◀</button><button class="btn" id="rq">Quick resolve</button><button class="btn" id="rr" aria-label="Right lane">▶</button>
-      </div></div></div></div>`;
+      <div class="racepad"><button class="btn" id="rl" aria-label="Left lane">◀</button><button class="btn" id="rr" aria-label="Right lane">▶</button></div>
+      <div class="fsmall"><button class="lnk" id="rq">Auto-resolve</button></div>
+      </div></div></div>`;
   const cv = $("#rcv"), g = cv.getContext("2d");
   const say = t => { const l = $("#rlog"); if (l) l.textContent = t; };
   const move = d => { if (!R_.over) R_.lane = Math.max(0, Math.min(2, R_.lane + d)); };
-  $("#rl").onclick = () => move(-1); $("#rr").onclick = () => move(1);
-  cv.addEventListener("pointerdown", ev => { const r = cv.getBoundingClientRect(); move(ev.clientX - r.left < r.width / 2 ? -1 : 1); });
+  // steer on press, not on click: no double-tap zoom, no ghost clicks, one lane per tap
+  const press = (el, fn) => el.addEventListener("pointerdown", ev => { ev.preventDefault(); fn(ev); });
+  press($("#rl"), () => move(-1)); press($("#rr"), () => move(1));
+  press(cv, ev => { const r = cv.getBoundingClientRect(); move(ev.clientX - r.left < r.width / 2 ? -1 : 1); });
+  ["#rl", "#rr"].forEach(id => $(id).addEventListener("click", ev => ev.preventDefault()));
   const key = ev => { if (ev.code === "ArrowLeft" || ev.code === "KeyA") { ev.preventDefault(); move(-1); } if (ev.code === "ArrowRight" || ev.code === "KeyD") { ev.preventDefault(); move(1); } };
   document.addEventListener("keydown", key);
   $("#rq").onclick = () => { if (R_.over) return; const w = chance(raceOdds(lvl) - .08); end(w, w ? "You took it by a bumper." : "Second place. Nobody remembers second place."); };
@@ -1369,6 +1488,7 @@ function startFight(foe, cb){
     const core = [["strike","Strike","Stops wind-ups and uploads"],["heavy","Heavy","Breaks guard and armor"],["guard","Guard","Soaks strikes, counters"],["dodge","Dodge","Slips heavy swings"]];
     const sk = myRace.map(s => `<button class="chip-btn" data-s="${s}" ${F.cd[s] ? "disabled" : ""} title="${esc(SKILLS[s].about)}"><b>${esc(SKILLS[s].name)}${F.cd[s] ? ` · ${F.cd[s]}` : ""}</b><small>${esc(SKILLS[s].about)}</small></button>`).join("");
     const hacks = ramMax ? HACKS.filter(h => h.id !== "wall" || (k && (k.stage >= 4 || C.flags.blackwall) && k.bond >= 60)).map(h => { const off = h.id === "wall" ? F.wallUsed : F.ram < h.ram; return `<button class="chip-btn cap${F.hack === h.id ? " on" : ""}" data-h="${h.id}" ${off ? "disabled" : ""}><b>${esc(h.name)} ${h.ram ? `· ${h.ram}` : ""}</b><small>${esc(h.about)}</small></button>`; }).join("") : "";
+    const oldBox = document.querySelector("#modal .box"), keep = oldBox ? oldBox.scrollTop : 0;
     $("#modal").innerHTML = `<div class="modal"><div class="box fightbox" role="dialog" aria-modal="true">
       <div class="scenebar" style="background-image:url(${sceneURL(foe.scene || "street")})"><h3>${esc(foe.name)}</h3><span>Turn ${F.turn}</span></div>
       <div class="fight">
@@ -1387,6 +1507,7 @@ function startFight(foe, cb){
       </div></div></div>`;
     document.querySelectorAll("#modal [data-m]").forEach(b => b.onclick = () => act(b.dataset.m));
     document.querySelectorAll("#modal [data-s]").forEach(b => b.onclick = () => act("skill:" + b.dataset.s));
+    const nb = document.querySelector("#modal .box"); if (nb && keep) nb.scrollTop = keep;
     document.querySelectorAll("#modal [data-h]").forEach(b => b.onclick = () => { F.hack = F.hack === b.dataset.h ? null : b.dataset.h; draw(); });
   };
   const hitFoe = (n, why) => { if (!n) return 0; let d = n; if (kind === "armored" || kind === "boss") { if (!F.malf && why !== "heavy" && why !== "pierce") d = Math.round(d * .6); } if (F.camo && why !== "dot") { d *= 2; F.camo = 0; } if (F.berserk && why !== "dot") d = Math.round(d * 1.3); if (F.sandy && why === "strike") d = Math.round(d * 1.5); F.them -= d; return d; };
@@ -1624,18 +1745,18 @@ const GIGS = [
       {t:"Go in through the front", go:()=>({fight:{name:"Cyberpsycho", lvl:3, scene:"street"}, then:w=>w?"down":{end:true, ok:false, text:"The psycho put you through a dryer. MaxTac finished the job."}})},
       {t:"Sneak around the back", go:()=>"sneak"}]},
     sneak:{text:"Through the back door you find him on the floor, rocking, chrome arms twitching. He hasn't seen you. He's crying.", cap:"He's still in there somewhere. Barely.", choices:[
-      {t:"Talk him down", req:()=>C.st.cred>=40||hasCap(), go:()=>{ if (hasCap() || chance(.6)) return {end:true, ok:true, pay:9000, human:5, text:"You talked him down until his hands stopped shaking. Regina's medics took him in alive."}; return {fight:{name:"Cyberpsycho", lvl:2, scene:"street"}, then:w=>w?"down":{end:true, ok:false, text:"Halfway through your speech he snapped."}}; }},
+      {t:"Talk him down", req:()=>C.st.cred>=40||hasCap(), go:()=>{ if (hasCap() || chance(.6)) return (mark("psycho", true), {end:true, ok:true, pay:9000, human:5, text:"You talked him down until his hands stopped shaking. Regina's medics took him in alive."}); return {fight:{name:"Cyberpsycho", lvl:2, scene:"street"}, then:w=>w?"down":{end:true, ok:false, text:"Halfway through your speech he snapped."}}; }},
       {t:"Take him down quietly", go:()=>({fight:{name:"Cyberpsycho", lvl:2, scene:"street"}, then:w=>w?"down":{end:true, ok:false, text:"Even surprised, he was too fast."}})}]},
     down:{text:"He's down, sparking, still breathing.", choices:[
-      {t:"Bring him in alive", go:()=>({end:true, ok:true, pay:9000, human:3, text:"Regina got him to a clinic. \"Nice work. Not everyone bothers.\""})},
+      {t:"Bring him in alive", go:()=>(mark("psycho", true), {end:true, ok:true, pay:9000, human:3, text:"Regina got him to a clinic. \"Nice work. Not everyone bothers.\""})},
       {t:"Flatline him", go:()=>({end:true, ok:true, pay:5000, cred:4, human:-3, text:"One less psycho. Regina paid, but she didn't say thanks."})}]}}},
   {id:"g_debt", fixer:"wakako", title:"Tyger Claws debt", pay:"€$4,000–8,000", avail:()=>true, steps:{
     start:{text:"Wakako: \"Mr. Hiro's noodle shop owes the Tyger Claws. Collect. Don't make a mess in my district.\" At the shop, Hiro bows low. His daughter's clinic bills are taped to the register.", cap:"Look at his books. Something's off.", choices:[
-      {t:"Lean on him", go:()=>({end:true, ok:true, pay:5000, human:-4, text:"He paid. He didn't look at you while he did."})},
-      {t:"Cover part of it yourself (€$3,000)", req:()=>C.creds>=3000, go:()=>{ pay(3000); return {end:true, ok:true, pay:4000, human:4, text:"Wakako got her money. Hiro got a year of breathing room."}; }},
+      {t:"Lean on him", go:()=>(mark("hiro", false), {end:true, ok:true, pay:5000, human:-4, text:"He paid. He didn't look at you while he did."})},
+      {t:"Cover part of it yourself (€$3,000)", req:()=>C.creds>=3000, go:()=>{ pay(3000); mark("hiro", true); return {end:true, ok:true, pay:4000, human:4, text:"Wakako got her money. Hiro got a year of breathing room."}; }},
       {t:"Look closer at the books", go:()=>"books"}]},
     books:{text:"The numbers don't add up: the Claws collector has been skimming, charging Hiro double. Right on cue, he walks in.", choices:[
-      {t:"Confront the collector", go:()=>({fight:{name:"Tyger Claws enforcer", lvl:2, scene:"club"}, then:w=>w?{end:true, ok:true, pay:8000, rep:2, text:"Wakako loves initiative. The skimmer is gone, Hiro's debt is halved, and she owes you one."}:{end:true, ok:false, text:"The collector's katana was faster than your argument."}})},
+      {t:"Confront the collector", go:()=>({fight:{name:"Tyger Claws enforcer", lvl:2, scene:"club"}, then:w=>w?(mark("hiro", true), {end:true, ok:true, pay:8000, rep:2, text:"Wakako loves initiative. The skimmer is gone, Hiro's debt is halved, and she owes you one."}):{end:true, ok:false, text:"The collector's katana was faster than your argument."}})},
       {t:"Tell Wakako and let her handle it", go:()=>({end:true, ok:true, pay:6000, rep:1, text:"Wakako handled it. You don't want to know how."})}]}}},
   {id:"g_border", fixer:"dakota", title:"Badlands border run", pay:"€$6,000–12,000", avail:()=>C.origin==="nomad"||repAll()>=2, steps:{
     start:{text:"Dakota: \"Crate of Militech hardware needs to cross the border before dawn. Checkpoint's NCPD tonight. Your call how.\"", cap:"I could loop their scanners. Or you could just drive really, really fast.", choices:[
@@ -1650,8 +1771,8 @@ const GIGS = [
       {t:"Hack their cameras first", go:()=>({hack:{name:"Maelstrom security", lvl:2}, then:w=>w?"inside":"loud"})},
       {t:"Kick the door in", go:()=>"loud"}]},
     inside:{text:"Cameras looped. You slip inside and find the boy, plus three other captives chained by the stairs.", choices:[
-      {t:"Free everyone", go:()=>({fight:{name:"Maelstrom ganger", lvl:2, scene:"street"}, then:w=>w?{end:true, ok:true, pay:14000, human:5, rep:2, text:"Four people walked out of that factory. Padre will remember this."}:{end:true, ok:false, text:"Freeing everyone got noticed. You barely got out yourself."}})},
-      {t:"Just the boy, quietly", go:()=>({end:true, ok:true, pay:10000, human:-2, text:"You got the boy out. The other three are still in there."})}]},
+      {t:"Free everyone", go:()=>(mark("captives", true), {fight:{name:"Maelstrom ganger", lvl:2, scene:"street"}, then:w=>w?{end:true, ok:true, pay:14000, human:5, rep:2, text:"Four people walked out of that factory. Padre will remember this."}:{end:true, ok:false, text:"Freeing everyone got noticed. You barely got out yourself."}})},
+      {t:"Just the boy, quietly", go:()=>(mark("captives", false), {end:true, ok:true, pay:10000, human:-2, text:"You got the boy out. The other three are still in there."})}]},
     loud:{text:"Alarms. Maelstrom pours down the stairs.", choices:[
       {t:"Fight through", go:()=>({fight:{name:"Maelstrom ganger", lvl:3, scene:"street"}, then:w=>w?{end:true, ok:true, pay:10000, cred:6, text:"You walked out carrying the boy and a lot of Maelstrom chrome."}:{end:true, ok:false, text:"Too many of them. You crawled out alone."}})}]}}},
   {id:"g_runner", fixer:"regina", title:"The braindance killer", pay:"€$8,000–15,000", avail:()=>repOf("regina")>=1, steps:{
@@ -1798,7 +1919,8 @@ function checkChallenges(){
 // ------------------------------------------------------------------ Trauma Team: a yearly plan that can pull you back from death
 const TT = {silver:{name:"Trauma Team Silver", fee:10000, save:.65, bill:25000}, platinum:{name:"Trauma Team Platinum", fee:60000, save:1, bill:0}};
 function traumaSave(cause){
-  const t = C.tt && TT[C.tt];
+  let t = C.tt && TT[C.tt];
+  if (!t && C.flags.ttFriend && !C.flags.ttFriendUsed && !/MaxTac|old age/.test(cause) && C.prison === 0) { C.flags.ttFriendUsed = true; t = {name:"An old friend on Trauma Team", save:1, bill:0}; }
   if (!t || C.prison > 0 || /MaxTac|old age/.test(cause) || C.age >= 80 || C.flags.ttAt === C.age) return null;
   if (!chance(t.save)) { line("Your Trauma Team AV was eleven seconds too late.", "bad"); return null; }
   C.flags.ttAt = C.age; C.alive = true; C.st.health = 35; C.hurt = true;
@@ -2126,6 +2248,7 @@ render();
 if (C && !C.alive) deathScreen();
 loadPair();
 $("#sync").onclick = linkPanel;
+if (!link && (navigator.standalone || matchMedia("(display-mode: standalone)").matches)) setTimeout(() => toast("Tap here to link Capri with a link code"), 1500);
 setTimeout(pullSave, 0);
 }
 </script>
