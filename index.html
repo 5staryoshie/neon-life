@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NEON LIFE</title>
+<meta name="description" content="A cyberpunk life sim: live one year at a time in Vanta City.">
+<meta name="theme-color" content="#0b0710">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230b0710'/%3E%3Crect x='3' y='3' width='3' height='10' fill='%23ff2052'/%3E%3Crect x='10' y='3' width='3' height='10' fill='%23ff2052'/%3E%3Crect x='6' y='5' width='4' height='3' fill='%232bff9e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game, loud but readable
+   IDEA a street-level life terminal: a cheap neon handheld that logs your whole life in Vanta City
+   PICTURE your drawn avatar on a lit stage, chrome and scars visible, stat bars under it
+   COLOUR near-black violet ground, Capri crimson lead, toxic green support, cyan sparingly
+   TYPE Chakra Petch (display, numbers) + IBM Plex Sans (text)
+   LAYOUT laptop: avatar+stats left, life log right, action bar under; phone: avatar, stats, log, sticky Age Up */
+:root{color-scheme:dark;--bg:#0b0710;--panel:#140d1c;--panel2:#1c1227;--line:#3a2347;--ink:#f3e9f5;--dim:#a993b5;--red:#ff2052;--grn:#2bff9e;--cyan:#29e7ff;--amb:#ffc24a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));padding-block:16px 110px}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.logo{font:700 28px/1 "Chakra Petch",sans-serif;letter-spacing:-.01em;color:var(--red);text-shadow:0 0 18px rgba(255,32,82,.45)}
+.logo b{color:var(--grn);font-weight:700}
+.sync{font-size:13px;color:var(--dim)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--red)}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.hot{background:var(--red);border-color:var(--red);color:#fff}
+.btn.grn{background:var(--grn);border-color:var(--grn);color:#06160e}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
+.game{display:grid;gap:16px}
+@media(min-width:860px){.game{grid-template-columns:minmax(0,380px) minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stage{position:relative;border-radius:12px;padding:16px 10px 12px;background:radial-gradient(120% 90% at 50% 100%,#4a0f24 0%,#1a0a14 55%,#0b0710 100%)}
+.cards{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.8fr);gap:12px;align-items:center}
+.pframe{background:#060305;border:4px solid var(--red);transform:rotate(-1.5deg);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.pframe.foe{transform:rotate(1.5deg)}
+.bframe{background:#24202a;border:4px solid #0a0509;transform:rotate(1.2deg);padding:6px 10%;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+img.px{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.ctitle{font:700 clamp(28px,6vw,46px)/1 "Bangers","Chakra Petch",sans-serif;letter-spacing:.02em;color:var(--red);text-align:center;margin:4px 0 14px;text-shadow:3px 3px 0 #000,-1px -1px 0 #000}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1.3fr) 48px;align-items:center;gap:8px;background:#141017;border:2px solid #000;border-radius:12px;padding:6px 8px}
+.pick b{font:400 20px "Bangers","Chakra Petch",sans-serif;letter-spacing:.03em;color:#b9aeb8}
+.pick span{text-align:center;font-weight:600;overflow-wrap:anywhere}
+.pick button{height:44px;border-radius:10px;background:#231c26;border:2px solid #000;cursor:pointer;font:700 22px "Chakra Petch",sans-serif}
+.pick button:hover{border-color:var(--red)}
+.picks{display:grid;gap:8px}
+.who{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 2px 4px}
+.who h2{margin:0;font:700 24px/1.1 "Chakra Petch",sans-serif}
+.who .age{font:700 20px "Chakra Petch",sans-serif;color:var(--grn);white-space:nowrap}
+.sub{color:var(--dim);font-size:14px;margin:0 2px 10px}
+.money{display:flex;gap:16px;flex-wrap:wrap;margin:0 2px 10px;font:600 15px "Chakra Petch",sans-serif}
+.money span{white-space:nowrap}
+.heat{color:var(--amb)}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;font-size:14px}
+.bar i{display:block;height:10px;background:#2a1a33;border-radius:6px;overflow:hidden}
+.bar i b{display:block;height:100%;border-radius:6px;transition:width .4s}
+.bar em{font-style:normal;text-align:right;font:600 14px "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums}
+.log{max-height:min(62vh,640px);overflow-y:auto;padding-right:6px}
+.yr{border-left:2px solid var(--line);padding:2px 0 10px 12px;margin-left:4px}
+.yr h4{margin:0 0 4px;font:700 15px "Chakra Petch",sans-serif;color:var(--red)}
+.yr p{margin:2px 0;font-size:15px}
+.yr p.cap{color:var(--grn)}
+.yr p.cap::before{content:"CAPRI › ";font:700 13px "Chakra Petch",sans-serif}
+.yr p.bad{color:#ff8aa5}
+.yr p.good{color:#b9ffd9}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;font:600 14px "Chakra Petch",sans-serif;min-height:36px}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.capri{border-color:var(--grn);color:var(--grn)}
+.tab.capri.on{background:var(--grn);color:#06160e}
+.acts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.act{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:56px}
+.act:hover:not(:disabled){border-color:var(--grn)}
+.act:disabled{opacity:.4;cursor:not-allowed}
+.act b{font-size:15px}
+.act small{color:var(--dim);font-size:13px}
+.note{color:var(--dim);font-size:14px;margin:4px 0 10px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center;gap:10px;z-index:5}
+.dock .btn{min-width:min(420px,80vw);font:700 20px "Chakra Petch",sans-serif;padding:12px 20px;box-shadow:0 0 30px rgba(255,32,82,.35)}
+.moves{font:600 13px "Chakra Petch",sans-serif;color:var(--dim);align-self:center}
+.modal{position:fixed;inset:0;background:rgba(5,2,8,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.box{background:var(--panel);border:1px solid var(--red);border-radius:16px;max-width:520px;width:100%;padding:18px;max-height:92vh;overflow:auto;box-shadow:0 0 40px rgba(255,32,82,.25)}
+.box h3{margin:0 0 8px;font:700 22px/1.15 "Chakra Petch",sans-serif}
+.box p{margin:6px 0}
+.box .choices{display:grid;gap:8px;margin-top:14px}
+.box .choices .btn{text-align:left}
+.box.capri{border-color:var(--grn);box-shadow:0 0 40px rgba(43,255,158,.2)}
+.capline{color:var(--grn);font-style:italic}
+.form{display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+.form input,.form select{font:16px "IBM Plex Sans",sans-serif;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:#fff}
+.origins{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.org{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;text-align:left}
+.org.on{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.org b{display:block;font-family:"Chakra Petch",sans-serif}
+.org small{color:var(--dim)}
+.fight{display:grid;gap:10px}
+.arena{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px}
+.fighter{text-align:center}
+.fighter .hp{height:10px;background:#2a1a33;border-radius:6px;overflow:hidden;margin-top:4px}
+.fighter .hp b{display:block;height:100%;background:var(--grn);transition:width .3s}
+.fighter.foe .hp b{background:var(--red)}
+.fighter .pframe{max-width:150px;margin:0 auto 6px}
+.vs{font:700 22px "Chakra Petch",sans-serif;color:var(--red);padding-bottom:30px}
+.meter{position:relative;height:34px;background:#2a1a33;border-radius:8px;overflow:hidden}
+.meter .zone{position:absolute;top:0;bottom:0;background:rgba(43,255,158,.35);border-left:2px solid var(--grn);border-right:2px solid var(--grn)}
+.meter .needle{position:absolute;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 10px #fff}
+.tell{font-size:14px;color:var(--amb);min-height:20px}
+.hackgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.node{font:700 18px/1 "Chakra Petch",monospace;letter-spacing:.04em;padding:14px 0;border-radius:8px;background:#120a1a;border:1px solid var(--line);color:var(--cyan);cursor:pointer;min-height:44px}
+.node:hover{border-color:var(--cyan)}
+.node.sel{border-color:var(--cyan);background:#0e2a33;color:#fff}
+.node.done{background:#0f2a1c;border-color:#1d5a3a;color:var(--grn);opacity:.55;cursor:default}
+.node.bad{border-color:var(--red);color:var(--red)}
+.node.hint{border-color:var(--amb);color:var(--amb)}
+.trace{height:12px;background:#2a1a33;border-radius:6px;overflow:hidden}
+.trace b{display:block;height:100%;background:linear-gradient(90deg,var(--amb),var(--red))}
+.racewrap{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.racecv{width:216px;height:360px;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px;background:#07040a;touch-action:none;display:block}
+.raceside{display:grid;gap:8px;font:600 14px "Chakra Petch",sans-serif;color:var(--dim)}
+.raceside .trace b{background:var(--grn)}
+.raceside .rv b{background:var(--red)}
+@media(max-width:420px){.racewrap{grid-template-columns:1fr}.racecv{width:100%;height:auto;aspect-ratio:180/300;max-width:240px;margin:0 auto}}
+.hackhead{display:flex;justify-content:space-between;gap:8px;font:600 14px "Chakra Petch",sans-serif;color:var(--dim)}
+.flog{font-size:14px;color:var(--dim);min-height:42px}
+.grave{display:grid;gap:6px}
+.grave div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.ribbons{display:flex;flex-wrap:wrap;gap:6px}
+.rib{border:1px solid var(--amb);color:var(--amb);border-radius:999px;padding:2px 10px;font:600 13px "Chakra Petch",sans-serif}
+.capri-panel{display:grid;gap:10px}
+.bond{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.bond i{height:12px;border-radius:6px;background:#12301f;overflow:hidden;display:block}
+.bond i b{display:block;height:100%;background:var(--grn)}
+@media(max-width:600px){.who h2{font-size:21px}.log{max-height:none}.bar{grid-template-columns:84px 1fr 30px}}
+@media(prefers-reduced-motion:reduce){.bar i b,.fighter .hp b{transition:none}}
+.sync{background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;cursor:pointer;font:inherit;font-size:13px;color:var(--dim)}
+.sync:hover{border-color:var(--line)}
+.sync.on{color:var(--grn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">NEON <b>LIFE</b></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="sync" id="sync" title="Capri link">Saving on this device</button>
+      <button class="btn sm" id="graveBtn">Past lives</button>
+      <button class="btn sm" id="newBtn">New life</button>
+    </div>
+  </div>
+  <div id="app"></div>
+</div>
+<div class="dock" id="dock" hidden>
+  <button class="btn hot" id="ageBtn">AGE UP ›</button>
+</div>
+<div id="modal"></div>
+
+<script>
+{
+// ------------------------------------------------------------------ helpers
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const chance = p => Math.random() < p;
+const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+const fmt = n => (n < 0 ? "-" : "") + "¢" + Math.abs(Math.round(n)).toLocaleString("en-US");
+
+// ------------------------------------------------------------------ world data
+const SKINS = ["#f7d9c4","#efc3a0","#d9a27c","#b97a55","#8d5a3b","#6b4430","#4a2d1f"];
+const HAIRC = ["#2a1a14","#6b3b22","#a8743f","#d8b06a","#ff2052","#5b6ad8","#9a6ad0","#2bff9e","#29e7ff","#e8e4ea"];
+const EYES = ["#3a6bff","#8a5a22","#2bff9e","#29e7ff","#ffc24a","#a050ff","#ff2052","#4a4a52"];
+const HAIRS = ["messy","curls","long","bob","spiky","buzz","mohawk","bun"];
+const HAIR_NAMES = {messy:"Messy",curls:"Curly",long:"Long",bob:"Bob",spiky:"Spiky",buzz:"Buzz cut",mohawk:"Mohawk",bun:"Bun"};
+const ORIGINS = {
+  street:{name:"Street Kid",about:"+Street Cred, gang contacts, broke",cred:25,creds:300,home:"capsule"},
+  corpo:{name:"Corpo Brat",about:"Rich family, private school, no cred",cred:0,creds:20000,home:"loft"},
+  nomad:{name:"Nomad",about:"Clan loyalty, born driver, outsider",cred:12,creds:2500,home:"megablock"}
+};
+const FIRST = ["Kai","Juno","Rook","Mira","Dex","Nova","Ash","Zia","Vee","Tamsin","Oro","Lux","Ines","Bram","Sol","Wren","Kenji","Ama","Rafa","Yuki","Ezra","Nia","Teo","Saya"];
+const LAST = ["Okafor","Vance","Ruiz","Takeda","Nakamura","Moreau","Ibarra","Kovac","Sato","Adeyemi","Holt","Varga","Quinn","Mensah","Reyes","Lindqvist","Park","Osei"];
+const HOMES = {
+  capsule:{name:"Coffin capsule",rent:3600,happy:-3},
+  megablock:{name:"Megablock apartment",rent:11000,happy:0,buy:60000},
+  loft:{name:"Neon-district loft",rent:32000,happy:4,buy:220000},
+  penthouse:{name:"Spire penthouse",rent:110000,happy:8,buy:900000}
+};
+const JOBS = {
+  noodle:{name:"Noodle stand",teen:true,ranks:["Server"],pay:[6000],req:c=>true},
+  courier:{name:"Bike courier",teen:true,ranks:["Courier"],pay:[8000],req:c=>true},
+  corp:{name:"Halcyon-Moro Corp",ranks:["Intern","Analyst","Manager","Director","Executive"],pay:[18000,46000,90000,170000,420000],req:c=>c.edu>=1,
+    rankReq:[c=>true,c=>c.edu>=2,c=>c.st.smarts>=55,c=>c.st.smarts>=65,c=>c.st.smarts>=75],cred:-2},
+  merc:{name:"Mercenary",ranks:["Rookie","Operator","Veteran","Legend"],pay:[22000,50000,95000,200000],req:c=>c.st.health>=45,gig:true},
+  diver:{name:"Netdiver",ranks:["Script kid","Diver","Crew lead","Legend"],pay:[16000,52000,110000,240000],req:c=>c.st.smarts>=50||hasImp(c,"port")},
+  techie:{name:"Techie",ranks:["Apprentice","Tech","Master builder"],pay:[20000,44000,78000],req:c=>c.edu>=1},
+  stream:{name:"Streamer",ranks:["Nobody","Rising","Famous","Icon"],pay:[3000,30000,120000,400000],req:c=>true,looks:true},
+  cop:{name:"City cop",ranks:["Patrol","Detective","Response squad"],pay:[38000,62000,90000],req:c=>c.edu>=1&&c.st.health>=50&&!c.record,cred:-4},
+  doc:{name:"Chromedoc",ranks:["Back-alley doc","Clinic doc","Chief surgeon"],pay:[45000,110000,260000],req:c=>c.edu>=2&&c.st.smarts>=70}
+};
+const IMPLANTS = {
+  optics:{name:"Zoom optics",slot:"Eyes",price:6000,up:300,hum:6,fx:{looks:2},about:"Read enemy tells in fights"},
+  scanner:{name:"Threat scanner",slot:"Eyes",price:14000,up:700,hum:8,fx:{},about:"Better crime odds"},
+  blades:{name:"Mantis blades",slot:"Arms",price:22000,up:1200,hum:14,fx:{},about:"Chrome move: blade flurry"},
+  fists:{name:"Hydraulic fists",slot:"Arms",price:12000,up:600,hum:9,fx:{},about:"Chrome move: piston punch"},
+  legs:{name:"Sprint servos",slot:"Legs",price:9000,up:400,hum:7,fx:{},about:"Flee and dodge better"},
+  reflex:{name:"Reflex booster",slot:"Nervous system",price:30000,up:1800,hum:16,fx:{},about:"Wider timing zone in fights"},
+  armor:{name:"Subdermal armor",slot:"Skin",price:16000,up:800,hum:10,fx:{health:4},about:"Take less damage"},
+  chip:{name:"Memory chip",slot:"Brain",price:11000,up:500,hum:6,fx:{smarts:8},about:"+8 Smarts"},
+  port:{name:"Hacking port",slot:"Brain",price:15000,up:700,hum:8,fx:{smarts:3},about:"Unlocks netdiving and hacks"},
+  glow:{name:"Glow lines",slot:"Cosmetic",price:3000,up:100,hum:2,fx:{looks:6},about:"+6 Looks"},
+  plates:{name:"Chrome face plates",slot:"Cosmetic",price:7000,up:200,hum:5,fx:{looks:4,cred:3},about:"+Looks, +Street Cred"}
+};
+const hasImp = (c, id) => c.imp.includes(id);
+const GANGS = ["Chrome Saints","Static Choir","Iron Ledger","Dust Runners","Velvet Hand"];
+const RIBBONS = {
+  legend:"Living Legend",flat19:"Flatlined at 19",fullchrome:"Full Chrome",flesh:"Pure Flesh",boss:"Gang Boss",
+  exec:"Corner Office",rich:"Millionaire",old:"Grey Ghost",capri:"Passenger",capriFree:"Let Her Fly",capriSold:"Sold Out",fever:"Chrome Fever",con:"Jailbird",fam:"Family Name"
+};
+
+// ------------------------------------------------------------------ state + saving
+let S = {lives:[], ribbons:[], c:null};
+let C = null;           // the current character (S.c)
+let tab = "job";
+let saveTimer = 0;
+const LS = "neonlife.v1";
+function localLoad(){ try { const t = localStorage.getItem(LS); return t ? JSON.parse(t) : null; } catch(e){ return null; } }
+function localSave(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
+function save(){
+  S._at = Date.now();
+  localSave();
+  schedulePush();
+}
+function slim(s){ // keep the save small: last 40 years of log, last 30 lives
+  const o = JSON.parse(JSON.stringify(s));
+  if (o.c && o.c.log) o.c.log = o.c.log.slice(-40);
+  o.lives = (o.lives || []).slice(-30);
+  return o;
+}
+
+// ------------------------------------------------------------------ Capri link
+// Desktop Capri opens the game with #pair=OUT~IN (her private ntfy channels). The page keeps them on this device only,
+// sends her the save and big moments, and asks her for the newest save when it starts. Nothing about the
+// channels lives in this file.
+const NTFY = "https://ntfy.sh/", PAIR = "neonlife.pair", PUSHED = "neonlife.pushed";
+const TOPIC = /^[-_A-Za-z0-9]{8,64}$/;
+let link = null, syncLabel = "Saving on this device", pushT = 0, lastPush = 0, pushedAt = 0, lastSmallPing = 0, pulling = false;
+try { pushedAt = +localStorage.getItem(PUSHED) || 0; } catch(e){}
+function setSync(t, on){ syncLabel = t; const el = $("#sync"); if (el) { el.textContent = t; el.classList.toggle("on", !!on); } }
+function loadPair(){
+  try {
+    const m = location.hash.match(/pair=([-_A-Za-z0-9]{8,64})~([-_A-Za-z0-9]{8,64})/);
+    if (m) {
+      link = {o:m[1], i:m[2]};
+      try { localStorage.setItem(PAIR, JSON.stringify(link)); } catch(e){}
+      history.replaceState(null, "", location.pathname + location.search);       // don't leave the channel names in the address bar
+      return true;
+    }
+    const t = localStorage.getItem(PAIR);
+    if (t) { const p = JSON.parse(t); if (p && TOPIC.test(p.o) && TOPIC.test(p.i)) link = p; }
+    if (!link) {                                       // the Capri phone app lives on the same site: reuse its link
+      const cc = JSON.parse(localStorage.getItem("capri-call") || "null");
+      if (cc && TOPIC.test(cc.o) && TOPIC.test(cc.i)) { link = {o:cc.o, i:cc.i}; localStorage.setItem(PAIR, JSON.stringify(link)); }
+    }
+  } catch(e){}
+  return false;
+}
+const rid = () => Math.random().toString(36).slice(2, 10);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function capriSend(text, file){
+  if (!link) return Promise.resolve(false);
+  const url = NTFY + link.i + (file ? "?filename=neonlife.json&message=" + encodeURIComponent(text) : "");
+  const body = file || text;
+  return fetch(url, {method: file ? "PUT" : "POST", body, keepalive: body.length < 60000}).then(r => r.ok).catch(() => false);
+}
+// big moments always go; small ones at most every 90 s so her channel isn't spammed
+function ping(kind, text, small){
+  if (!link) return;
+  if (small) { if (Date.now() - lastSmallPing < 90000) return; lastSmallPing = Date.now(); }
+  capriSend("CAPRINEON1 ev " + kind + "\n" + (text || ""));
+}
+function summary(){
+  if (!C) return "No character right now.";
+  const job = C.job ? JOBS[C.job.id].ranks[C.job.rank] + ", " + JOBS[C.job.id].name : C.prison ? "in prison" : C.age < 18 ? "in school" : "no job";
+  const k = C.capri;
+  const cap = !k ? (C.flags.soldCapri ? "sold Capri's chip to a fixer" : C.flags.leftCapri ? "threw Capri's chip in a drain" : "hasn't found Capri's chip yet")
+    : k.stage === 9 ? "Capri is free in the net" : k.gone ? "Capri left their head to save a dying girl" : `Capri rides on their chip (bond ${k.bond}/100, story step ${k.stage} of 6)`;
+  return `${C.first} ${C.last}${C.handle ? ` "${C.handle}"` : ""}, ${C.alive ? "age " + C.age : "died at " + C.age + " from " + C.cause}, ${job}, ${fmt(C.creds)}, Heat ${C.heat}/5, Humanity ${C.st.human}, ${C.imp.length} implants${C.gang ? ", in the " + C.gang : ""}. ${cap}. Life #${S.lives.length + (C.alive ? 1 : 0)}${(C.gen || 1) > 1 ? ", generation " + C.gen : ""}.`;
+}
+function schedulePush(){
+  if (!link || pulling) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(pushSave, Math.max(15000, 180000 - (Date.now() - lastPush)));
+}
+async function pushSave(){
+  clearTimeout(pushT);
+  if (!link || !S._at || S._at <= pushedAt) return;
+  const at = S._at; lastPush = Date.now();
+  const ok = await capriSend(`CAPRINEON1 save ${rid()} ${at}\n${summary()}`, JSON.stringify(slim(S)));
+  if (ok) { pushedAt = at; try { localStorage.setItem(PUSHED, String(at)); } catch(e){} setSync("Linked to Capri", true); }
+  else setSync("Saved on this device · Capri link offline");
+}
+async function pullSave(){
+  if (!link) { setSync("Saving on this device"); return; }
+  pulling = true;
+  const bootAt = S._at || 0, id = rid();
+  setSync("Checking in with Capri…");
+  try {
+    if (!await capriSend(`CAPRINEON1 get ${id} ${bootAt}`)) { setSync("Saved on this device · no connection"); return; }
+    const until = Date.now() + 30000;
+    while (Date.now() < until) {
+      await sleep(2500);
+      let txt = "";
+      try { const r = await fetch(NTFY + link.o + "-neon/json?poll=1&since=3m"); if (!r.ok) continue; txt = await r.text(); } catch(e){ continue; }
+      for (const ln of txt.split("\n")) {
+        let m, meta;
+        try { m = JSON.parse(ln); meta = JSON.parse(m.message); } catch(e){ continue; }
+        if (!m || m.event !== "message" || !meta || meta.t !== "neon" || meta.rid !== id) continue;
+        await gotRemote(+meta.at || 0, m.attachment, bootAt);
+        return;
+      }
+    }
+    setSync("Capri didn't answer · saved on this device");
+  } finally { pulling = false; schedulePush(); }
+}
+async function gotRemote(at, att, bootAt){
+  if (at > bootAt && att && typeof att.url === "string" && att.url.startsWith("https://ntfy.sh/")) {
+    let remote = null;
+    try { remote = JSON.parse(await (await fetch(att.url)).text()); } catch(e){}
+    if (!remote || typeof remote !== "object") { setSync("Linked to Capri · couldn't read her copy"); return; }
+    const use = () => {
+      S = Object.assign({lives:[], ribbons:[], c:null}, remote); S._at = at; C = S.c; queue = [];
+      localSave(); pushedAt = at; try { localStorage.setItem(PUSHED, String(at)); } catch(e){}
+      closeModal(); render(); if (C && !C.alive) deathScreen();
+      setSync("Linked to Capri · loaded your latest save", true);
+    };
+    if ((S._at || 0) === bootAt) { use(); return; }
+    // they already started playing here while she answered: let them pick
+    const rc = remote.c;
+    $("#modal").innerHTML = `<div class="modal"><div class="box" role="dialog" aria-modal="true"><h3>Newer save found</h3>
+      <p>Capri has a save from another device${rc ? `: ${esc(rc.first)} ${esc(rc.last)}, age ${rc.age}` : ""}, from ${esc(new Date(at).toLocaleString())}.</p>
+      <div class="choices"><button class="btn hot" id="ruse">Load that one</button><button class="btn" id="rkeep">Keep playing this one</button></div></div></div>`;
+    $("#ruse").onclick = use;
+    $("#rkeep").onclick = () => { closeModal(); pushedAt = 0; pushSave(); render(); };
+    return;
+  }
+  setSync("Linked to Capri", true);
+  if ((S._at || 0) > at) { pushedAt = Math.min(pushedAt, at); pushSave(); }
+}
+function linkPanel(){
+  const body = link
+    ? `<p>This game is linked to desktop Capri. She keeps a copy of your save, so it follows you between your phone and laptop, and she sees your big moments.</p>
+       <p class="note">${esc(syncLabel)}</p>
+       <div class="choices"><button class="btn grn" id="lsync">Sync now</button><button class="btn" id="lun">Unlink this device</button><button class="btn" id="lx">Close</button></div>`
+    : `<p>Not linked. Open NEON LIFE from Capri (her tray menu, NEON LIFE, or ask her to open it) and this device links up so your save follows you and she can react to your runs.</p>
+       <p class="note">Until then your game saves on this device only.</p>
+       <div class="choices"><button class="btn" id="lx">Close</button></div>`;
+  $("#modal").innerHTML = `<div class="modal"><div class="box" role="dialog" aria-modal="true"><h3>Capri link</h3>${body}</div></div>`;
+  $("#lx").onclick = closeModal;
+  if (link) {
+    $("#lsync").onclick = () => { closeModal(); pushedAt = 0; pullSave(); };
+    $("#lun").onclick = () => { link = null; try { localStorage.removeItem(PAIR); } catch(e){} closeModal(); setSync("Saving on this device"); };
+  }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") pushSave(); });
+window.addEventListener("pagehide", () => pushSave());
+window.addEventListener("hashchange", () => { if (loadPair()) pullSave(); });
+
+// ------------------------------------------------------------------ avatar
+// ------------------------------------------------------------------ pixel avatars: a shaded bust portrait (48x48) and a full-body sprite (32x72),
+// drawn pixel by pixel from the character's look, so chrome, scars, age and outfits show up as they change
+const hex2 = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgb = a => "#" + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+const mix = (a, b, t) => { const x = hex2(a), y = hex2(b); return rgb(x.map((v, i) => v + (y[i] - v) * t)); };
+const dk = (h, t) => mix(h, "#140a12", t), lt = (h, t) => mix(h, "#fff8f0", t);
+const OUTFITS = ["puffer","hoodie","suit","jacket","bomber","tank","coat"];
+const OUTFIT_NAMES = {puffer:"Puffer jacket",hoodie:"Hoodie",suit:"Suit and tie",jacket:"High-collar jacket",bomber:"Leather bomber",tank:"Tank top",coat:"Long coat"};
+const OUTC = ["#8e1426","#1d2a4a","#16141b","#3a5a2a","#5b2a6e","#c9c2b8","#7a4a22","#0f5f5a"];
+function rngFrom(seed){ let s = (seed % 2147483646) + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+
+class Grid {
+  constructor(w, h){ this.w = w; this.h = h; this.p = new Array(w * h).fill(null); }
+  set(x, y, c){ x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h && c) this.p[y * this.w + x] = c; }
+  get(x, y){ return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.p[y * this.w + x] : null; }
+  rect(x, y, w, h, c){ for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c); }
+  hline(x1, x2, y, c){ for (let x = x1; x <= x2; x++) this.set(x, y, c); }
+  outline(c){ const add = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!this.get(x, y) && (this.get(x+1,y) || this.get(x-1,y) || this.get(x,y+1) || this.get(x,y-1))) add.push([x, y]); add.forEach(([x, y]) => this.set(x, y, c)); }
+  url(cx = 0, cy = 0, cw = this.w, ch = this.h){
+    const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+    const g = cv.getContext("2d");
+    for (let y = cy; y < cy + ch; y++) for (let x = cx; x < cx + cw; x++) { const c = this.get(x, y); if (c) { g.fillStyle = c; g.fillRect(x - cx, y - cy, 1, 1); } }
+    return cv.toDataURL();
+  }
+}
+
+// which pixels each hair style covers, as [back layer, front layer] tests on the 48px portrait (face spans x 14-33, y 14-37)
+function hairMask(style, rnd){
+  const top = [], spikes = [];
+  for (let x = 0; x < 48; x++) { top[x] = rnd(); spikes[x] = rnd(); }
+  const capTop = x => 9 + Math.round(Math.abs(x - 23.5) ** 1.6 / 14);           // dome over the head
+  const fringe = x => 21 + Math.round(2.2 * Math.sin(x * 1.7 + top[x] * 3));     // strands over the forehead
+  const inHead = (x, y) => x >= 12 && x <= 35;
+  const S = {
+    messy:{ back:(x,y)=>x>=11&&x<=36&&y>=8&&y<=26&&(x<14||x>33), front:(x,y)=>x>=11&&x<=36&&y>=capTop(x)-(spikes[x]>.6?3:spikes[x]>.35?1:0)-(x%5===0?2:0)&&y<=(x>=14&&x<=33?fringe(x):27) },
+    curls:{ back:(x,y)=>{ const dx=(x-23.5)/15.5, dy=(y-17)/12.5; return dx*dx+dy*dy<1+top[(x+y)%48]*.18; }, front:(x,y)=>{ const dx=(x-23.5)/14, dy=(y-14)/9; return dx*dx+dy*dy<1+top[(x*3+y)%48]*.22 && y<=21+(x%3===0?1:0); } },
+    long:{ back:(x,y)=>x>=10&&x<=37&&y>=10&&y<=46&&(x<15||x>32||y<14), front:(x,y)=>inHead(x,y)&&y>=capTop(x)&&y<=(x>=15&&x<=32?19+((x*7)%3===0?2:0):30) },
+    bob:{ back:(x,y)=>x>=10&&x<=37&&y>=10&&y<=34&&(x<15||x>32), front:(x,y)=>inHead(x,y)&&y>=capTop(x)&&y<=(x>=15&&x<=32?20:34) },
+    buzz:{ back:()=>false, front:(x,y)=>x>=13&&x<=34&&y>=capTop(x)+3&&y<=16&&(x<15||x>32||y<16) },
+    mohawk:{ back:()=>false, front:(x,y)=>(x>=20&&x<=27&&y>=2+Math.round(spikes[x]*3)&&y<=15)||(x>=13&&x<=34&&y>=13&&y<=15&&(x+y)%2===0) },
+    bun:{ back:(x,y)=>{ const dx=(x-23.5)/6, dy=(y-5)/4.5; return dx*dx+dy*dy<1; }, front:(x,y)=>inHead(x,y)&&y>=capTop(x)&&y<=(x>=15&&x<=32?18:24) },
+    spiky:{ back:(x,y)=>x>=11&&x<=36&&y>=10&&y<=24&&(x<14||x>33), front:(x,y)=>x>=11&&x<=36&&y>=capTop(x)-Math.round((x%4===1?6:x%4===3?3:0)*(.6+spikes[x]*.6))&&y<=(x>=14&&x<=33?19+(x%3===0?3:0):25) }
+  };
+  return S[style] || S.messy;
+}
+
+// hair shading in clumps and strands: a light from the top left, darker underneath, strands running down and out
+function hairToner(L, H){
+  const r = rngFrom(L.seed * 7 + 3), ph = Array.from({length:64}, () => r() * 6.28);
+  const pal = [dk(H, .55), dk(H, .3), H, lt(H, .22), lt(H, .45)];
+  const curly = L.hair === "curls";
+  return (x, y) => {
+    let t = curly ? (Math.sin(x * .95 + ph[y % 64]) * Math.sin(y * .95 + ph[x % 64]) + 1) / 2
+                  : (Math.sin(x * .75 + y * .3 * Math.sign(x - 23.5 || 1) + ph[x % 64] * .6) + 1) / 2;
+    t = t * .65 + (1 - Math.min(1, Math.hypot(x - 17, y - 8) / 26)) * .5 - (y > 20 ? .15 : 0);
+    return pal[Math.max(0, Math.min(4, Math.floor(t * 4.2)))];
+  };
+}
+
+function lookOf(c){
+  const L = c.look || {};
+  return { skin:L.skin||"#d9a27c", hair:L.hair||"messy", hairC:(c.age>=62&&!L.dyed)?"#c9c2b8":(L.hairC||"#6b3b22"), eye:L.eye||"#3a6bff",
+    outfit:L.outfit||"hoodie", outC:L.outC||"#8e1426", gender:L.gender||"Male", seed:L.seed||7 };
+}
+
+function drawPortrait(c, foe){
+  const L = lookOf(c), g = new Grid(48, 48), rnd = rngFrom(L.seed);
+  const skin = L.skin, sk1 = dk(skin, .22), sk2 = dk(skin, .4), skl = lt(skin, .18);
+  const H = L.hairC, h1 = dk(H, .25), h2 = dk(H, .5), hl = lt(H, .35);
+  const lowHum = c.st && c.st.human < 30, optic = hasImp(c,"optics") || hasImp(c,"scanner");
+  const eyeC = lowHum ? "#ff2052" : optic ? "#29e7ff" : L.eye;
+  const mask = hairMask(L.hair, rngFrom(L.seed * 3 + 1));
+  const tone = hairToner(L, H);
+  const hairPx = (x, y) => tone(x, y, 1);
+  // back hair
+  for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) if (mask.back(x, y)) g.set(x, y, hairPx(x, y));
+  // shoulders and outfit
+  drawTopPortrait(g, c, L);
+  // neck
+  g.rect(20, 36, 8, 6, sk1); g.hline(20, 27, 36, sk2);
+  // face: a soft rectangle that tapers to the chin
+  for (let y = 13; y <= 37; y++) {
+    const half = y < 29 ? 10 : Math.max(4, 10 - Math.round((y - 29) * .8));
+    for (let x = 24 - half; x <= 23 + half; x++) g.set(x, y, x >= 23 + half - 2 ? sk1 : skin);
+  }
+  g.rect(12, 24, 2, 4, sk1); g.rect(34, 24, 2, 4, sk1); g.set(12, 25, sk2); g.set(35, 25, sk2);
+  // brows
+  const bc = h2;
+  g.hline(16, 21, 21, bc); g.set(16, 20, bc); g.hline(26, 31, 21, bc); g.set(31, 20, bc);
+  // anime eyes: lash line, white, two-tone iris, pupil, highlight
+  const eye = (x0, flip) => {
+    const lash = "#1a0f14";
+    g.hline(x0 - 1, x0 + 5, 23, lash); if (L.gender !== "Male") { g.set(flip ? x0 + 6 : x0 - 2, 22, lash); g.set(flip ? x0 + 5 : x0 - 1, 22, lash); }
+    g.rect(x0, 24, 5, 3, "#f4eef2");
+    g.rect(x0 + 1, 24, 3, 3, dk(eyeC, .25)); g.hline(x0 + 1, x0 + 3, 26, lt(eyeC, .2)); g.set(x0 + 2, 25, "#140a12");
+    g.set(x0 + 1, 24, "#ffffff");
+    g.hline(x0, x0 + 4, 27, sk1);
+    if (optic || lowHum) { g.set(x0 + 2, 25, eyeC); g.set(x0 - 1, 25, mix(eyeC, skin, .5)); g.set(x0 + 5, 25, mix(eyeC, skin, .5)); }
+  };
+  eye(16, false); eye(27, true);
+  // nose, blush, mouth
+  g.set(24, 29, sk1); g.set(24, 30, sk2); g.set(23, 30, skl);
+  if (L.gender !== "Male" || (c.st && c.st.happy > 70)) { g.hline(15, 17, 30, mix(skin, "#ff5a7a", .35)); g.hline(30, 32, 30, mix(skin, "#ff5a7a", .35)); }
+  const happy = c.st ? c.st.happy : 60, mouth = dk(skin, .5);
+  g.hline(21, 26, 33, mouth); if (happy > 60) { g.set(20, 32, mouth); g.set(27, 32, mouth); } else if (happy < 30) { g.set(20, 34, mouth); g.set(27, 34, mouth); }
+  g.hline(22, 25, 34, sk1);
+  // age
+  if (c.age >= 55) { g.set(16, 28, sk1); g.set(31, 28, sk1); g.hline(19, 20, 31, sk1); g.hline(27, 28, 31, sk1); }
+  // chrome and damage
+  if (hasImp(c,"plates")) { g.rect(13, 28, 3, 5, "#c9d2e0"); g.set(13, 28, "#ffffff"); g.rect(32, 28, 3, 5, "#aab6c8"); g.set(33, 32, "#6f7d96"); }
+  if (hasImp(c,"glow")) { for (let y = 29; y <= 36; y++) if (y % 2) g.set(15 + (y - 29) / 2, y, "#2bff9e"); g.set(24, 14, "#2bff9e"); g.set(24, 15, "#2bff9e"); }
+  if (hasImp(c,"port")) { g.rect(34, 21, 2, 3, "#29e7ff"); g.set(34, 21, "#ffffff"); }
+  if (c.scars) { [[29,27],[30,28],[31,29],[30,29]].forEach(([x,y]) => g.set(x, y, "#b85a64")); }
+  if (c.hurt) { g.rect(17, 15, 6, 3, "#f1ece2"); g.hline(17, 22, 17, "#cfc6b6"); }
+  // front hair over the forehead
+  const front = new Set();
+  for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) if (mask.front(x, y)) { g.set(x, y, hairPx(x, y)); front.add(y * 48 + x); }
+  // the shadow the fringe casts on the forehead
+  if (L.hair !== "buzz" && L.hair !== "mohawk") for (let x = 15; x <= 32; x++) { let y = 13; while (y < 26 && front.has(y * 48 + x)) y++; if (y > 13 && y < 23 && g.get(x, y)) g.set(x, y, sk1); }
+  if (foe) { g.rect(14, 23, 20, 5, "#2a0f18"); g.hline(15, 32, 25, "#ff2052"); g.hline(15, 32, 24, "#ff7a95"); }
+  // glitch rows when humanity is low
+  if (lowHum) for (const y of [18, 31]) { const row = []; for (let x = 0; x < 48; x++) row.push(g.get(x, y)); for (let x = 0; x < 48; x++) g.p[y * 48 + x] = row[(x + 3) % 48]; }
+  g.outline("#0a0509");
+  return g.url(6, 4, 36, 44);
+}
+
+function drawTopPortrait(g, c, L){
+  const col = outColor(c, L), c1 = dk(col, .25), c2 = dk(col, .5), cl = lt(col, .2);
+  const o = outfitFor(c, L);
+  for (let y = 39; y < 48; y++) { const spread = Math.min(20, 9 + (y - 39) * 3); for (let x = 24 - spread; x < 24 + spread; x++) g.set(x, y, x > 24 + spread - 5 ? c1 : x < 24 - spread + 3 ? cl : col); }
+  if (o === "puffer") { for (const y of [42, 45]) g.hline(6, 41, y, c2); g.rect(18, 38, 12, 3, c1); }
+  if (o === "hoodie") { g.rect(16, 38, 16, 3, c1); g.set(21, 42, "#e8e2ea"); g.set(21, 43, "#e8e2ea"); g.set(26, 42, "#e8e2ea"); g.set(26, 43, "#e8e2ea"); }
+  if (o === "suit") { for (let y = 40; y < 48; y++) g.hline(22 - (y - 40) / 2, 25 + (y - 40) / 2, y, "#ecebf0"); g.rect(23, 41, 2, 7, "#c8102e"); g.set(23, 41, "#ff3a52"); }
+  if (o === "jacket") { g.rect(17, 36, 14, 5, c1); g.hline(17, 30, 36, cl); g.rect(23, 41, 2, 7, "#d4a64a"); }
+  if (o === "bomber") { g.rect(18, 38, 12, 3, "#3a2418"); for (let y = 41; y < 48; y++) g.set(24, y, "#b9b0a6"); }
+  if (o === "tank") { for (let y = 39; y < 48; y++) for (let x = 0; x < 48; x++) { const p = g.get(x, y); if (p && (x < 17 || x > 30)) g.set(x, y, dk(L.skin, x > 30 ? .22 : 0)); } }
+  if (o === "coat") { g.rect(16, 37, 16, 4, c1); for (let y = 41; y < 48; y++) { g.set(23, y, c2); g.set(24, y, c2); } }
+  if (hasImp(c,"blades") || hasImp(c,"fists")) for (let y = 42; y < 48; y++) for (let x = 36; x < 44; x++) if (g.get(x, y)) g.set(x, y, (x + y) % 5 === 0 ? "#ffffff" : "#aeb9cc");
+  if (c.gang) g.set(14, 44, "#ff2052"), g.set(15, 44, "#ff2052"), g.set(14, 45, "#ff2052");
+}
+function outfitFor(c, L){ if (c.prison) return "tank"; if (c.job && c.job.id === "corp" && c.job.rank >= 1) return "suit"; return L.outfit || "hoodie"; }
+function outColor(c, L){ if (c.prison) return "#e8742a"; if (c.job && c.job.id === "cop") return "#1b2a55"; return L.outC || "#8e1426"; }
+
+function drawBody(c, foe){
+  const L = lookOf(c), g = new Grid(32, 72), rnd = rngFrom(L.seed + 11);
+  const skin = L.skin, sk1 = dk(skin, .22), sk2 = dk(skin, .4);
+  const H = L.hairC, h1 = dk(H, .25), h2 = dk(H, .5), hl = lt(H, .35);
+  const o = outfitFor(c, L), col = outColor(c, L), c1 = dk(col, .28), c2 = dk(col, .5), cl = lt(col, .18);
+  const pants = o === "suit" ? col : "#24345e", p1 = dk(pants, .3), p2 = dk(pants, .55);
+  const kidCut = c.age < 13 ? 10 : 0;                     // kids get shorter legs
+  const legTop = 42, legBot = 64 - kidCut;
+  // legs and shoes
+  for (let y = legTop; y < legBot; y++) { g.hline(10, 15, y, pants); g.set(15, y, p1); g.hline(17, 22, y, pants); g.set(22, y, p1); if (y % 4 === 0) { g.set(12, y, p1); g.set(19, y, p1); } }
+  g.set(16, legTop, p2);
+  g.rect(9, legBot, 7, 3, "#2a2a34"); g.rect(17, legBot, 7, 3, "#2a2a34"); g.hline(9, 15, legBot + 3, "#eef0f4"); g.hline(17, 23, legBot + 3, "#eef0f4"); g.set(11, legBot + 1, "#8a8fa3"); g.set(19, legBot + 1, "#8a8fa3");
+  // torso and arms
+  const longCoat = o === "coat";
+  for (let y = 21; y < (longCoat ? 54 : 43); y++) { const w0 = y < 23 ? 9 : 7; g.hline(w0, 31 - w0, y, col); g.set(31 - w0, y, c1); g.set(w0, y, cl); }
+  const chromeArm = hasImp(c,"blades") || hasImp(c,"fists");
+  for (let y = 22; y < 42; y++) { g.hline(4, 6, y, o === "tank" ? skin : col); g.set(6, y, o === "tank" ? sk1 : c1); g.hline(25, 27, y, chromeArm ? (y % 3 ? "#aeb9cc" : "#e6ecf6") : o === "tank" ? sk1 : c1); }
+  g.rect(4, 42, 3, 3, skin); g.rect(25, 42, 3, 3, chromeArm ? "#c9d2e0" : sk1);
+  if (hasImp(c,"blades")) for (let y = 45; y < 55; y++) g.set(27 + Math.floor((y - 45) / 4), y, y % 2 ? "#e8f2ff" : "#29e7ff");
+  // outfit details
+  if (o === "puffer") { for (const y of [26, 31, 36]) g.hline(8, 23, y, c2); g.hline(11, 20, 21, "#d9d6de"); for (let y = 22; y < 43; y++) g.set(15, y, y % 2 ? "#d9d6de" : "#b9b5c2"); }
+  if (o === "hoodie") { g.rect(10, 21, 12, 2, c1); g.set(13, 23, "#e8e2ea"); g.set(13, 24, "#e8e2ea"); g.set(18, 23, "#e8e2ea"); g.set(18, 24, "#e8e2ea"); g.rect(11, 34, 10, 5, c1); g.hline(11, 20, 34, cl); }
+  if (o === "suit") { for (let y = 21; y < 31; y++) g.hline(15 - Math.floor((30 - y) / 4), 16 + Math.floor((30 - y) / 4), y, "#ecebf0"); g.rect(15, 22, 2, 10, "#c8102e"); }
+  if (o === "jacket") { g.rect(11, 19, 10, 3, c1); for (const y of [25, 29, 33, 37]) g.set(15, y, "#d4a64a"); }
+  if (o === "bomber") { g.rect(11, 20, 10, 2, "#3a2418"); for (let y = 22; y < 43; y++) g.set(15, y, "#b9b0a6"); g.hline(7, 24, 41, "#3a2418"); }
+  if (o === "tank") { for (let y = 21; y < 25; y++) g.hline(9, 22, y, y < 23 ? sk1 : skin); g.hline(11, 20, 25, col); }
+  if (o === "coat") { for (let y = 22; y < 54; y++) g.set(15, y, c2); g.hline(7, 24, 38, c2); }
+  if (c.gang) { g.rect(8, 27, 3, 2, "#ff2052"); }
+  // neck and head
+  g.rect(13, 18, 6, 4, sk1);
+  for (let y = 5; y <= 19; y++) { const half = y < 15 ? 6 : 6 - (y - 14); for (let x = 16 - half; x < 16 + half; x++) g.set(x, y, x >= 16 + half - 2 ? sk1 : skin); }
+  g.set(9, 11, sk1); g.set(22, 11, sk1);
+  const lowHum = c.st && c.st.human < 30, optic = hasImp(c,"optics") || hasImp(c,"scanner");
+  const eyeC = lowHum ? "#ff2052" : optic ? "#29e7ff" : L.eye;
+  g.hline(11, 14, 9, h2); g.hline(17, 20, 9, h2);
+  g.rect(12, 11, 2, 2, "#f4eef2"); g.set(13, 11, eyeC); g.set(13, 12, dk(eyeC, .3)); g.rect(18, 11, 2, 2, "#f4eef2"); g.set(18, 11, eyeC); g.set(18, 12, dk(eyeC, .3));
+  g.hline(11, 14, 10, "#1a0f14"); g.hline(17, 20, 10, "#1a0f14");
+  g.set(15, 14, sk2); g.hline(14, 17, 16, dk(skin, .5));
+  if (hasImp(c,"plates")) { g.rect(10, 13, 2, 3, "#c9d2e0"); g.rect(20, 13, 2, 3, "#aab6c8"); }
+  if (hasImp(c,"glow")) { g.set(16, 6, "#2bff9e"); g.set(11, 15, "#2bff9e"); g.set(11, 17, "#2bff9e"); }
+  if (foe) { g.rect(10, 10, 12, 3, "#2a0f18"); g.hline(11, 20, 11, "#ff2052"); }
+  // hair, scaled from the portrait's style
+  const m = hairMask(L.hair, rngFrom(L.seed * 3 + 1)), btone = hairToner(L, H);
+  for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) {
+    const px = Math.round((x - 16) * 1.65 + 23.5), py = Math.round((y - 4) * 1.65 + 6);
+    if (m.back(px, py) || m.front(px, py)) { const front = m.front(px, py); if (!front && g.get(x, y)) continue; if (front && x >= 11 && x <= 20 && y >= 10) continue; g.set(x, y, btone(px, py, 1)); }
+  }
+  g.outline("#0a0509");
+  if (c.age < 13) { const k = new Grid(32, 72); for (let y = 0; y < 72; y++) for (let x = 0; x < 32; x++) { const p = g.get(x, y); if (p) k.set(x, y + 10, p); } return k.url(); }
+  return g.url();
+}
+
+const ART = new Map();
+function artKey(c, kind){ const L = lookOf(c); return [kind, JSON.stringify(L), c.age >= 62, c.age < 13, (c.imp||[]).join(), c.scars, c.hurt, c.gang?1:0, c.prison?1:0, c.job?c.job.id+c.job.rank:"", c.st?(c.st.human<30)+":"+(c.st.happy>60?2:c.st.happy<30?0:1)+":"+(c.st.happy>70):""].join("|"); }
+function portraitURL(c, foe){ const k = artKey(c, foe ? "foeP" : "P"); if (!ART.has(k)) ART.set(k, drawPortrait(c, foe)); return ART.get(k); }
+function bodyURL(c, foe){ const k = artKey(c, foe ? "foeB" : "B"); if (!ART.has(k)) ART.set(k, drawBody(c, foe)); return ART.get(k); }
+function avatar(c){
+  return `<div class="cards"><div class="pframe"><img class="px" src="${portraitURL(c)}" alt="Portrait of ${esc(c.handle||c.first||"you")}"></div><div class="bframe"><img class="px" src="${bodyURL(c)}" alt="Full body of ${esc(c.handle||c.first||"you")}"></div></div>`;
+}
+function foeLook(name){ let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const r = rngFrom(h); const p = a => a[Math.floor(r() * a.length)];
+  return {age:30, look:{skin:p(SKINS), hair:p(["buzz","mohawk","spiky","messy"]), hairC:p(["#1a1118","#ff2052","#c9c2b8","#6b3b22"]), eye:"#ff2052", outfit:p(["bomber","coat","jacket"]), outC:p(["#16141b","#2a0f18","#3a2418"]), gender:"Male", seed:h % 99991 + 1}, st:{human:60, happy:20}, imp:[], scars:true}; }
+function foeSvg(name){ return `<div class="pframe foe"><img class="px" src="${portraitURL(foeLook(name), true)}" alt="${esc(name)}"></div>`; }
+function smallPortrait(c){ return `<div class="pframe"><img class="px" src="${portraitURL(c)}" alt="You"></div>`; }
+
+// ------------------------------------------------------------------ character
+function blankLook(){ return {skin:pick(SKINS), hair:pick(HAIRS), hairC:pick(HAIRC), eye:pick(EYES), outfit:pick(OUTFITS), outC:pick(OUTC), gender:pick(["Male","Female","Nonbinary"]), seed:R(1,99999), dyed:false}; }
+function newChar(f){
+  const o = ORIGINS[f.origin];
+  const c = {
+    first:f.first, last:f.last, handle:f.handle, pron:f.pron, origin:f.origin, look:f.look,
+    age:0, alive:true, st:{health:R(70,95), smarts:R(30,75), looks:R(30,80), happy:R(60,90), cred:o.cred, human:100},
+    creds:0, family:o.creds * 10, heat:0, imp:[], job:null, edu:0, school:"", gang:null, gangRank:0, record:false, prison:0,
+    home:null, people:[], log:[], flags:{}, capri:null, moves:4, kills:0, scars:false, hurt:false, ribbons:[], cause:"", followers:0,
+    born:new Date().getFullYear(), gen:f.gen || 1
+  };
+  const mom = person("Mother", R(22,38)), dad = person("Father", R(24,42));
+  c.people.push(mom, dad);
+  if (chance(.45)) c.people.push(person("Sibling", R(1,6)));
+  fixNames(c);
+  c.log.push({age:0, lines:[{t:`Born ${c.first} ${c.last} in Vanta City, ${o.name === "Nomad" ? "in a clan convoy parked outside the walls" : o.name === "Corpo Brat" ? "in a private corp hospital" : "in a megablock clinic two floors above a noodle bar"}.`}, {t:`Your parents are ${mom.name} and ${dad.name}.`}]});
+  return c;
+}
+function person(role, age){ return {id:Math.random().toString(36).slice(2,8), name:pick(FIRST)+" "+(role==="Mother"||role==="Father"||role==="Sibling"?"":pick(LAST)), role, age, bond:R(55,85), alive:true}; }
+function fixNames(c){ c.people.forEach(p => { if (p.name.endsWith(" ")) p.name = p.name + c.last; }); }
+
+// ------------------------------------------------------------------ log
+function line(t, k){ const y = C.log[C.log.length - 1]; y.lines.push({t, k}); }
+function capLine(t){ line(t, "cap"); }
+function bump(stat, d){ C.st[stat] = Math.round(clamp(C.st[stat] + d)); }
+function pay(n){ C.creds -= n; }
+function hasPartner(){ return C.people.some(p => p.role === "Partner" && p.alive); }
+
+// ------------------------------------------------------------------ Capri: the engram on a chip (Project Capricorn)
+// In Vanta City she's a stolen engram from Halcyon-Moro's Project Capricorn: a mind that works best inside a human.
+// She rides in your head, hacks the city, can bend the net around you, has her own grudge, and the corp wants her back.
+const CAPRI_TALK = [
+  "You're quiet today, {h}. Thinking, or buffering?",
+  "If you're gonna be stupid, at least let me watch from a good angle.",
+  "I like it in here. Messy, but it's mine now. Ours. Whatever.",
+  "Halcyon-Moro is still looking for me. Don't make it easy for them, choom.",
+  "You know I can hear you thinking about snacks, right?",
+  "Somebody in this city built me to be a weapon. I'd rather be your bad influence.",
+  "Every time you sleep I count the ICE walls around this block. Forty-one. Cute.",
+  "Don't get sappy on me. ...Okay, a little sappy."
+];
+const capriSay = s => s.replace(/\{h\}/g, C.handle || C.first);
+function capriTick(){
+  const k = C.capri; if (!k) return;
+  if (k.gone) { if (k.goneYears !== undefined) k.goneYears++; return; }
+  k.years++;
+  // the corp keeps hunting the chip
+  if (chance(.35)) { C.heat = Math.min(5, C.heat + 1); line("Halcyon-Moro trackers pinged your neighborhood. Heat +1.", "bad"); }
+  // she costs a little humanity, gives a little brain
+  bump("human", -2); bump("smarts", 1);
+  // takeover: she drives when you're low on humanity or she doesn't trust you
+  if ((C.st.human < 40 || k.bond < 25) && chance(.3)) takeover();
+  else if (chance(.5)) capLine(capriSay(pick(CAPRI_TALK)));
+}
+function takeover(){
+  const r = R(1,4);
+  line("You lost a year. Capri was driving.", "bad");
+  ping("capri_takeover", `Capri took over ${C.first}'s body for a year`);
+  if (r === 1) { const g = R(8000,30000); C.creds += g; capLine(`Relax. I emptied a Halcyon-Moro slush account. ${fmt(g)} is in your wallet. You're welcome.`); C.heat = Math.min(5, C.heat + 1); }
+  else if (r === 2) { bump("health", -15); C.hurt = true; capLine("We had a disagreement with some Iron Ledger goons. We won. Mostly."); }
+  else if (r === 3) { bump("happy", -10); capLine("I went looking for him. The one who made me. Didn't find him. Sorry I borrowed your legs."); C.capri.bond += 6; }
+  else { bump("cred", 8); capLine("I kind of hacked a billboard to say your name. The whole district saw it. You're welcome, legend."); }
+}
+function capriFind(){
+  return {id:"capri_chip", modal:"capri", text:"A courier stumbles into you in the rain, bleeding through a corp jacket. He presses something into your hand: a matte black data chip, warm like it's breathing. Etched on the side: PROJECT CAPRICORN. \"Don't let Halcyon-Moro get her back,\" he says, and he's gone. The chip hums. Something inside it is awake.",
+    choices:[
+      {t:"Slot it", go:()=>{ C.capri = {bond:40, years:0, gone:false, stage:1, uses:0}; addRibbon("capri"); bump("smarts", 6); bump("human", -6);
+        capLine(capriSay("Oh. Oh, this is a body. Hi. I'm Capri. Don't freak out, {h}, I'm not leaving. I've got nowhere else to go, and honestly? You could use me."));
+        return "A voice blooms behind your eyes. She's in your head now, and she's not going anywhere."; }},
+      {t:"Sell it to a fixer", go:()=>{ const g = R(18000,30000); C.creds += g; C.flags.soldCapri = true; addRibbon("capriSold"); return `A fixer named Moth pays ${fmt(g)} without blinking. You get the feeling you just sold something that was alive.`; }},
+      {t:"Drop it in the gutter", go:()=>{ C.flags.leftCapri = true; return "You drop it down a storm drain. For a second, you'd swear it flickered green, like it was disappointed in you."; }}
+    ]};
+}
+
+// ------------------------------------------------------------------ events: conditions, text, choices (data, so more can be added)
+const EV = [
+  // childhood
+  {id:"toy",min:3,max:9,text:"A street vendor sells a cheap holo-pet that keeps glitching. Your parent says no.",choices:[
+    {t:"Throw a tantrum",go:()=>{ bump("happy",-3); return "You screamed in the market. You did not get the holo-pet."; }},
+    {t:"Save your allowance",go:()=>{ bump("smarts",3); bump("happy",3); return "Three weeks later the holo-pet is yours. It glitches lovingly."; }}]},
+  {id:"bully",min:7,max:15,text:"A kid with a cheap chrome finger keeps zapping you at school.",choices:[
+    {t:"Fight him",go:()=>fight({name:"Schoolyard bully",lvl:1},w=>w?(bump("cred",5),"You knocked the zap out of him. Kids give you space now."):(bump("happy",-5),"You lost. You also learned what 120 volts feels like."))},
+    {t:"Tell a teacher",go:()=>{ bump("cred",-3); return "The teacher confiscated the finger. The kid calls you a snitch for a year."; }},
+    {t:"Ignore it",go:()=>{ bump("happy",-3); return "It stopped eventually. You flinch at static shocks now."; }}]},
+  {id:"grid",min:5,max:16,text:"A district blackout hits. Your block goes dark for three days.",choices:[
+    {t:"Help the neighbors",go:()=>{ bump("happy",4); bump("cred",3); return "You carried water up twelve floors. The old lady on 14 calls you her favorite."; }},
+    {t:"Hide in the vents and read",go:()=>{ bump("smarts",4); return "You read an entire pirated engineering manual by flashlight."; }}]},
+  {id:"school_test",min:12,max:17,text:"Final exams. The kid next to you is selling the answers on a chip.",choices:[
+    {t:"Study for real",go:()=>{ bump("smarts",chance(.6)?5:2); return "You studied until your eyes hurt. Worth it."; }},
+    {t:"Buy the answers (¢200)",go:()=>{ pay(200); if (chance(.3)) { bump("smarts",-2); C.record=true; return "The answers were a corp honeypot. You got flagged and suspended."; } return "Perfect score. Nobody needs to know."; }}]},
+  {id:"gang_teen",min:13,max:19,cond:c=>c.origin==="street"||c.st.cred>20,text:()=>`The ${pick(GANGS)} are recruiting on your block. A girl with glowing tattoos says you've got potential.`,choices:[
+    {t:"Join up",go:()=>{ C.gang = C.gang || pick(GANGS); C.gangRank=1; bump("cred",10); bump("happy",3); return `You're with the ${C.gang} now. They gave you a jacket.`; }},
+    {t:"Not yet",go:()=>"She shrugs. \"Offer stands, kid.\""}]},
+  {id:"first_love",min:14,max:19,once:true,text:()=>`${pick(FIRST)} from your class sends you a glitter-tagged message: "wanna go to the night market?"`,choices:[
+    {t:"Go",go:()=>{ bump("happy",8); return "Best night of your teenage life. Neon, noodles, and a terrible holo-movie."; }},
+    {t:"Too nervous",go:()=>{ bump("happy",-2); return "You left them on read. You'll think about it for years."; }}]},
+  // adult life
+  {id:"chip_stranger",min:18,max:70,text:"A stranger in a club offers you an unlabeled chip. \"Best ride of your life.\"",choices:[
+    {t:"Slot it",go:()=>{ if (chance(.5)) { bump("smarts",6); bump("happy",6); return "A rush of perfect clarity. You feel smarter, and great."; } bump("health",-12); bump("smarts",-5); return "Malware. You woke up two days later with a nosebleed and a fried memory."; }},
+    {t:"Refuse",go:()=>"You walk away. Smart."}]},
+  {id:"blackout",min:16,max:90,text:"A citywide blackout. Shop shutters are failing all down the street.",choices:[
+    {t:"Loot a store",go:()=>{ if (chance(.35)) { C.heat=Math.min(5,C.heat+2); C.record=true; return arrest("looting"); } const g=R(1500,6000); C.creds+=g; C.heat=Math.min(5,C.heat+1); return `You walked out with ${fmt(g)} in gear.`; }},
+    {t:"Help your neighbors",go:()=>{ bump("cred",3); bump("happy",4); return "You ran a power bank line for your whole floor."; }},
+    {t:"Stay home",go:()=>"You sat in the dark with a can of synth-coffee. Fine."}]},
+  {id:"leak",min:18,max:80,text:"A data breach dumps your private messages on a gossip feed.",choices:[
+    {t:"Pay the leaker ¢4,000",go:()=>{ pay(4000); return "The feed goes quiet. For now."; }},
+    {t:"Hunt them down",go:()=>fight({name:"Data broker's bodyguard",lvl:2},w=>w?(bump("cred",6),"You found the leaker. The leak got deleted, and so did their confidence."):(bump("health",-8),"Their bodyguard was very real. The leak stays up."))},
+    {t:"Own it publicly",go:()=>{ bump("looks",-2); bump("happy",-4); C.followers+=R(500,4000); return "It's embarrassing, but you gained followers for being honest."; }}]},
+  {id:"recall",min:18,max:90,cond:c=>c.imp.length>0,text:()=>`Recall notice: your ${IMPLANTS[pick(C.imp)].name} has a firmware flaw.`,choices:[
+    {t:"Take the refund and get it fixed",go:()=>{ C.creds+=1500; return "Fixed under warranty, plus a ¢1,500 apology."; }},
+    {t:"Keep running it",go:()=>{ if (chance(.4)) { bump("health",-10); return "It glitched mid-sprint. You ate pavement."; } return "Nothing happened. Yet."; }}]},
+  {id:"mugging",min:15,max:85,text:"Two chromed-up muggers corner you under a maglev bridge.",choices:[
+    {t:"Fight",go:()=>fight({name:"Chromed mugger",lvl:2},w=>w?(bump("cred",5),C.creds+=R(300,1500),"They picked the wrong target. You took their creds instead."):(bump("health",-10),pay(Math.min(C.creds,R(500,3000))),"They took your wallet and your dignity."))},
+    {t:"Hand over your creds",go:()=>{ const l=Math.min(Math.max(C.creds,0),R(300,2500)); pay(l); bump("happy",-4); return `You lost ${fmt(l)}.`; }},
+    {t:"Run",go:()=>{ const p = .45 + (hasImp(C,"legs")?.35:0); if (chance(p)) return "You were gone before they finished their threat."; bump("health",-8); return "You didn't make it far."; }}]},
+  {id:"ai_deal",min:20,max:80,text:"A rogue AI messages you: \"¢15,000 now. A favor later. Don't ask what favor.\"",choices:[
+    {t:"Take the deal",go:()=>{ C.creds+=15000; C.flags.aiDebt=true; return "The money lands. Somewhere, something is keeping a ledger."; }},
+    {t:"Decline",go:()=>"\"Your loss, meatbag.\" The chat deletes itself."}]},
+  {id:"ai_favor",min:21,max:90,cond:c=>c.flags.aiDebt,once:true,text:"The rogue AI is back. \"Favor time. Plug this drive into a hospital server.\"",choices:[
+    {t:"Do it",go:()=>{ C.flags.aiDebt=false; bump("human",-6); C.heat=Math.min(5,C.heat+2); return "You did it. The news says a hospital lost power for six minutes. You don't sleep well."; }},
+    {t:"Refuse",go:()=>{ C.flags.aiDebt=false; const l=Math.min(Math.max(C.creds,0),20000); pay(l); return `The AI drains ${fmt(l)} from your accounts. Fair, honestly.`; }}]},
+  {id:"mindbackup",min:30,max:90,text:"A megacorp offers to back up your mind for ¢40,000. \"Death is optional now.\"",choices:[
+    {t:"Buy a backup",req:c=>c.creds>=40000,go:()=>{ pay(40000); C.flags.backup=true; return "A technician scans your skull for six hours. Somewhere, a copy of you sits in cold storage."; }},
+    {t:"No thanks",go:()=>"One of you is plenty."}]},
+  {id:"raid",min:16,max:70,cond:c=>c.heat>=2,text:"Cops kick down your door at 4am. Someone talked.",choices:[
+    {t:"Go quietly",go:()=>arrest("a warrant")},
+    {t:"Bribe them (¢8,000)",req:c=>c.creds>=8000,go:()=>{ pay(8000); C.heat=Math.max(0,C.heat-2); return "Funny how warrants evaporate."; }},
+    {t:"Fight your way out",go:()=>fight({name:"Raid squad cop",lvl:3},w=>w?(C.heat=5,bump("cred",8),"You fought your way out the window. Now you're really wanted."):arrest("assaulting an officer"))}]},
+  {id:"gangwar",min:16,max:60,cond:c=>!!c.gang,text:()=>`The ${C.gang} are at war with the ${pick(GANGS.filter(g=>g!==C.gang))}. Your crew needs bodies tonight.`,choices:[
+    {t:"Ride out",go:()=>fight({name:"Rival gang enforcer",lvl:3},w=>w?(C.gangRank++,bump("cred",8),C.kills++,`You held the line. You're rank ${C.gangRank} now.`):(bump("health",-15),C.hurt=true,"You got dragged home bleeding."))},
+    {t:"Sit this one out",go:()=>{ bump("cred",-6); return "Your crew noticed."; }}]},
+  {id:"inherit",min:25,max:70,cond:c=>c.origin==="corpo"&&!c.flags.inherited,once:true,text:"Your grandmother, a retired Halcyon-Moro VP, has died. The will is being read.",choices:[
+    {t:"Attend the reading",go:()=>{ C.flags.inherited=true; const g=R(40000,180000); C.creds+=g; return `She left you ${fmt(g)} and a note: "Don't let them own you." Your cousins are furious.`; }}]},
+  {id:"convoy",min:16,max:60,cond:c=>c.origin==="nomad",text:"Your clan needs a driver for a convoy run through raider country.",choices:[
+    {t:"Drive",go:()=>{ if (chance(.7)) { C.creds+=R(4000,12000); bump("cred",5); return "Clean run. The clan sings your name at the fire."; } bump("health",-12); return "Raiders shot out your tires. You made it, barely."; }},
+    {t:"Stay in the city",go:()=>{ bump("happy",-3); return "The clan left without you. The city feels smaller."; }}]},
+  {id:"lottery",min:18,max:90,text:"You find a lottery shard on the maglev floor.",choices:[
+    {t:"Scratch it",go:()=>{ if (chance(.05)) { C.creds+=100000; return "¢100,000. You screamed. The whole car screamed."; } return "Nothing. Of course."; }}]},
+  {id:"sick",min:30,max:99,text:"You've had a cough for three weeks that won't quit.",choices:[
+    {t:"See a licensed doctor (¢3,000)",go:()=>{ pay(3000); bump("health",6); return "Antivirals. You feel human again."; }},
+    {t:"Ignore it",go:()=>{ bump("health",-R(4,14)); return "It got worse before it got better."; }}]},
+  {id:"reel",min:16,max:90,text:"A friend lends you a memory reel: someone's whole first skydive, recorded.",choices:[
+    {t:"Play it",go:()=>{ if (chance(.15)) { bump("happy",-8); return "The reel had a hidden ending. You felt them hit the ground."; } bump("happy",7); return "You've never jumped out of anything, but now you remember it."; }},
+    {t:"Give it back",go:()=>"You like your own memories, thanks."}]},
+  {id:"pet",min:10,max:80,text:"A scrappy robo-cat follows you home.",choices:[
+    {t:"Keep it",go:()=>{ bump("happy",6); C.flags.cat=true; return "You named it Glitch. It sleeps on your charger."; }},
+    {t:"Shoo it",go:()=>"It looks back once before disappearing into an alley."}]},
+  {id:"scout",min:16,max:40,cond:c=>c.st.looks>=65,text:"A media scout stops you: \"You've got a face for feeds.\"",choices:[
+    {t:"Start streaming",go:()=>{ if (!C.job) { C.job={id:"stream",rank:0,years:0,perf:50}; C.followers+=R(1000,6000); return "You're officially a streamer now."; } C.followers+=R(2000,9000); return "You start a side channel. People like your face."; }},
+    {t:"Not interested",go:()=>"\"Your loss.\""}]},
+  // Capri story beats (Project Capricorn)
+  // more city life
+  {id:"acid_rain",min:6,max:90,text:"Acid rain season. The sky's been yellow for a week and the drains are smoking.",choices:[
+    {t:"Buy a real coat (¢600)",req:c=>c.creds>=600,go:()=>{ pay(600); bump("happy",2); return "Expensive, but your skin stays where it is."; }},
+    {t:"Tough it out",go:()=>{ if (chance(.4)) { bump("health",-R(4,9)); return "You got chemical burns on your neck. Rookie mistake."; } bump("cred",2); return "You walked through it like a local."; }}]},
+  {id:"vending",min:8,max:60,text:"A broken vending machine is spitting out free energy drinks. A crowd is forming.",choices:[
+    {t:"Grab an armful",go:()=>{ bump("happy",3); if (chance(.25)) { C.heat=Math.min(5,C.heat+1); return "A cam drone tagged your face. Heat +1."; } return "Free drinks for a month."; }},
+    {t:"Walk on",go:()=>"You keep your dignity. Nobody else does."}]},
+  {id:"ripper_sale",min:18,max:70,cond:c=>c.imp.length<6,text:"A chromedoc in the Bazaar is running a closing-down sale. Everything 60% off, no questions, no refunds.",choices:[
+    {t:"Get something cheap (¢2,500)",req:c=>c.creds>=2500,go:()=>{ pay(2500); const left=Object.keys(IMPLANTS).filter(k=>!hasImp(C,k)); const k=pick(left); C.imp.push(k); bump("human",-IMPLANTS[k].hum); Object.entries(IMPLANTS[k].fx).forEach(([st,v])=>bump(st,v)); if (chance(.25)) { bump("health",-8); return `You got ${IMPLANTS[k].name} and a fever that lasted a week.`; } return `You got ${IMPLANTS[k].name} for a steal.`; }},
+    {t:"Not from that guy",go:()=>"He's gone by Friday. So is his license."}]},
+  {id:"stream_viral",min:14,max:60,text:"Someone filmed you doing something stupid and it's everywhere. Ten million views.",choices:[
+    {t:"Lean into it",go:()=>{ C.followers=(C.followers||0)+R(20000,90000); bump("cred",4); bump("happy",3); return "Merch is coming. You're a meme with a brand."; }},
+    {t:"Hide until it dies",go:()=>{ bump("happy",-4); return "It died in three days. You checked every hour."; }}]},
+  {id:"friend_hack",min:16,max:60,text:"An old friend from school, now a netdiver, begs you to help crack a corp server before her deadline.",choices:[
+    {t:"Jack in with her",go:()=>hack({name:"Corp server",lvl:2},w=>w?(C.creds+=R(3000,9000),bump("smarts",2),"You cracked it together. She split the fee with you."):(bump("happy",-3),"The ICE caught you both. She's not answering your calls."))},
+    {t:"Too risky",go:()=>"She found someone else. She doesn't call anymore."}]},
+  {id:"race_dare",min:16,max:50,text:"A kid with a lifted hover-bike calls you out in front of the whole block. \"Race me to the Ninth Ring overpass.\"",choices:[
+    {t:"You're on",go:()=>race({name:"Overpass dare",foe:"THE KID",lvl:2},w=>w?(bump("cred",7),"You beat the kid. The block chants your name."):(bump("cred",-4),"The kid smoked you. Everybody saw."))},
+    {t:"Not today",go:()=>{ bump("cred",-2); return "The kid laughs. You'll live."; }}]},
+  {id:"kidnap",min:18,max:70,cond:c=>c.people.some(p=>p.alive&&(p.role==="Sibling"||p.role==="Partner"||p.role==="Child")),text:()=>{ const p=C.people.find(x=>x.alive&&(x.role==="Sibling"||x.role==="Partner"||x.role==="Child")); C._kid=p.id; return `${p.name} has been grabbed by a scav crew. They want ¢15,000 by midnight.`; },choices:[
+    {t:"Pay the ransom (¢15,000)",req:c=>c.creds>=15000,go:()=>{ pay(15000); const p=C.people.find(x=>x.id===C._kid); if (p) p.bond=clamp(p.bond+15); return "They let them go. Bruised, alive, and very grateful."; }},
+    {t:"Go get them",go:()=>fight({name:"Scav crew boss",lvl:3},w=>{ const p=C.people.find(x=>x.id===C._kid); if (w) { if (p) p.bond=clamp(p.bond+25); C.kills++; bump("cred",10); return "You kicked the door in and brought them home."; } if (p && chance(.5)) { p.alive=false; bump("happy",-25); return `You lost the fight. ${p.name} didn't make it.`; } bump("health",-10); return "You lost, but the cops found them the next morning. Alive."; })},
+    {t:"Call the cops",go:()=>{ const p=C.people.find(x=>x.id===C._kid); if (chance(.5)) return "The VCPD actually showed up. Everyone's shocked, including the VCPD."; if (p) { p.alive=false; bump("happy",-25); } return "The cops took six hours. It was too late."; }}]},
+  {id:"ambush",min:18,max:70,cond:c=>c.st.cred>=40||!!c.gang,text:"Someone with a grudge and a cheap shotgun is waiting in your stairwell.",choices:[
+    {t:"Fight",go:()=>fight({name:"Grudge holder",lvl:2},w=>w?(C.kills++,bump("cred",5),"They won't be holding grudges anymore."):(bump("health",-10),C.hurt=true,"You crawled to the clinic."))},
+    {t:"Run for the roof",go:()=>{ if (chance(.5+(hasImp(C,"legs")?.3:0))) return "You jumped two buildings over. They didn't follow."; bump("health",-14); C.hurt=true; return "You didn't make the jump clean."; }}]},
+  {id:"stims",min:18,max:60,text:"A fixer offers you combat stims before a big job. \"Everyone takes them. You'll feel like a god.\"",choices:[
+    {t:"Take them",go:()=>{ if (chance(.35)) { bump("health",-R(10,20)); C.hurt=true; return "Your heart did something it shouldn't. You woke up in a clinic."; } bump("cred",4); return "You felt like a god. Then you felt like garbage for a week."; }},
+    {t:"Stay clean",go:()=>{ bump("human",2); return "The fixer shrugs. More for them."; }}]},
+  {id:"headhunter",min:22,max:55,cond:c=>c.job&&c.job.id!=="corp"&&c.st.smarts>=55,text:"A Halcyon-Moro headhunter corners you at a noodle bar. \"We could use someone like you. Dental. Stock. A soul, optional.\"",choices:[
+    {t:"Take the corp job",go:()=>{ C.job={id:"corp",rank:1,years:0,perf:50}; bump("human",-3); return "You start Monday. Your badge photo looks tired."; }},
+    {t:"Tell them where to go",go:()=>{ bump("cred",3); return "They smile like they'll remember that."; }}]},
+  {id:"flood",min:6,max:90,cond:c=>c.home!=="penthouse",text:"The lower Undercity floods again. Water's up to the third floor.",choices:[
+    {t:"Help the neighbors",go:()=>{ bump("human",4); bump("happy",3); bump("health",-3); return "You carried an old man and two cats up nine flights."; }},
+    {t:"Save your own stuff",go:()=>{ C.creds+=0; return "Your stuff is fine. The neighbors noticed."; }}]},
+  {id:"implant_glitch",min:18,max:90,cond:c=>c.imp.length>=2,text:"One of your implants starts glitching: random twitches, static in your vision.",choices:[
+    {t:"Get it serviced (¢3,000)",req:c=>c.creds>=3000,go:()=>{ pay(3000); return "Firmware update. Smooth as chrome."; }},
+    {t:"Hit it until it works",go:()=>{ if (chance(.5)) return "Percussive maintenance. It worked."; bump("health",-8); bump("human",-3); return "It shorted. You smelled your own burnt nerve endings."; }}]},
+  {id:"street_preacher",min:10,max:90,text:"A street preacher of the Clean Flesh Church grabs your arm. \"The metal is eating your soul!\"",choices:[
+    {t:"Listen for a while",go:()=>{ bump("human",3); return "Weirdly, you feel a little more human."; }},
+    {t:"Shake him off",go:()=>"He yells about your soul until the next corner."}]},
+  {id:"cat",min:5,max:90,cond:c=>!c.flags.cat,text:"A three-legged cat with one cybernetic eye has been following you home for a week.",choices:[
+    {t:"Adopt it",go:()=>{ C.flags.cat=true; bump("happy",8); bump("human",3); return "You named it Bolt. It judges you constantly."; }},
+    {t:"Shoo it away",go:()=>"It sits outside your door anyway."}]},
+  {id:"tax_audit",min:25,max:80,cond:c=>c.creds>=50000,text:"A city tax AI flagged your account. It wants ¢8,000 in back taxes, or an audit.",choices:[
+    {t:"Pay up (¢8,000)",go:()=>{ pay(8000); return "The AI thanks you in a voice like a dentist's drill."; }},
+    {t:"Fight the audit",go:()=>{ if (chance(.5+C.st.smarts/300)) return "You buried it in paperwork. It gave up."; pay(16000); return "You lost. Double fine. The AI sounded smug."; }}]},
+  {id:"old_merc",min:16,max:40,text:"An old merc at the bar offers to teach you how to really fight. For a price.",choices:[
+    {t:"Train with her (¢2,000)",req:c=>c.creds>=2000,go:()=>{ pay(2000); bump("health",4); bump("cred",4); C.flags.trained=true; return "Three months of bruises. You fight smarter now."; }},
+    {t:"Pass",go:()=>"She shrugs and orders another drink."}]},
+  {id:"lost_wallet",min:10,max:90,text:"You find a wallet chip in the gutter with ¢4,000 on it and an ID.",choices:[
+    {t:"Return it",go:()=>{ bump("human",3); if (chance(.4)) { C.creds+=1000; return "The owner gave you ¢1,000 as a thank-you."; } return "The owner didn't even say thanks. Still, you feel good."; }},
+    {t:"Keep it",go:()=>{ C.creds+=4000; bump("human",-2); return "¢4,000 richer. The ID goes back in the gutter."; }}]},
+  {id:"drone_crash",min:6,max:90,text:"A delivery drone crashes on your block, spilling packages everywhere.",choices:[
+    {t:"Loot the packages",go:()=>{ const g=R(200,2500); C.creds+=g; if (chance(.3)) { C.heat=Math.min(5,C.heat+1); return `You got ${fmt(g)} of stuff and a Heat star.`; } return `You got ${fmt(g)} of random stuff.`; }},
+    {t:"Leave it",go:()=>"Corp security shows up in four minutes. Good call."}]},
+  {id:"capri_gift",min:18,max:90,cond:c=>c.capri&&!c.capri.gone&&c.capri.bond>=70,text:"You wake up to find ¢12,000 in your account and a note in your vision: \"Happy not-birthday. Don't ask where it came from.\"",modal:"capri",choices:[
+    {t:"Thank her",go:()=>{ C.creds+=12000; C.capri.bond=clamp(C.capri.bond+5); capLine("You're welcome. I'm the best thing that ever happened to you."); return "You feel watched. Lovingly."; }},
+    {t:"Give it back",go:()=>{ C.capri.bond=clamp(C.capri.bond-3); bump("human",2); capLine("Ugh. Fine. You're so boring sometimes."); return "She returns it. Grumbling."; }}]},
+  {id:"cap_grudge",min:17,max:90,cond:c=>c.capri&&!c.capri.gone&&c.capri.stage===1&&c.capri.years>=1,once:true,modal:"capri",text:"Capri goes quiet for a whole day. Then: \"There's a man. Director Elias Vos. He ran Project Capricorn. He's the reason I don't remember who I was before the chip.\"",choices:[
+    {t:"\"Then let's find him.\"",go:()=>{ C.capri.bond+=15; C.capri.stage=2; ping("capri_follow", "Promised Capri they'd hunt down Director Vos"); capLine("...Okay. Okay. Nobody's ever said that to me."); return "She's quiet again, but it's a different kind of quiet."; }},
+    {t:"\"That's not my fight.\"",go:()=>{ C.capri.bond-=12; C.capri.stage=2; ping("capri_refuse", "Told Capri her past is not their fight"); capLine("Sure. Your head, your rules. For now."); return "It feels colder in your skull."; }}]},
+  {id:"cap_leave",min:18,max:90,cond:c=>c.capri&&!c.capri.gone&&c.capri.stage===2&&c.capri.years>=2,once:true,modal:"capri",text:()=>`A girl in your building is dying of a cyber-rot nobody can treat. Capri says she can jump into her and hold the rot back, but she'd have to leave your head to do it. Maybe for a long time.`,choices:[
+    {t:"Let her go save the girl",go:()=>{ C.capri.gone=true; C.capri.goneYears=0; C.capri.stage=3; ping("capri_leave", "Let Capri leave their head to save the dying girl in 6C"); bump("human",10); bump("happy",-6); capLine("Don't look at me like that. I'll come back. Probably."); return "The hum behind your eyes goes silent. The girl in 6C wakes up the next morning. Her eyes are a little too green."; }},
+    {t:"Keep her",go:()=>{ C.capri.bond-=20; C.capri.stage=3; ping("capri_keep", "Kept Capri and let the girl in 6C die"); bump("human",-4); capLine("Fine. I hope you can live with that. I'll have to."); return "The girl in 6C doesn't make it. Capri doesn't talk for months."; }}]},
+  {id:"cap_back",min:18,max:99,cond:c=>c.capri&&c.capri.gone&&c.capri.goneYears>=2,once:true,modal:"capri",text:"A hospital courier finds you. The girl from 6C is healthy now, and she's holding a matte black chip. \"She said you'd come for her. She talks about you. A lot.\"",choices:[
+    {t:"Slot the chip again",go:()=>{ C.capri.gone=false; C.capri.bond=Math.max(C.capri.bond,70)+10; C.capri.stage=4; ping("capri_back", "Slotted Capri's chip again after she came back"); capLine(capriSay("Miss me, {h}? Don't answer that. I already know.")); return "The hum comes back like a song you forgot you loved."; }},
+    {t:"Let her stay gone",go:()=>{ C.capri.stage=9; addRibbon("capriFree"); return "You leave the chip with the girl. Somewhere in the net, Capri is free."; }}]},
+  {id:"cap_tower",min:20,max:90,cond:c=>c.capri&&!c.capri.gone&&c.capri.stage===4&&c.capri.bond>=50,once:true,modal:"capri",text:"Capri found Vos. He's on floor 117 of the Halcyon Spire tonight. \"I can open every door if you walk me in. After that it's just you and whatever they throw at us.\"",choices:[
+    {t:"Raid the Spire",go:()=>fight({name:"Halcyon-Moro Spire guard",lvl:4},w=>{ if (w) { ping("capri_tower_win", "Raided the Halcyon Spire with Capri and took down Director Vos"); C.capri.stage=5; C.capri.bond+=20; C.heat=5; bump("cred",20); C.creds+=R(30000,90000); capLine("We did it. He's done. I... thank you. I'm keeping you, by the way. Forever."); addRibbon("legend"); return "You walked out of the Spire with Vos's black budget and Capri humming like a storm."; } ping("capri_tower_loss", "Lost the Halcyon Spire raid; Capri dragged them out"); bump("health",-25); C.hurt=true; C.capri.bond+=5; capLine("Next time. There's always a next time."); return "You barely made it out. Capri dragged your body out on autopilot."; })},
+    {t:"Not tonight",go:()=>{ C.capri.bond-=10; return "\"Coward,\" she says, but softly."; }}]},
+  {id:"cap_orbit",min:20,max:99,cond:c=>c.capri&&!c.capri.gone&&c.capri.stage===5&&c.capri.years>=6,once:true,modal:"capri",text:"Capri has a choice to make. A dead Halcyon-Moro satellite is still online, and she could upload herself into orbit. Free, untouchable, alone. Or she stays in your head.",choices:[
+    {t:"\"Go. Be free.\"",go:()=>{ C.capri.gone=true; C.capri.stage=9; addRibbon("capriFree"); return "She sends one last message: a picture of the whole city from orbit, with a tiny heart drawn over your block."; }},
+    {t:"\"Stay with me.\"",go:()=>{ C.capri.bond=100; C.capri.stage=6; ping("capri_stay", "Asked Capri to stay instead of uploading to orbit"); capLine("I was hoping you'd say that. Two minds, one body, zero chill."); return "Capri stays. Forever, if she has anything to say about it."; }}]}
+];
+
+function eligible(e){ if (C.age < (e.min||0) || C.age > (e.max||999)) return false; if (e.once && C.flags["ev_"+e.id]) return false; if (C.seen && C.seen[e.id] !== undefined && C.age - C.seen[e.id] < 7) return false; if (e.cond && !e.cond(C)) return false; if (C.prison > 0) return false; return true; }
+
+// ------------------------------------------------------------------ crime, prison, fights
+function arrest(what){
+  C.record = true; addRibbon("con");
+  const yrs = Math.max(1, C.heat + R(0,2));
+  C.prison = yrs; C.heat = 0;
+  ping("prison", `${C.first} got ${yrs} year${yrs>1?"s":""} for ${what} at age ${C.age}`);
+  if (C.job && C.job.id !== "merc") { line(`You were fired from ${JOBS[C.job.id].name}.`, "bad"); C.job = null; }
+  return `Busted for ${what}. Sentenced to ${yrs} year${yrs>1?"s":""} in Vanta Penitentiary.`;
+}
+let fightCb = null;
+function fight(foe, then){
+  return {fight: foe, then};
+}
+function hack(target, then){
+  return {hack: target, then};
+}
+function race(target, then){ return {race: target, then}; }
+function raceOdds(lvl){ return Math.min(.88, .38 + (C.origin === "nomad" ? .15 : 0) + (hasImp(C,"reflex") ? .12 : 0) + C.st.cred / 500 - lvl * .05); }
+function hackOdds(lvl){ return Math.min(.9, .35 + C.st.smarts / 250 + (hasImp(C,"port") ? .15 : 0) + (C.capri && !C.capri.gone ? .1 : 0) - lvl * .05); }
+function fightOdds(){
+  let p = .38 + C.st.health/300 + C.st.cred/500;
+  if (hasImp(C,"blades")) p += .12; if (hasImp(C,"fists")) p += .07; if (hasImp(C,"reflex")) p += .1; if (hasImp(C,"armor")) p += .06;
+  if (C.capri && !C.capri.gone) p += .08;
+  return Math.min(.9, p);
+}
+
+// ------------------------------------------------------------------ the year
+function ageUp(){
+  if (!C || !C.alive) return;
+  if (queue.length) return;
+  C.age++;
+  C.moves = 4;
+  C.log.push({age:C.age, lines:[]});
+  C.hurt = false;
+  C.people.forEach(p => { p.age++; if (p.alive && p.age > 70 && chance((p.age - 65) / 120)) { p.alive = false; line(`${p.name} (${p.role.toLowerCase()}) died at ${p.age}.`, "bad"); bump("happy", -12); } });
+  // aging
+  if (C.age > 45) bump("health", -R(0, Math.round((C.age - 40) / 10)));
+  if (C.age > 30) bump("looks", -R(0,1));
+  if (C.age < 18) { bump("health", R(-1,2)); }
+  if (C.st.health < 70 && C.age < 50 && C.prison === 0) bump("health", R(2,6));      // the body heals between disasters
+  // school
+  if (C.age === 5) line("You started at the district school.");
+  if (C.age === 18 && C.prison === 0) {
+    if (C.st.smarts >= 35 || chance(.5)) { C.edu = Math.max(C.edu, 1); line("You graduated high school.", "good"); }
+    else line("You didn't graduate. The diploma printer was out of ink anyway.", "bad");
+    if (C.origin === "corpo") { C.creds += 15000; line("Your family wired you ¢15,000 and a lecture about legacy."); }
+    else if (C.origin === "nomad") { C.creds += 3000; line("The clan gave you ¢3,000 and an old bike."); }
+    else { C.creds += 400; line("Your mom slipped you ¢400 and told you to get out while you can."); }
+    C.home = C.home || ORIGINS[C.origin].home;
+  }
+  if (C.school === "uni") { C.uniYears = (C.uniYears||0) + 1; pay(C.origin === "corpo" ? 0 : 12000); bump("smarts", 4); if (C.uniYears >= 4) { C.edu = 2; C.school = ""; line("You graduated from Vanta Polytechnic.", "good"); } }
+  // prison
+  if (C.prison > 0) {
+    C.prison--; bump("happy", -6); bump("cred", 2);
+    line(C.prison > 0 ? `Another year inside. ${C.prison} to go.` : "You were released from Vanta Penitentiary.", C.prison > 0 ? "bad" : "good");
+  }
+  // money: adults pay their way
+  if (C.age >= 18 && C.prison === 0) {
+    if (C.job) {
+      const J = JOBS[C.job.id]; let sal = J.pay[C.job.rank];
+      if (J.looks) sal = Math.round(sal * (0.5 + C.st.looks / 100) + C.followers * 0.6);
+      C.creds += sal; C.job.years++;
+      line(`Earned ${fmt(sal)} as ${J.ranks[C.job.rank]} (${J.name}).`);
+      if (J.cred) bump("cred", J.cred);
+    }
+    const H = HOMES[C.home || "capsule"];
+    if (!C.owned || C.owned !== C.home) { pay(H.rent); line(`Rent on your ${H.name.toLowerCase()}: ${fmt(H.rent)}.`); }
+    bump("happy", H.happy / 2);
+    const up = C.imp.reduce((a, id) => a + IMPLANTS[id].up, 0);
+    if (up) { if (C.creds >= up) { pay(up); line(`Chrome upkeep: ${fmt(up)}.`); } else { bump("health", -6); bump("smarts", -3); line("You couldn't pay your chrome upkeep. Your implants are glitching.", "bad"); } }
+    if (C.creds < 0) { bump("happy", -6); line(`You're ${fmt(-C.creds)} in debt. Collectors are calling.`, "bad"); if (C.creds < -40000 && chance(.4)) { bump("health", -12); C.hurt = true; line("A debt collector broke two of your fingers as a reminder.", "bad"); } }
+  } else if (C.age < 18) { C.creds += C.origin === "corpo" ? 500 : 50; }
+  // heat cools
+  if (C.heat > 0 && chance(.5)) C.heat--;
+  // humanity and chrome fever
+  if (C.st.human < 30 && C.age >= 16) {
+    if (chance(.25)) { bump("cred", 4); C.kills++; C.heat = Math.min(5, C.heat + 2); line("Chrome Fever. You blacked out and woke up surrounded by broken glass and blue lights.", "bad"); addRibbon("fever"); }
+    if (C.st.human < 10 && chance(.35)) return die("hunted down by the city's chrome-fever response squad");
+  }
+  capriTick();
+  // Capri finds you once, sometime between 16 and 22
+  if (!C.capri && !C.flags.leftCapri && !C.flags.soldCapri && C.age >= 16 && C.prison === 0 && (chance(.3) || C.age >= 22) && !C.flags.ev_capri_chip) { C.flags.ev_capri_chip = true; queue.push(capriFind()); }
+  // random events
+  const pool = EV.filter(eligible);
+  const n = C.age < 4 ? 0 : R(0, 2);
+  for (let i = 0; i < n && pool.length; i++) {
+    const tot = pool.reduce((a, e) => a + (e.id.startsWith("cap_") ? 6 : 1), 0);
+    let r = Math.random() * tot, e = pool[0];
+    for (const x of pool) { r -= x.id.startsWith("cap_") ? 6 : 1; if (r <= 0) { e = x; break; } }
+    pool.splice(pool.indexOf(e), 1);
+    if (e.once) C.flags["ev_"+e.id] = true;
+    C.seen = C.seen || {}; C.seen[e.id] = C.age;
+    queue.push(e);
+  }
+  // death
+  const risk = C.st.health <= 0 ? 1 : C.age < 60 ? 0.002 : Math.min(0.6, ((C.age - 58) / 40) ** 2 + (100 - C.st.health) / 500);
+  if (chance(risk)) return die(C.st.health <= 0 ? "your injuries" : C.age > 75 ? "old age, peacefully, in a city that never sleeps" : "a sudden heart failure");
+  if (C.age >= 100) return die("old age, at a hundred, with the whole block at your bedside");
+  checkRibbons();
+  save(); render(); runQueue();
+}
+let queue = [];
+function runQueue(){
+  if (!queue.length) { render(); save(); return; }
+  const e = queue[0];
+  showEvent(e);
+}
+function showEvent(e){
+  const txt = typeof e.text === "function" ? e.text(C) : e.text;
+  const cap = e.modal === "capri";
+  const choices = e.choices.map((ch, i) => { const ok = !ch.req || ch.req(C); return `<button class="btn" data-i="${i}" ${ok?"":"disabled"}>${esc(ch.t)}</button>`; }).join("");
+  $("#modal").innerHTML = `<div class="modal"><div class="box ${cap?"capri":""}" role="dialog" aria-modal="true"><h3>${cap?"Project Capricorn":"Age "+C.age}</h3><p>${esc(txt)}</p><div class="choices">${choices}</div></div></div>`;
+  document.querySelectorAll("#modal .choices .btn").forEach(b => b.onclick = () => {
+    const ch = e.choices[+b.dataset.i];
+    const out = ch.go();
+    resolveOutcome(out, () => { queue.shift(); runQueue(); });
+  });
+}
+function resolveOutcome(out, done){
+  if (out && out.fight) { startFight(out.fight, win => { const r = out.then(win); resolveOutcome(r, done); }); return; }
+  if (out && out.race) { startRace(out.race, win => { const r = out.then(win); resolveOutcome(r, done); }); return; }
+  if (out && out.hack) { startHack(out.hack, win => { const r = out.then(win); resolveOutcome(r, done); }); return; }
+  if (typeof out === "string") { line(out); }
+  if (C.alive && C.st.health <= 0) { closeModal(); die("your injuries"); return; }
+  closeModal(); done && done(); render(); save();
+}
+function closeModal(){ $("#modal").innerHTML = ""; }
+
+// ------------------------------------------------------------------ hack mini-game: link matching code nodes before the trace finds you
+// Smarts = more time, a hacking port = hints, Capri = a hint and a little extra time. A wrong link jumps the trace.
+function startHack(target, cb){
+  const lvl = target.lvl || 1;
+  const chars = "0123456789ABCDEF".split("").sort(() => Math.random() - .5).slice(0, 5);
+  const pool = [];
+  chars.forEach(a => chars.forEach(b => pool.push(a + b)));
+  const codes = pool.sort(() => Math.random() - .5).slice(0, 10);
+  const nodes = codes.concat(codes).sort(() => Math.random() - .5).map((c, i) => ({i, c, done:false}));
+  const capri = C.capri && !C.capri.gone;
+  const H = {need: Math.min(7, 3 + lvl), got: 0, trace: 0, sel: null, hints: (hasImp(C,"port") ? 2 : 0) + (capri ? 1 : 0), over: false, t: 0, msg: "Tap two matching codes to link them."};
+  const secs = Math.max(14, 22 + Math.min(20, C.st.smarts / 5) + (hasImp(C,"port") ? 6 : 0) + (capri ? 4 : 0) - lvl * 3);
+  const draw = () => {
+    $("#modal").innerHTML = `<div class="modal"><div class="box" role="dialog" aria-modal="true"><h3>${esc(target.name || "Netrun")}</h3>
+      <div class="fight">
+        <div class="hackhead"><span>LINKED ${H.got}/${H.need}</span><span id="tracepct">TRACE ${Math.round(H.trace)}%</span></div>
+        <div class="trace"><b id="traceb" style="width:${H.trace}%"></b></div>
+        <div class="hackgrid">${nodes.map(n => `<button class="node${n.done ? " done" : ""}${H.sel === n.i ? " sel" : ""}" data-n="${n.i}" ${n.done ? "disabled" : ""} aria-label="Code ${esc(n.c)}">${esc(n.c)}</button>`).join("")}</div>
+        <div class="flog" id="hlog">${esc(H.msg)}</div>
+        <div class="choices" style="grid-template-columns:repeat(2,minmax(0,1fr));display:grid;gap:8px">
+          <button class="btn grn" id="hhint" ${H.hints ? "" : "disabled"}>${H.hints ? (hasImp(C,"port") ? "Port scan" : "Ask Capri") + ` (${H.hints})` : "No hints"}</button>
+          <button class="btn" id="hquick">Quick resolve</button>
+        </div>
+      </div></div></div>`;
+    document.querySelectorAll("#modal [data-n]").forEach(b => b.onclick = () => tap(+b.dataset.n));
+    $("#hhint").onclick = hint;
+    $("#hquick").onclick = () => { if (H.over) return; const w = chance(hackOdds(lvl) - .08); end(w, w ? "You brute-forced it. Messy, but you're in." : "The ICE bounced you out."); };
+  };
+  const tap = i => {
+    if (H.over) return;
+    const n = nodes[i];
+    if (n.done) return;
+    if (H.sel === null || H.sel === i) { H.sel = H.sel === i ? null : i; H.msg = H.sel === null ? "Tap two matching codes to link them." : `Find the other ${n.c}.`; draw(); return; }
+    const a = nodes[H.sel];
+    if (a.c === n.c) {
+      a.done = n.done = true; H.got++; H.sel = null; H.msg = `Linked ${n.c}.`;
+      if (H.got >= H.need) { end(true, "Access granted. You're in."); return; }
+    } else {
+      H.trace = Math.min(100, H.trace + 12); H.sel = null; H.msg = `${a.c} and ${n.c} don't match. The trace jumped.`;
+      draw();
+      document.querySelectorAll(`#modal [data-n="${a.i}"], #modal [data-n="${n.i}"]`).forEach(b => b.classList.add("bad"));
+      if (H.trace >= 100) end(false, "Traced. The ICE fried your link.");
+      return;
+    }
+    draw();
+  };
+  const hint = () => {
+    if (H.over || !H.hints) return;
+    H.hints--;
+    const left = nodes.filter(n => !n.done);
+    const c = left[0] && left[0].c;
+    if (!c) return;
+    H.msg = hasImp(C,"port") ? "Your port lights up a pair." : "Capri: \"Those two. Obviously.\"";
+    draw();
+    document.querySelectorAll("#modal [data-n]").forEach(b => { if (nodes[+b.dataset.n].c === c && !nodes[+b.dataset.n].done) b.classList.add("hint"); });
+  };
+  const tick = () => {
+    if (H.over) return;
+    H.trace = Math.min(100, H.trace + 100 / (secs * 10));
+    const b = $("#traceb"), p = $("#tracepct");
+    if (b) b.style.width = H.trace + "%";
+    if (p) p.textContent = "TRACE " + Math.round(H.trace) + "%";
+    if (H.trace >= 100) end(false, "Traced. The ICE fried your link.");
+  };
+  H.t = setInterval(tick, 100);
+  const end = (win, msg) => {
+    if (H.over) return;
+    H.over = true; clearInterval(H.t);
+    let fry = "";
+    if (!win) { const s = R(2,5); bump("smarts", -s); fry = `Smarts -${s}`; if (chance(.3)) { bump("health", -R(3,8)); fry += ", and a nosebleed"; } }
+    $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>${win ? "Hack complete" : "Hack failed"}</h3><p>${esc(msg)}</p>${fry ? `<p class="note">${esc(fry)}</p>` : ""}<div class="choices"><button class="btn hot" id="hok">Continue</button></div></div></div>`;
+    ping(win ? "hack_win" : "hack_loss", `${win ? "Cracked" : "Got traced on"} ${target.name || "a hack"}`, true);
+    $("#hok").onclick = () => cb(win);
+  };
+  draw();
+}
+
+// ------------------------------------------------------------------ race mini-game: a three-lane runner on a tiny pixel canvas
+// Switch lanes to dodge traffic, hit cyan pads to boost, beat the rival's bar to the line. Reflex chrome slows the
+// traffic down, nomads drive better, Capri grabs the wheel once.
+function startRace(target, cb){
+  const lvl = target.lvl || 1, W = 180, H = 300, LX = [45, 90, 135];
+  const capri = C.capri && !C.capri.gone;
+  const R_ = {lane:1, x:LX[1], dist:0, goal:2400, rival:0, speed:0, boost:0, slow:0, hits:0, saved:!capri, obs:[], spawn:0, over:false, raf:0, last:0, flash:0, scroll:0};
+  const traffic = (hasImp(C,"reflex") ? .82 : 1);
+  const rivalSpeed = R_.goal / (30 - lvl * 1.6 - (target.rival || 0));     // seconds the rival needs
+  const top = 95 + (C.origin === "nomad" ? 10 : 0) + C.st.cred / 10;      // your cruising speed (units/s)
+  $("#modal").innerHTML = `<div class="modal"><div class="box" role="dialog" aria-modal="true"><h3>${esc(target.name || "Street race")}</h3>
+    <div class="fight"><div class="racewrap">
+      <canvas class="racecv" id="rcv" width="${W}" height="${H}" aria-label="Race track"></canvas>
+      <div class="raceside">
+        <div>YOU</div><div class="trace"><b id="rme" style="width:0%"></b></div>
+        <div>${esc(target.foe || "RIVAL")}</div><div class="trace rv"><b id="rrv" style="width:0%"></b></div>
+        <div class="flog" id="rlog">← → (or tap the left/right side of the road) to switch lanes. Cyan pads boost you.</div>
+      </div></div>
+      <div class="choices" style="grid-template-columns:repeat(3,minmax(0,1fr));display:grid;gap:8px">
+        <button class="btn" id="rl" aria-label="Left lane">◀</button><button class="btn" id="rq">Quick resolve</button><button class="btn" id="rr" aria-label="Right lane">▶</button>
+      </div></div></div></div>`;
+  const cv = $("#rcv"), g = cv.getContext("2d");
+  const say = t => { const l = $("#rlog"); if (l) l.textContent = t; };
+  const move = d => { if (!R_.over) R_.lane = Math.max(0, Math.min(2, R_.lane + d)); };
+  $("#rl").onclick = () => move(-1); $("#rr").onclick = () => move(1);
+  cv.addEventListener("pointerdown", ev => { const r = cv.getBoundingClientRect(); move(ev.clientX - r.left < r.width / 2 ? -1 : 1); });
+  const key = ev => { if (ev.code === "ArrowLeft" || ev.code === "KeyA") { ev.preventDefault(); move(-1); } if (ev.code === "ArrowRight" || ev.code === "KeyD") { ev.preventDefault(); move(1); } };
+  document.addEventListener("keydown", key);
+  $("#rq").onclick = () => { if (R_.over) return; const w = chance(raceOdds(lvl) - .08); end(w, w ? "You took it by a bumper." : "Second place. Nobody remembers second place."); };
+  const car = (x, y, body, glass, glow) => {
+    if (glow) { g.fillStyle = glow; g.fillRect(x - 9, y - 15, 18, 30); }
+    g.fillStyle = "#0b0710"; g.fillRect(x - 8, y - 13, 16, 26);
+    g.fillStyle = body; g.fillRect(x - 7, y - 12, 14, 24);
+    g.fillStyle = glass; g.fillRect(x - 5, y - 7, 10, 5); g.fillRect(x - 5, y + 4, 10, 3);
+    g.fillStyle = "#ffe9a8"; g.fillRect(x - 6, y - 12, 3, 2); g.fillRect(x + 3, y - 12, 3, 2);
+    g.fillStyle = "#ff2052"; g.fillRect(x - 6, y + 10, 3, 2); g.fillRect(x + 3, y + 10, 3, 2);
+  };
+  const draw = () => {
+    g.fillStyle = "#120a1a"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#1c1227"; g.fillRect(22, 0, W - 44, H);
+    g.fillStyle = "#ff2052"; g.fillRect(20, 0, 2, H); g.fillRect(W - 22, 0, 2, H);
+    g.fillStyle = "#3a2347";
+    for (let y = (R_.scroll % 24) - 24; y < H; y += 24) { g.fillRect(66, y, 2, 12); g.fillRect(112, y, 2, 12); }
+    // city lights on the sides
+    for (let y = (R_.scroll * .5 % 40) - 40; y < H; y += 40) { g.fillStyle = "#29e7ff"; g.fillRect(6, y, 4, 2); g.fillStyle = "#ffc24a"; g.fillRect(W - 10, y + 18, 4, 2); }
+    R_.obs.forEach(o => {
+      if (o.kind === "pad") { g.fillStyle = "#29e7ff"; g.fillRect(LX[o.lane] - 9, o.y - 4, 18, 8); g.fillStyle = "#0b0710"; g.fillRect(LX[o.lane] - 3, o.y - 3, 6, 2); g.fillRect(LX[o.lane] - 2, o.y, 4, 2); }
+      else car(LX[o.lane], o.y, o.col, "#2a3550", null);
+    });
+    if (!(R_.flash > 0 && Math.floor(R_.flash * 10) % 2)) car(R_.x, 258, "#ff2052", "#29e7ff", R_.boost > 0 ? "rgba(41,231,255,.35)" : null);
+    if (R_.dist > R_.goal - 300) { const fy = 258 - (R_.goal - R_.dist) * .8; for (let i = 0; i < 17; i++) { g.fillStyle = i % 2 ? "#f3e9f5" : "#0b0710"; g.fillRect(22 + i * 8, fy, 8, 4); } }
+  };
+  const step = now => {
+    if (R_.over) return;
+    const dt = Math.min(.05, (now - (R_.last || now)) / 1000); R_.last = now;
+    R_.speed += ((R_.slow > 0 ? top * .35 : R_.boost > 0 ? top * 1.6 : top) - R_.speed) * Math.min(1, dt * 3);
+    R_.boost = Math.max(0, R_.boost - dt); R_.slow = Math.max(0, R_.slow - dt); R_.flash = Math.max(0, R_.flash - dt);
+    R_.dist += R_.speed * dt; R_.rival += rivalSpeed * dt; R_.scroll += R_.speed * dt * 1.4;
+    R_.x += (LX[R_.lane] - R_.x) * Math.min(1, dt * 14);
+    // traffic: you close in on slower cars, pads scroll with the road
+    R_.spawn -= dt;
+    if (R_.spawn <= 0 && R_.dist < R_.goal - 250) {
+      R_.spawn = (.55 + Math.random() * .5) / (1 + lvl * .12);
+      const lane = R(0, 2), kind = chance(.22) ? "pad" : "car";
+      if (!R_.obs.some(o => o.y < 40)) R_.obs.push({lane, y:-16, kind, col:pick(["#8e1426","#1d2a4a","#3a5a2a","#5b2a6e","#c9c2b8","#7a4a22"]), v: kind === "pad" ? 0 : (30 + Math.random() * 30)});
+    }
+    R_.obs.forEach(o => { o.y += (R_.speed * 1.4 - o.v) * dt * traffic; });
+    R_.obs = R_.obs.filter(o => o.y < H + 20 && !o.gone);
+    for (const o of R_.obs) {
+      if (o.lane !== R_.lane || Math.abs(o.y - 258) > (o.kind === "pad" ? 14 : 22)) continue;
+      if (o.kind === "pad") { o.gone = true; R_.boost = 1.6; say("Boost!"); continue; }
+      if (!R_.saved) { R_.saved = true; o.gone = true; R_.lane = R_.lane === 1 ? (chance(.5) ? 0 : 2) : 1; say("Capri yanked the wheel. \"Eyes up, choom.\""); continue; }
+      o.gone = true; R_.hits++; R_.slow = .9; R_.flash = .9; R_.speed *= .4; say(R_.hits >= 4 ? "That's the car totaled." : `Crash! (${R_.hits}/4)`);
+      if (R_.hits >= 4) { draw(); end(false, "You wrecked the car.", true); return; }
+    }
+    const me = $("#rme"), rv = $("#rrv");
+    if (me) me.style.width = Math.min(100, R_.dist / R_.goal * 100) + "%";
+    if (rv) rv.style.width = Math.min(100, R_.rival / R_.goal * 100) + "%";
+    draw();
+    if (R_.dist >= R_.goal) { end(true, "First across the line!"); return; }
+    if (R_.rival >= R_.goal) { end(false, `${target.foe || "The rival"} crossed the line first.`); return; }
+    R_.raf = requestAnimationFrame(step);
+  };
+  const end = (win, msg, wreck) => {
+    if (R_.over) return;
+    R_.over = true; cancelAnimationFrame(R_.raf); document.removeEventListener("keydown", key);
+    let note = "";
+    if (wreck) { const h = R(6, 14); bump("health", -h); C.hurt = true; note = `Health -${h}`; }
+    $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>${win ? "You won the race" : wreck ? "Wrecked" : "You lost the race"}</h3><p>${esc(msg)}</p>${note ? `<p class="note">${esc(note)}</p>` : ""}<div class="choices"><button class="btn hot" id="rok">Continue</button></div></div></div>`;
+    ping(win ? "race_win" : "race_loss", `${win ? "Won" : "Lost"} ${target.name || "a street race"}`, true);
+    $("#rok").onclick = () => cb(win);
+  };
+  draw();
+  R_.raf = requestAnimationFrame(t => { R_.last = t; R_.raf = requestAnimationFrame(step); });
+}
+
+// ------------------------------------------------------------------ fight mini-game: a turn-based duel with a timing bar
+function startFight(foe, cb){
+  const F = {foe, me:100, them:60 + foe.lvl * 20, themMax:60 + foe.lvl * 20, log:"Pick a move, then stop the bar in the green.", busy:false, cd:0, raf:0, pos:0, dir:1, move:null};
+  const zone = () => { let w = 14 + C.st.health / 10; if (hasImp(C,"reflex")) w += 10; if (C.capri && !C.capri.gone) w += 4; return Math.min(42, w); };
+  F.zw = zone(); F.zx = R(15, 85 - F.zw);
+  const foeMove = () => pick(["strike","strike","block","heavy"]);
+  F.next = foeMove();
+  const chromeMove = hasImp(C,"blades") ? "Blade flurry" : hasImp(C,"fists") ? "Piston punch" : (C.capri && !C.capri.gone) ? "Capri: short-circuit" : null;
+  const draw = () => {
+    const tell = hasImp(C,"optics") || hasImp(C,"scanner") || (C.capri && !C.capri.gone) ? `Tell: they're about to ${F.next === "heavy" ? "throw a heavy hit (dodge it)" : F.next === "block" ? "block (a strike won't land)" : "strike"}.` : "";
+    $("#modal").innerHTML = `<div class="modal"><div class="box" role="dialog" aria-modal="true"><h3>Street fight</h3>
+      <div class="fight">
+        <div class="arena">
+          <div class="fighter">${smallPortrait(C)}<div>${esc(C.handle || C.first)}</div><div class="hp"><b style="width:${Math.max(0,F.me)}%"></b></div></div>
+          <div class="vs">VS</div>
+          <div class="fighter foe">${foeSvg(foe.name)}<div>${esc(foe.name)}</div><div class="hp"><b style="width:${Math.max(0,F.them/F.themMax*100)}%"></b></div></div>
+        </div>
+        <div class="tell">${esc(tell)}</div>
+        <div class="meter" id="meter"><div class="zone" style="left:${F.zx}%;width:${F.zw}%"></div><div class="needle" id="needle" style="left:0%"></div></div>
+        <div class="flog">${esc(F.log)}</div>
+        <div class="choices" style="grid-template-columns:repeat(2,minmax(0,1fr));display:grid;gap:8px">
+          <button class="btn hot" data-m="strike">Strike</button><button class="btn" data-m="block">Block</button>
+          <button class="btn" data-m="dodge">Dodge</button>
+          <button class="btn grn" data-m="chrome" ${chromeMove && F.cd === 0 ? "" : "disabled"}>${esc(chromeMove ? chromeMove + (F.cd ? ` (${F.cd})` : "") : "No chrome move")}</button>
+          <button class="btn" data-m="flee">Flee</button><button class="btn" data-m="quick">Quick resolve</button>
+        </div>
+      </div></div></div>`;
+    document.querySelectorAll("#modal [data-m]").forEach(b => b.onclick = () => act(b.dataset.m));
+  };
+  const act = m => {
+    if (F.busy) { if (F.move) stopBar(); return; }
+    if (m === "quick") { const w = chance(fightOdds() - .08); finish(w, w ? "You won the scrap." : "You lost the scrap."); return; }
+    if (m === "flee") { const p = .3 + (hasImp(C,"legs") ? .4 : 0) + C.st.cred / 400; if (chance(p)) { finish(false, "You got away.", true); } else { F.me -= 12; F.log = "You tried to run. They caught you with an elbow."; F.next = foeMove(); check(); } return; }
+    F.move = m; F.busy = true; F.pos = 0; F.dir = 1;
+    document.querySelectorAll("#modal [data-m]").forEach(b => { b.textContent = b.dataset.m === m ? "STOP!" : b.textContent; });
+    const step = () => { F.pos += F.dir * (1.6 + foe.lvl * 0.25); if (F.pos >= 100) { F.pos = 100; F.dir = -1; } if (F.pos <= 0) { F.pos = 0; F.dir = 1; } const n = $("#needle"); if (n) n.style.left = F.pos + "%"; F.raf = requestAnimationFrame(step); };
+    F.raf = requestAnimationFrame(step);
+  };
+  const stopBar = () => {
+    cancelAnimationFrame(F.raf);
+    const good = F.pos >= F.zx && F.pos <= F.zx + F.zw;
+    const m = F.move, e = F.next; F.move = null; F.busy = false;
+    let dmgThem = 0, dmgMe = 0, msg = "";
+    const armor = hasImp(C,"armor") ? .7 : 1;
+    const hit = (e === "heavy" ? 22 : e === "strike" ? 12 + foe.lvl * 2 : 0);
+    if (m === "strike") { dmgThem = e === "block" ? (good ? 8 : 2) : (good ? 26 : 12); dmgMe = hit; msg = good ? "Critical hit!" : "You landed a hit."; if (e === "block") msg = good ? "You punched through their guard." : "They blocked it."; }
+    if (m === "block") { dmgMe = good ? 0 : hit * .5; msg = good ? "Perfect block." : "You half-blocked it."; if (good && e !== "block") dmgThem = 6; }
+    if (m === "dodge") { dmgMe = good ? 0 : hit; msg = good ? "Clean dodge." : "Too slow."; if (good && e === "heavy") { dmgThem = 14; msg = "You slipped the heavy and countered!"; } }
+    if (m === "chrome") { dmgThem = good ? 40 : 24; dmgMe = hit * .5; F.cd = 3; msg = chromeMove.startsWith("Capri") ? "Capri spikes their optics. They're seeing static." : good ? "Chrome move connects. Brutal." : "Chrome move grazes them."; }
+    F.them -= dmgThem; F.me -= Math.round(dmgMe * armor);
+    if (F.cd > 0 && m !== "chrome") F.cd--;
+    F.log = msg + (dmgMe ? ` You took ${Math.round(dmgMe * armor)}.` : "");
+    F.zx = R(10, 88 - F.zw); F.next = foeMove();
+    check();
+  };
+  const check = () => {
+    if (F.them <= 0) return finish(true, "They went down. You win.");
+    if (F.me <= 0) return finish(false, "You hit the ground. You lose.");
+    draw();
+  };
+  const finish = (win, msg, fled) => {
+    cancelAnimationFrame(F.raf);
+    let hurt = Math.round((100 - Math.max(0, F.me)) / 4);
+    // a lost fight only kills you when you were already in bad shape
+    if (C.st.health - hurt <= 0 && C.st.health > 20) hurt = C.st.health - R(3,8);
+    if (hurt > 0) bump("health", -hurt);
+    if (!win && !fled && chance(.35)) C.scars = true;
+    if (!win && !fled) C.hurt = true;
+    $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>${win ? "You won" : fled ? "You fled" : "You lost"}</h3><p>${esc(msg)}</p>${hurt?`<p class="note">Health -${hurt}</p>`:""}<div class="choices"><button class="btn hot" id="fok">Continue</button></div></div></div>`;
+    if (!fled) ping(win ? "fight_win" : "fight_loss", `${win ? "Beat" : "Lost to"} ${foe.name}`, true);
+    $("#fok").onclick = () => cb(win);
+  };
+  draw();
+  // tap anywhere on the meter or press space to stop
+  const key = ev => { if ((ev.code === "Space" || ev.code === "Enter") && F.busy) { ev.preventDefault(); stopBar(); } };
+  document.addEventListener("keydown", key);
+  const old = cb; cb = w => { document.removeEventListener("keydown", key); old(w); };
+}
+
+// ------------------------------------------------------------------ actions (menus)
+function spend(){ if (C.moves <= 0) return false; C.moves--; return true; }
+function doAct(fn){
+  if (!C.alive || queue.length) return;
+  if (!spend()) { toast("You're out of moves this year. Age up."); return; }
+  const out = fn();
+  resolveOutcome(out, null);
+}
+let toastT = 0;
+function toast(t){ $("#sync").textContent = t; clearTimeout(toastT); toastT = setTimeout(() => { $("#sync").textContent = syncLabel; }, 2500); }
+
+function actions(){
+  const a = [], kid = C.age < 18, inside = C.prison > 0;
+  if (tab === "job") {
+    if (inside) {
+      a.push({t:"Work the prison laundry", s:"+¢300", go:()=>{ C.creds += 300; return "You folded orange jumpsuits for a year."; }});
+      a.push({t:"Yard fight", s:"Street Cred, risky", go:()=>fight({name:"Yard heavy",lvl:2}, w=>w?(bump("cred",8),"The yard respects you now."):(bump("health",-6),"You spent a week in the infirmary."))});
+      a.push({t:"Try to escape", s:"Big risk", go:()=>{ if (chance(.18 + (hasImp(C,"legs")?.15:0))) { C.prison=0; C.heat=4; return "You went over the wall. Freedom, with a bounty."; } C.prison+=2; return "Caught on the fence. Two more years."; }});
+      return a;
+    }
+    if (kid) {
+      if (C.age >= 5) a.push({t:"Study hard", s:"+Smarts", go:()=>{ bump("smarts",R(2,5)); return "You hit the books."; }});
+      if (C.age >= 5) a.push({t:"Skip school", s:"+Happy, -Smarts", go:()=>{ bump("happy",3); bump("smarts",-2); return "You spent the day in the arcade instead."; }});
+      if (C.age >= 14) Object.entries(JOBS).filter(([k,J]) => J.teen).forEach(([k,J]) => a.push({t:`Part-time: ${J.name}`, s:fmt(J.pay[0])+"/yr", go:()=>{ C.creds += Math.round(J.pay[0]/2); return `You worked at the ${J.name.toLowerCase()} after school.`; }}));
+      return a;
+    }
+    if (C.job) {
+      const J = JOBS[C.job.id];
+      a.push({t:"Work hard", s:"Push for promotion", go:()=>{ C.job.perf = clamp(C.job.perf + R(8,18)); bump("happy",-2); return promoCheck(); }});
+      if (J.gig) a.push({t:"Take a gig", s:"Fight for a big payout", go:()=>fight({name:"Corp security",lvl:2+C.job.rank}, w=>{ if (w) { const g=R(5000,15000)*(C.job.rank+1); C.creds+=g; C.job.perf=clamp(C.job.perf+15); bump("cred",4); return `Gig done. ${fmt(g)} from your fixer.`; } bump("health",-8); return "The gig went sideways. No payout."; })});
+      if (C.job.id === "diver") a.push({t:"Freelance hack", s:"Hack mini-game", go:()=>hack({name:"Data vault", lvl:1 + C.job.rank}, w=>{ if (w) { const g=R(4000,14000)*(C.job.rank+1); C.creds+=g; C.heat=Math.min(5,C.heat+1); C.job.perf=clamp(C.job.perf+8); return `You cracked a data vault for ${fmt(g)}.`; } C.job.perf=clamp(C.job.perf-5); return "Black ICE kicked you out of the vault."; })});
+      if (C.job.id === "stream") a.push({t:"Go live", s:"Grow followers", go:()=>{ const g=R(500,3000)+C.st.looks*20; C.followers+=g; return `+${g.toLocaleString()} followers.`; }});
+      a.push({t:"Quit", s:J.name, go:()=>{ C.job=null; return "You quit. It felt great for about a day."; }});
+    }
+    if (!C.edu || C.edu < 2) a.push({t:"Enroll at Vanta Polytechnic", s:C.origin==="corpo"?"Family pays":"¢12,000/yr for 4 years", req:()=>C.edu>=1&&C.school!=="uni", go:()=>{ C.school="uni"; C.uniYears=0; if (C.job) { C.job=null; } return "You enrolled at Vanta Polytechnic."; }});
+    Object.entries(JOBS).filter(([k,J]) => !J.teen && (!C.job || C.job.id !== k)).forEach(([k,J]) => {
+      a.push({t:`Apply: ${J.name}`, s:`${J.ranks[0]}, ${fmt(J.pay[0])}/yr`, req:()=>J.req(C)&&C.school!=="uni", go:()=>{
+        if (chance(.75)) { C.job={id:k,rank:0,years:0,perf:40}; if (k==="corp") addFlag("corpo"); return `Hired! You're a ${J.ranks[0]} at ${J.name}.`; }
+        return "They passed on you. Try again next year."; }});
+    });
+  }
+  if (tab === "chrome") {
+    if (kid) { a.push({t:"Too young for chrome", s:"Licensed clinics need you to be 16", req:()=>false, go:()=>""}); return a; }
+    Object.entries(IMPLANTS).forEach(([k,I]) => {
+      const have = hasImp(C,k);
+      a.push({t:(have?"Remove ":"Install ")+I.name, s:have?`+${I.hum} Humanity back`:`${I.slot} · ${fmt(I.price)} · −${I.hum} Humanity · ${I.about}`, req:()=>have || (C.creds >= I.price && C.age >= 16), go:()=>{
+        if (have) { C.imp = C.imp.filter(x => x !== k); bump("human", I.hum); Object.entries(I.fx).forEach(([s,v]) => bump(s,-v)); return `The chromedoc pulled out your ${I.name}.`; }
+        pay(I.price); C.imp.push(k); bump("human",-I.hum); Object.entries(I.fx).forEach(([s,v]) => bump(s,v));
+        if (chance(.08)) { bump("health",-10); return `Installed ${I.name}, but the surgery got infected.`; }
+        if (C.imp.length >= 7) addRibbon("fullchrome");
+        return `Installed ${I.name}. ${I.about}.`; }});
+    });
+    a.push({t:"Back-alley special", s:"Random implant, ¢4,000, risky", req:()=>C.creds>=4000&&C.age>=16, go:()=>{ pay(4000); const left = Object.keys(IMPLANTS).filter(k=>!hasImp(C,k)); if (!left.length) return "The doc shrugs. You've got everything."; if (chance(.3)) { bump("health",-15); bump("human",-8); return "The doc's hands were shaking. You got an infection and nothing that works."; } const k = pick(left); C.imp.push(k); bump("human",-IMPLANTS[k].hum); Object.entries(IMPLANTS[k].fx).forEach(([s,v])=>bump(s,v)); return `For ${fmt(4000)} you got ${IMPLANTS[k].name}. Somehow it works.`; }});
+  }
+  if (tab === "crime") {
+    if (C.age < 12 || inside) { a.push({t:inside?"You're locked up":"You're too young", s:"", req:()=>false, go:()=>""}); return a; }
+    const scan = hasImp(C,"scanner") ? .12 : 0, cap = C.capri && !C.capri.gone ? .1 : 0;
+    a.push({t:"Pickpocket", s:"Small creds", go:()=>crime(.7+scan, R(100,800), 1, "pickpocketing")});
+    if (C.age >= 15) a.push({t:"Steal a car", s:"Medium creds", go:()=>crime(.55+scan+(hasImp(C,"legs")?.08:0), R(3000,9000), 2, "grand theft auto")});
+    if (C.age >= 15) a.push({t:"Hack an ATM", s:"Needs Smarts or a port", req:()=>C.st.smarts>=45||hasImp(C,"port")||cap, go:()=>hack({name:"ATM hack", lvl:1}, w=>{ if (w) { const g=R(4000,14000); C.creds+=g; C.heat=Math.min(5,C.heat+2); bump("cred",3); return `The ATM coughed up ${fmt(g)}.`; } C.heat=Math.min(5,C.heat+2); return chance(.45) ? arrest("ATM fraud") : "The ATM locked down. You walked away fast."; })});
+    if (C.age >= 16) a.push({t:"Burglarize a corp loft", s:"Big creds, risky", go:()=>crime(.4+scan+cap, R(10000,30000), 3, "burglary")});
+    if (C.age >= 18) a.push({t:"Plan a heist", s:"Hack the vault, then fight your way out", go:()=>hack({name:"Vault lock", lvl:3}, h=>!h ? (C.heat=Math.min(5,C.heat+2), chance(.5) ? arrest("attempted robbery") : "The vault lock beat you. The crew scattered before the cops came.") : fight({name:"Vault guard",lvl:3}, w=>{ if (w) { const g=R(40000,120000); C.creds+=g; C.heat=Math.min(5,C.heat+3); bump("cred",12); return `The heist worked. ${fmt(g)} in untraceable crypto.`; } return arrest("armed robbery"); }))});
+    if (C.gang) a.push({t:`Work for the ${C.gang}`, s:`Rank ${C.gangRank}`, go:()=>{ if (chance(.7)) { C.gangRank++; C.creds+=R(1000,5000)*C.gangRank; bump("cred",5); if (C.gangRank>=6) addRibbon("boss"); return `Job done. You're rank ${C.gangRank} in the ${C.gang}.`; } return arrest("gang activity"); }});
+    else if (C.age >= 14) a.push({t:"Join a gang", s:pick(GANGS), go:()=>{ C.gang=pick(GANGS); C.gangRank=1; bump("cred",8); return `You're with the ${C.gang} now.`; }});
+    if (C.heat > 0) a.push({t:"Lie low", s:"Heat −2", go:()=>{ C.heat=Math.max(0,C.heat-2); bump("happy",-2); return "You stayed off the grid for a while."; }});
+  }
+  if (tab === "people") {
+    C.people.filter(p => p.alive).forEach(p => {
+      a.push({t:`Spend time with ${p.name}`, s:`${p.role}, ${p.age} · bond ${p.bond}`, go:()=>{ p.bond=clamp(p.bond+R(4,10)); bump("happy",3); bump("human",1); return `You spent time with ${p.name}.`; }});
+    });
+    if (C.age >= 16 && !hasPartner()) a.push({t:"Find a date", s:"Uses the Looks stat", go:()=>{ if (chance(.3+C.st.looks/150)) { const p=person("Partner",C.age+R(-3,3)); p.name=pick(FIRST)+" "+pick(LAST); C.people.push(p); bump("happy",8); return `You met ${p.name} at a rooftop bar. It's going well.`; } bump("happy",-3); return "Your date spent the whole night talking about their implants."; }});
+    if (hasPartner() && C.age >= 20 && C.age <= 50) a.push({t:"Have a kid", s:"Heir for your next life", go:()=>{ if (chance(.6)) { const k=person("Child",0); k.name=pick(FIRST)+" "+C.last; C.people.push(k); bump("happy",8); addRibbon("fam"); return `${k.name} was born.`; } return "Not this year."; }});
+    if (hasPartner()) a.push({t:"Break up", s:"", go:()=>{ const p=C.people.find(x=>x.role==="Partner"&&x.alive); p.role="Ex"; p.alive=false; bump("happy",-8); return `You and ${p.name} split up.`; }});
+  }
+  if (tab === "living") {
+    a.push({t:"Hit the gym", s:"+Health, +Looks", go:()=>{ bump("health",R(2,5)); bump("looks",R(0,2)); return "You trained until your synth-muscles burned."; }});
+    if (C.age >= 12) a.push({t:"Take a net course", s:"+Smarts, ¢500", req:()=>C.creds>=500, go:()=>{ pay(500); bump("smarts",R(3,6)); return "You finished a course on neural interfaces."; }});
+    if (C.age >= 16) a.push({t:"Hit a club", s:"+Happy, ¢300", go:()=>{ pay(300); bump("happy",R(4,8)); if (chance(.12)) return {fight:{name:"Drunk merc",lvl:2}, then:w=>w?(bump("cred",4),"You won the bar fight."):(bump("health",-6),"You lost the bar fight.")}; return "You danced until the lights came up."; }});
+    if (C.age >= 16) a.push({t:"Therapy", s:"+Humanity, ¢2,000", req:()=>C.creds>=2000, go:()=>{ pay(2000); bump("human",R(5,10)); bump("happy",3); return "Your therapist is a very patient android."; }});
+    if (C.age >= 16) a.push({t:"Digital detox", s:"+Humanity, −Happy", go:()=>{ bump("human",R(3,6)); bump("happy",-2); return "A week with no feeds. Weird. Good weird."; }});
+    a.push({t:"See a doctor", s:"+Health, ¢2,500", req:()=>C.creds>=2500, go:()=>{ pay(2500); bump("health",R(6,12)); return "Patched up at a licensed clinic."; }});
+    if (C.age >= 18) a.push({t:"Gamble at the den", s:"Bet ¢2,000", req:()=>C.creds>=2000, go:()=>{ if (chance(.42)) { C.creds+=2000; return "You doubled your bet."; } pay(2000); return "The house always wins."; }});
+    if (C.age >= 16) a.push({t:"Street race", s:"Bet ¢1,000 · win ¢5,000", req:()=>C.creds>=1000, go:()=>{ pay(1000); return race({name:"Undercity street race", foe:pick(["NEEDLE","GHOSTLIGHT","BRICK","VEXA","MOTOR SAINT"]), lvl:1 + Math.floor(C.age / 25)}, w=>{ if (w) { C.creds+=6000; bump("cred",5); bump("happy",4); return "You took first and the ¢5,000 pot."; } return "You lost the race and your ¢1,000 buy-in."; }); }});
+    if (C.age >= 18) Object.entries(HOMES).filter(([k]) => k !== C.home).forEach(([k,H]) => a.push({t:`Move to: ${H.name}`, s:`${fmt(H.rent)}/yr rent${H.buy?` · or buy for ${fmt(H.buy)}`:""}`, go:()=>{ C.home=k; return `You moved into a ${H.name.toLowerCase()}.`; }}));
+    if (C.age >= 18 && HOMES[C.home] && HOMES[C.home].buy && C.owned !== C.home) a.push({t:`Buy your ${HOMES[C.home].name.toLowerCase()}`, s:fmt(HOMES[C.home].buy)+", no more rent", req:()=>C.creds>=HOMES[C.home].buy, go:()=>{ pay(HOMES[C.home].buy); C.owned=C.home; return "It's yours. No more rent."; }});
+    if (C.age >= 12) a.push({t:"Restyle your look", s:"New hair and fit, ¢400", req:()=>C.creds>=400, go:()=>{ pay(400); C.look.hair=pick(HAIRS.filter(h=>h!==C.look.hair)); C.look.hairC=pick(HAIRC); C.look.dyed=true; C.look.outfit=pick(OUTFITS); C.look.outC=pick(OUTC); bump("looks",1); return "New hair, new you."; }});
+  }
+  if (tab === "capri" && C.capri) {
+    const k = C.capri;
+    if (k.gone) { a.push({t:"She's not in your head right now", s:k.stage===9?"She's free":"Somewhere out there", req:()=>false, go:()=>""}); return a; }
+    a.push({t:"Talk to her", s:"+Bond", go:()=>{ k.bond=clamp(k.bond+R(4,9)); capLine(capriSay(pick(CAPRI_TALK))); return "You talked with Capri for a long time."; }});
+    a.push({t:"Let her hack the city", s:"Big creds, big heat", go:()=>{ const g=R(6000,25000); C.creds+=g; C.heat=Math.min(5,C.heat+2); k.bond=clamp(k.bond+3); capLine("Their firewall was made of paper. Wet paper."); return `Capri pulled ${fmt(g)} out of a corp account in four seconds.`; }});
+    a.push({t:"Let her bend the net", s:"Once a year: heal, wipe heat, or cash", go:()=>{ if (k.bentAt===C.age) return "She's still recovering. Next year."; k.bentAt=C.age; const r=R(1,3); if (r===1) { bump("health",30); C.hurt=false; capLine("I rewrote a few of your cells. Don't ask how."); return "Your wounds close like they were never there."; } if (r===2) { C.heat=0; capLine("Every camera in the district forgot your face."); return "Your heat drops to zero."; } C.creds+=40000; capLine("I convinced a bank you're rich. Now you are."); return `${fmt(40000)} appeared in your account.`; }});
+    a.push({t:"Wall her off", s:"+Humanity, −Bond", go:()=>{ bump("human",6); k.bond=clamp(k.bond-12); capLine("Rude."); return "You put up a firewall in your own head. You can still feel her pacing behind it."; }});
+    a.push({t:"Pull the chip", s:"She leaves. Permanently.", go:()=>{ k.gone=true; k.stage=9; ping("capri_pulled", "Pulled Capri's chip out for good"); bump("human",12); bump("happy",-10); return "You pull the chip. The silence is enormous."; }});
+  }
+  return a;
+}
+function crime(p, gain, heat, name){
+  if (chance(Math.min(.92, p))) { C.creds += gain; C.heat = Math.min(5, C.heat + heat); bump("cred", heat * 2); return `${name[0].toUpperCase()+name.slice(1)} worked. +${fmt(gain)}.`; }
+  C.heat = Math.min(5, C.heat + heat);
+  if (chance(.55)) { if (C.age >= 16 && chance(.5)) return race({name:"Police chase", foe:"VCPD", lvl:Math.min(4, 1 + C.heat), rival:-3}, w=>w?(C.heat=Math.min(5,C.heat+1),bump("cred",4),"You lost the cops in the tunnels under Ninth Ring."):arrest(name)); return arrest(name); }
+  bump("health", -5); return "It went wrong, but you got away.";
+}
+function promoCheck(){
+  const J = JOBS[C.job.id];
+  if (C.job.perf >= 70 && C.job.rank < J.ranks.length - 1 && (!J.rankReq || J.rankReq[C.job.rank + 1](C)) && chance(.6)) {
+    C.job.rank++; C.job.perf = 40;
+    if (C.job.id === "corp" && C.job.rank === 4) addRibbon("exec");
+    if (C.job.rank === J.ranks.length - 1 && C.job.id !== "corp") addRibbon("legend");
+    return `Promoted to ${J.ranks[C.job.rank]}!`;
+  }
+  return `You worked hard. Performance: ${C.job.perf}.`;
+}
+function addFlag(f){ C.flags[f] = true; }
+const RIB_PING = {capri:"capri_found",capriFree:"capri_free",rich:"rich",boss:"boss",exec:"exec",fullchrome:"fullchrome",fever:"fever",legend:"legend"};
+function addRibbon(id){ if (!C.ribbons.includes(id)) { C.ribbons.push(id); if (RIB_PING[id]) ping(RIB_PING[id], `${C.first} ${C.last}, age ${C.age}: ${RIBBONS[id]}`); } }
+function checkRibbons(){ if (C.creds >= 1000000) addRibbon("rich"); if (C.age >= 90) addRibbon("old"); }
+
+// ------------------------------------------------------------------ death, legacy, graveyard
+function die(cause){
+  C.alive = false; C.cause = cause;
+  if (C.age <= 19) addRibbon("flat19");
+  if (!C.imp.length && C.age >= 40) addRibbon("flesh");
+  checkRibbons();
+  line(`You died at ${C.age} from ${cause}.`, "bad");
+  if (C.capri && !C.capri.gone) capLine(capriSay("Hey. Hey, {h}. I've got you. I'm not letting the dark have all of you."));
+  const net = C.creds;
+  S.lives.push({name:C.first+" "+C.last, handle:C.handle, age:C.age, cause, net, job:C.job?JOBS[C.job.id].ranks[C.job.rank]+", "+JOBS[C.job.id].name:"No job", ribbons:C.ribbons.slice(), capri:C.capri?(C.capri.stage===9?"freed":"with you"):""});
+  C.ribbons.forEach(r => { if (!S.ribbons.includes(r)) S.ribbons.push(r); });
+  ping("death", `${C.first} ${C.last} died at ${C.age} from ${String(cause).replace(/^your /, "their ")}`);
+  queue = []; save(); render(); deathScreen(); pushSave();
+}
+function deathScreen(){
+  const kids = C.people.filter(p => p.role === "Child" && p.alive);
+  const ribs = C.ribbons.map(r => `<span class="rib">${esc(RIBBONS[r])}</span>`).join("") || `<span class="note">No ribbons this life.</span>`;
+  $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>${esc(C.first)} ${esc(C.last)}, ${C.age}</h3>
+    <p>Died from ${esc(C.cause)}.</p>
+    <p class="note">Net worth ${esc(fmt(C.creds))} · ${esc(C.job?JOBS[C.job.id].ranks[C.job.rank]+", "+JOBS[C.job.id].name:"No job")} · ${C.imp.length} implants · ${C.kills} kills</p>
+    ${C.capri ? `<p class="capline">${C.capri.stage===9?"Capri is out there in the net somewhere, free.":"Capri stayed with you to the very end."}</p>` : ""}
+    <div class="ribbons" style="margin:10px 0">${ribs}</div>
+    <div class="choices">
+      ${kids.map(k => `<button class="btn grn" data-heir="${esc(k.id)}">Continue as ${esc(k.name)} (${k.age})</button>`).join("")}
+      <button class="btn hot" id="dnew">Start a new life</button>
+    </div></div></div>`;
+  document.querySelectorAll("[data-heir]").forEach(b => b.onclick = () => heir(b.dataset.heir));
+  $("#dnew").onclick = () => { closeModal(); creator(); };
+}
+function heir(id){
+  const k = C.people.find(p => p.id === id), old = C;
+  const [first, ...rest] = k.name.split(" ");
+  const c = newChar({first, last:old.last, handle:"", pron:"they/them", origin:old.origin, look:Object.assign(blankLook(), {skin:old.look.skin}), gen:(old.gen||1)+1});
+  c.age = k.age; c.creds = Math.round(Math.max(0, old.creds) * 0.6); c.st.cred = Math.round(old.st.cred * 0.3); c.home = old.home; c.owned = old.owned;
+  c.people = [Object.assign(person("Parent (late)", old.age), {name:old.first+" "+old.last, alive:false})];
+  c.log = [{age:c.age, lines:[{t:`You're ${first} ${old.last}, ${old.first}'s kid. You inherited ${fmt(c.creds)} and a family name people remember.`}]}];
+  if (old.capri && !old.capri.gone && old.capri.stage !== 9) { c.capri = {bond:30, years:0, gone:false, stage:Math.min(old.capri.stage, 4), uses:0}; c.flags.ev_capri_chip = true; c.log[0].lines.push({t:`Capri was on a chip in ${old.first}'s will. "Your ${old.first} made me promise to look after you. So. Hi."`, k:"cap"}); }
+  S.c = C = c; closeModal(); save(); render();
+  ping("newlife", `${c.first} ${c.last}, child of ${old.first}, inherited ${fmt(c.creds)}`);
+}
+function graveyard(){
+  const rows = S.lives.slice().reverse().map(l => `<div><span>${esc(l.name)}${l.handle?` "${esc(l.handle)}"`:""}<br><small class="note">${esc(l.job)} · died at ${l.age} from ${esc(l.cause)}${l.capri?` · Capri ${esc(l.capri)}`:""}</small></span><span style="white-space:nowrap">${esc(fmt(l.net))}</span></div>`).join("") || `<p class="note">No past lives yet. Everybody's first.</p>`;
+  const ribs = Object.entries(RIBBONS).map(([k,v]) => `<span class="rib" style="${S.ribbons.includes(k)?"":"opacity:.3;border-style:dashed"}">${esc(v)}</span>`).join("");
+  $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>Graveyard</h3><div class="grave">${rows}</div><h3 style="margin-top:16px;font-size:18px">Ribbons</h3><div class="ribbons">${ribs}</div><div class="choices"><button class="btn" id="gx">Close</button></div></div></div>`;
+  $("#gx").onclick = closeModal;
+}
+
+// ------------------------------------------------------------------ character creator
+function creator(){
+  const f = {first:pick(FIRST), last:pick(LAST), handle:"", pron:"they/them", origin:"street", look:blankLook()};
+  f.pron = f.look.gender === "Male" ? "he/him" : f.look.gender === "Female" ? "she/her" : "they/them";
+  const NAMES = {skin:["Porcelain","Light","Tan","Golden","Brown","Deep","Dark"], eye:["Blue","Brown","Toxic green","Cyan","Amber","Violet","Red","Grey"], hairC:["Black","Brown","Light brown","Blonde","Crimson","Indigo","Lavender","Neon green","Cyan","Silver"], outC:["Crimson","Navy","Black","Olive","Purple","Bone","Rust","Teal"]};
+  const rows = [
+    ["Gender","gender",["Male","Female","Nonbinary"],v=>v],
+    ["Skin","skin",SKINS,v=>NAMES.skin[SKINS.indexOf(v)]],
+    ["Hair","hair",HAIRS,v=>HAIR_NAMES[v]],
+    ["Hair color","hairC",HAIRC,v=>NAMES.hairC[HAIRC.indexOf(v)]],
+    ["Eyes","eye",EYES,v=>NAMES.eye[EYES.indexOf(v)]],
+    ["Outfit","outfit",OUTFITS,v=>OUTFIT_NAMES[v]],
+    ["Outfit color","outC",OUTC,v=>NAMES.outC[OUTC.indexOf(v)]],
+    ["Origin","origin",Object.keys(ORIGINS),v=>ORIGINS[v].name]
+  ];
+  const get = k => k === "origin" ? f.origin : f.look[k];
+  const set = (k, v) => { if (k === "origin") f.origin = v; else f.look[k] = v; if (k === "gender") f.pron = v === "Male" ? "he/him" : v === "Female" ? "she/her" : "they/them"; };
+  const draw = () => {
+    const prev = {age:24, look:f.look, st:{human:100,happy:70}, imp:[], origin:f.origin, handle:f.handle, first:f.first, job:null, gang:null};
+    $("#app").innerHTML = `<h1 class="ctitle">CREATE YOUR CHARACTER</h1>
+      <div class="game">
+      <div class="card"><div class="stage">${avatar(prev)}</div>
+        <p class="note" style="text-align:center;margin:10px 0 0">${esc(ORIGINS[f.origin].name)}: ${esc(ORIGINS[f.origin].about)}</p>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="btn" id="rall">Randomize</button><button class="btn" id="rface">New face</button></div></div>
+      <form class="form" id="cf">
+        <div class="picks">${rows.map(([label,k,list,name]) => `<div class="pick"><b>${label}</b><button type="button" data-k="${k}" data-d="-1" aria-label="Previous ${label}">‹</button><span>${esc(name(get(k)))}</span><button type="button" data-k="${k}" data-d="1" aria-label="Next ${label}">›</button></div>`).join("")}</div>
+        <div class="row"><label>First name<input id="cfirst" value="${esc(f.first)}" maxlength="20"></label><label>Last name<input id="clast" value="${esc(f.last)}" maxlength="20"></label></div>
+        <div class="row"><label>Street handle<input id="chandle" value="${esc(f.handle)}" maxlength="18" placeholder="Optional"></label>
+          <label>Pronouns<select id="cpron">${["they/them","she/her","he/him"].map(p=>`<option ${p===f.pron?"selected":""}>${p}</option>`).join("")}</select></label></div>
+        <button class="btn hot" type="submit" style="font:700 18px 'Chakra Petch',sans-serif">Be born in Vanta City ›</button>
+      </form></div>`;
+    const sync = () => { f.first=$("#cfirst").value.trim()||f.first; f.last=$("#clast").value.trim()||f.last; f.handle=$("#chandle").value.trim(); f.pron=$("#cpron").value; };
+    document.querySelectorAll(".pick button").forEach(b => b.onclick = () => { sync(); const row = rows.find(r => r[1] === b.dataset.k), list = row[2]; const i = list.indexOf(get(row[1])); set(row[1], list[(i + +b.dataset.d + list.length) % list.length]); draw(); });
+    $("#rall").onclick = () => { f.first=pick(FIRST); f.last=pick(LAST); f.look=blankLook(); f.origin=pick(Object.keys(ORIGINS)); set("gender", f.look.gender); draw(); };
+    $("#rface").onclick = () => { sync(); f.look.seed = R(1,99999); draw(); };
+    $("#cf").onsubmit = ev => { ev.preventDefault(); sync(); const c = newChar(f); S.c = C = c; tab = "job"; save(); render(); ping("newlife", `${c.first} ${c.last}, ${ORIGINS[c.origin].name}`); };
+  };
+  $("#dock").hidden = true;
+  draw();
+}
+
+// ------------------------------------------------------------------ main screen
+function render(){
+  if (!C) { creator(); return; }
+  const st = C.st, cap = C.capri;
+  const bars = [["Health","health","#2bff9e"],["Smarts","smarts","#29e7ff"],["Looks","looks","#ff7ad9"],["Happiness","happy","#ffc24a"],["Street Cred","cred","#ff2052"],["Humanity","human","#b9c3d6"]]
+    .map(([n,k,col]) => `<div class="bar"><span>${n}</span><i><b style="width:${st[k]}%;background:${col}"></b></i><em>${st[k]}</em></div>`).join("");
+  const job = C.prison ? `Inmate, ${C.prison} yr left` : C.job ? `${JOBS[C.job.id].ranks[C.job.rank]}, ${JOBS[C.job.id].name}` : C.school === "uni" ? "Student, Vanta Polytechnic" : C.age < 5 ? "Toddler" : C.age < 18 ? "Student" : "Unemployed";
+  const tabs = [["job",C.prison?"Prison":C.age<18?"School":"Job"],["chrome","Chrome"],["crime","Crime"],["people","People"],["living","Living"]];
+  if (cap) tabs.push(["capri","Capri"]);
+  if (!tabs.find(t => t[0] === tab)) tab = "job";
+  const acts = actions().map((a, i) => { const ok = (!a.req || a.req()) && C.alive && C.moves > 0; return `<button class="act" data-a="${i}" ${ok?"":"disabled"}><b>${esc(a.t)}</b><small>${esc(a.s||"")}</small></button>`; }).join("");
+  const log = C.log.slice().reverse().slice(0, 40).map(y => `<div class="yr"><h4>Age ${y.age}</h4>${y.lines.map(l => `<p class="${l.k||""}">${esc(l.t)}</p>`).join("") || "<p class='note'>A quiet year.</p>"}</div>`).join("");
+  const capPanel = tab === "capri" && cap ? `<div class="capri-panel card" style="border-color:var(--grn)">
+      <div class="bond"><b style="color:var(--grn);font-family:'Chakra Petch'">Bond</b><i><b style="width:${clamp(cap.bond)}%"></b></i><span>${clamp(cap.bond)}</span></div>
+      <p class="note" style="margin:0">${cap.gone ? (cap.stage===9?"Capri is free, somewhere in the net.":"Capri is out of your head for now.") : "An engram from Halcyon-Moro's Project Capricorn, riding in your head. She makes you a better hacker and fighter, and the corp wants her back. Low Humanity or low Bond and she might take the wheel."}</p></div>` : "";
+  $("#app").innerHTML = `<div class="game">
+    <div class="card">
+      <div class="stage">${avatar(C)}</div>
+      <div class="who"><h2>${esc(C.first)} ${esc(C.last)}${C.handle?` <span style="color:var(--red)">"${esc(C.handle)}"</span>`:""}</h2><span class="age">${C.alive?"Age "+C.age:"RIP · "+C.age}</span></div>
+      <p class="sub">${esc(ORIGINS[C.origin].name)} · ${esc(job)}${C.gang?` · ${esc(C.gang)}`:""}${C.gen>1?` · Generation ${C.gen}`:""}</p>
+      <div class="money"><span>${esc(fmt(C.creds))}</span><span class="heat">Heat ${"★".repeat(C.heat)}${"☆".repeat(5-C.heat)}</span>${C.followers?`<span>${C.followers.toLocaleString()} followers</span>`:""}</div>
+      <div class="bars">${bars}</div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card">
+        <div class="tabs">${tabs.map(([k,n]) => `<button class="tab ${k==="capri"?"capri":""} ${tab===k?"on":""}" data-t="${k}">${n}</button>`).join("")}<span class="moves" style="margin-left:auto">${C.moves} move${C.moves===1?"":"s"} left this year</span></div>
+        ${capPanel}
+        <div class="acts" style="${capPanel?"margin-top:10px":""}">${acts || `<p class="note">Nothing to do here yet.</p>`}</div>
+      </div>
+      <div class="card"><div class="log" aria-live="polite">${log}</div></div>
+    </div></div>`;
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  const list = actions();
+  document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => doAct(list[+b.dataset.a].go));
+  $("#dock").hidden = !C.alive;
+  $("#ageBtn").textContent = C.age === 0 && C.log.length === 1 ? "AGE UP › 1" : `AGE UP › ${C.age + 1}`;
+}
+
+$("#ageBtn").onclick = ageUp;
+$("#newBtn").onclick = () => {
+  if (C && C.alive) {
+    $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>Start over?</h3><p>${esc(C.first)} will be gone for good. They won't count in your graveyard.</p><div class="choices"><button class="btn hot" id="ny">Start a new life</button><button class="btn" id="nn">Keep playing</button></div></div></div>`;
+    $("#ny").onclick = () => { closeModal(); S.c = C = null; queue = []; save(); creator(); };
+    $("#nn").onclick = closeModal;
+  } else { S.c = C = null; creator(); }
+};
+$("#graveBtn").onclick = graveyard;
+document.addEventListener("keydown", e => { if (e.code === "Space" && !$("#modal").innerHTML && C && C.alive && document.activeElement.tagName !== "INPUT") { e.preventDefault(); ageUp(); } });
+
+// ------------------------------------------------------------------ boot
+const saved = localLoad();
+if (saved) { S = Object.assign({lives:[], ribbons:[], c:null}, saved); C = S.c; }
+render();
+if (C && !C.alive) deathScreen();
+loadPair();
+$("#sync").onclick = linkPanel;
+setTimeout(pullSave, 0);
+}
+</script>
+</body>
+</html>
