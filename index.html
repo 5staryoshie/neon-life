@@ -429,6 +429,18 @@ kbd{font:700 11px "Chakra Petch",sans-serif;border:1px solid var(--edge);padding
   .dockslot .agewrap{filter:none}
   .dockslot .dock .btn{min-width:0;width:100%;font-size:19px;padding:12px}
 }
+@media(min-width:860px){
+  .game>.card:first-child .dockslot{position:sticky;bottom:-16px;margin:0 -16px -16px;padding:10px 16px 14px;background:linear-gradient(180deg,rgba(17,10,24,0),#110a18 30%)}
+  .dockslot .dock{margin-top:0}
+}
+@media(min-width:860px) and (max-height:720px){
+  .game>.card:first-child .stage .cards{max-width:190px}
+  .game>.card:first-child .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
+  .game>.card:first-child .money{margin-bottom:8px}
+  .game>.card:first-child .money span{padding:2px 7px;font-size:13px}
+  .game>.card:first-child .bars{gap:4px}
+  .game>.card:first-child .who h2{font-size:22px}
+}
 @media(min-width:860px) and (max-height:860px){
   .game>.card:first-child .stage{padding:8px 10px 6px}
   .game>.card:first-child .stage .cards{max-width:260px;margin-inline:auto}
