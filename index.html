@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="NEON LIFE">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230b0710'/%3E%3Crect x='3' y='3' width='3' height='10' fill='%23ff2052'/%3E%3Crect x='10' y='3' width='3' height='10' fill='%23ff2052'/%3E%3Crect x='6' y='5' width='4' height='3' fill='%232bff9e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a game, loud but readable
    IDEA a street-level life terminal: a cheap neon handheld that logs your whole life in Night City
@@ -212,12 +212,153 @@ img.px{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 .sync{background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;cursor:pointer;font:inherit;font-size:13px;color:var(--dim)}
 .sync:hover{border-color:var(--line)}
 .sync.on{color:var(--grn)}
+
+/* ================================================================ HUD skin v2
+   2077-style terminal: notched panels, segmented bars, angled tabs, scanlines. Overrides the base rules above. */
+:root{--edge:#4a2d5a;--hot:#ff2052;--n:14px}
+body{background:radial-gradient(1100px 560px at 85% -8%,rgba(255,32,82,.16),transparent 60%),radial-gradient(900px 520px at -10% 105%,rgba(41,231,255,.09),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(90deg,rgba(255,32,82,.07) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(rgba(255,32,82,.07) 1px,transparent 1px) 0 0/44px 44px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 65%);mask-image:linear-gradient(180deg,#000,transparent 65%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(180deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+
+/* header */
+.top{margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--edge);position:relative}
+.top::after{content:"";position:absolute;left:0;bottom:-2px;width:120px;height:3px;background:var(--hot)}
+.brand{display:grid;gap:2px}
+.logo{font:700 30px/1 "Chakra Petch",sans-serif;letter-spacing:.04em;text-shadow:2px 0 0 rgba(41,231,255,.55),-2px 0 0 rgba(255,32,82,.6),0 0 22px rgba(255,32,82,.45)}
+.tagline{font:600 11px/1 "Chakra Petch",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.tagline b{color:var(--cyan);font-weight:600}
+
+/* notched panels: clip the corners, draw the cut edges with gradients */
+.card,.box,.pick{--edge2:var(--edge);border:1px solid var(--edge2);border-radius:0;background-origin:border-box;
+  clip-path:polygon(0 0,calc(100% - var(--n)) 0,100% var(--n),100% 100%,var(--n) 100%,0 calc(100% - var(--n)));
+  background-image:linear-gradient(225deg,transparent calc(var(--n)*.7071 - .5px),var(--edge2) 0 calc(var(--n)*.7071 + 1.2px),transparent 0),
+    linear-gradient(45deg,transparent calc(var(--n)*.7071 - .5px),var(--edge2) 0 calc(var(--n)*.7071 + 1.2px),transparent 0),
+    linear-gradient(var(--hot),var(--hot)),
+    linear-gradient(180deg,#180f22,#0f0916);
+  background-size:auto,auto,64px 2px,auto;background-repeat:no-repeat;background-position:0 0,0 0,0 0,0 0}
+.card{padding:16px}
+.box{--edge2:var(--hot);box-shadow:none;border-radius:0}
+.box.capri,.capri-panel{--edge2:var(--grn);--hot:var(--grn)}
+.pick{--n:10px;background-image:linear-gradient(225deg,transparent calc(var(--n)*.7071 - .5px),var(--edge2) 0 calc(var(--n)*.7071 + 1.2px),transparent 0),linear-gradient(45deg,transparent calc(var(--n)*.7071 - .5px),var(--edge2) 0 calc(var(--n)*.7071 + 1.2px),transparent 0),linear-gradient(transparent,transparent),linear-gradient(90deg,#1c1226,#120b19)}
+.scenebar{border-radius:0}
+.scenebar::after{border-radius:0}
+.cutbox{--n:18px}
+
+/* buttons */
+.btn{border-radius:0;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));background:#22162d;border-color:var(--edge);font-family:"Chakra Petch",sans-serif;letter-spacing:.02em;transition:background .15s,border-color .15s}
+.btn:hover{background:#2c1c3a}
+.btn.hot{background:linear-gradient(90deg,#ff2052,#ff4a6e)}
+.btn.hot:hover{background:linear-gradient(90deg,#ff3a66,#ff6a88)}
+.btn.grn:hover{background:#5dffb5}
+.box .choices .btn{border-left:3px solid var(--hot);padding-left:14px}
+.box .choices .btn:hover:not(:disabled){background:#2e1a38;border-color:var(--hot)}
+.box h3{letter-spacing:.01em}
+.sync{border-radius:0}
+
+/* character stage with HUD corner brackets */
+.stage{border-radius:0;overflow:hidden}
+.stage::after{content:"";position:absolute;inset:6px;pointer-events:none;--c:var(--cyan);--l:18px;
+  background:linear-gradient(var(--c),var(--c)) 0 0/var(--l) 2px,linear-gradient(var(--c),var(--c)) 0 0/2px var(--l),
+    linear-gradient(var(--c),var(--c)) 100% 0/var(--l) 2px,linear-gradient(var(--c),var(--c)) 100% 0/2px var(--l),
+    linear-gradient(var(--c),var(--c)) 0 100%/var(--l) 2px,linear-gradient(var(--c),var(--c)) 0 100%/2px var(--l),
+    linear-gradient(var(--c),var(--c)) 100% 100%/var(--l) 2px,linear-gradient(var(--c),var(--c)) 100% 100%/2px var(--l),
+    repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);
+  background-repeat:no-repeat;opacity:.85}
+
+/* name, age, money */
+.who h2{font-size:26px;letter-spacing:.01em}
+.who .age{font-size:15px;color:#06160e;background:var(--grn);padding:3px 12px 2px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);letter-spacing:.06em;text-transform:uppercase}
+.who .age.rip{background:var(--red);color:#fff}
+.sub{font:600 12px/1.4 "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.money{gap:6px}
+.money span{background:#1d1228;border:1px solid var(--edge);padding:3px 9px;font-size:14px}
+.money span.cash{color:var(--grn);border-color:#1d5a3a}
+.money .heat{border-color:#5a4416}
+
+/* segmented stat bars */
+.bars{gap:9px}
+.bar{grid-template-columns:100px 1fr 34px}
+.bar span{font:600 11px "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.bar i{height:12px;border-radius:0;background:repeating-linear-gradient(90deg,#2a1934 0 7px,transparent 7px 9px)}
+.bar i b{border-radius:0;-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px);filter:saturate(1.15)}
+.bar em.low{color:var(--red);animation:lowpulse 1.2s steps(2) infinite}
+@keyframes lowpulse{50%{opacity:.35}}
+
+/* angled tabs */
+.tabs{gap:4px;padding-bottom:12px;border-bottom:1px solid var(--edge)}
+.tab{border:0;border-radius:0;background:#22162d;color:var(--dim);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);padding:6px 18px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;transition:background .15s,color .15s}
+.tab:hover{color:var(--ink);background:#2e1d3b}
+.tab.on{background:var(--red);color:#fff}
+.tab.capri{color:var(--grn)}
+.tab.capri.on{background:var(--grn);color:#06160e}
+.moves{font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.moves b{color:var(--amb);font-size:15px}
+
+/* action buttons */
+.act{border-radius:0;border:1px solid var(--edge);border-left:3px solid #6b1a33;background:linear-gradient(90deg,#22152c,#170e1f);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);transition:border-color .15s,background .15s,transform .15s}
+.act b{font:700 15px "Chakra Petch",sans-serif;letter-spacing:.01em}
+.act b::before{content:"› ";color:var(--red)}
+.act:hover:not(:disabled){border-color:var(--edge);border-left-color:var(--red);background:linear-gradient(90deg,#33182f,#1a1023);transform:translateX(2px)}
+
+/* life log as a timeline */
+.yr{position:relative;border-left:1px solid var(--edge);padding:0 0 12px 16px;margin-left:6px}
+.yr::before{content:"";position:absolute;left:-5px;top:4px;width:9px;height:9px;background:var(--bg);border:1px solid var(--red);transform:rotate(45deg)}
+.yr h4{display:inline-block;margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);background:rgba(255,32,82,.1);padding:2px 8px}
+.yr:not(.now) p{color:#cdbfd6}
+.yr:not(.now) p.cap{color:#7fdcb0}
+.yr:not(.now) p.bad{color:#e48aa0}
+.yr.now::before{background:var(--red);box-shadow:0 0 10px var(--red)}
+.yr.now h4{background:var(--red);color:#fff}
+.yr.now p{font-size:16px}
+.yr.fresh{animation:fresh .45s ease-out}
+@keyframes fresh{from{opacity:0;transform:translateY(-6px)}}
+.log::-webkit-scrollbar{width:6px}
+.log::-webkit-scrollbar-thumb{background:var(--edge)}
+.logtitle{display:flex;justify-content:space-between;align-items:center;font:700 12px "Chakra Petch",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--edge)}
+.logtitle i{font-style:normal;color:var(--grn)}
+
+/* AGE UP */
+.dock{background:linear-gradient(transparent,rgba(11,7,16,.94) 40%)}
+.agewrap{filter:drop-shadow(0 0 16px rgba(255,32,82,.55))}
+.dock .btn{position:relative;overflow:hidden;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);border:0;letter-spacing:.16em;font-size:21px;padding:14px 22px;box-shadow:none}
+.dock .btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:sweep 3.2s ease-in-out infinite}
+@keyframes sweep{60%,100%{left:130%}}
+
+/* creator */
+.ctitle{font:700 clamp(26px,5vw,40px)/1 "Chakra Petch",sans-serif;letter-spacing:.08em;text-shadow:2px 0 0 rgba(41,231,255,.55),-2px 0 0 rgba(255,32,82,.5),0 0 24px rgba(255,32,82,.4)}
+.pick{padding:6px 8px}
+.pick b{font:600 12px "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.pick span{font-family:"Chakra Petch",sans-serif}
+.pick button{border-radius:0;background:#2a1a35;border:1px solid var(--edge);color:var(--red);clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))}
+.pick button:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.form input,.form select{border-radius:0;background:#1a1024;border-color:var(--edge)}
+.form input:focus,.form select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
+.org{border-radius:0}
+
+/* misc pieces */
+.chip-btn,.node,.racecv{border-radius:0}
+.rib{border-radius:0;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);padding:2px 14px;background:rgba(255,194,74,.08)}
+.ftag{border-radius:0}
+
+@media(min-width:860px){.game>.card:first-child{align-self:start;position:sticky;top:12px}}
+@media(max-width:600px){
+  .top{gap:8px}
+  .logo{font-size:26px}
+  .tagline{font-size:10px;letter-spacing:.16em}
+  .top .btn.sm{padding:6px 10px;font-size:13px}
+  .sync{font-size:12px;padding:4px 4px}
+  .who h2{font-size:22px}
+  .tab{padding:6px 14px}
+}
+@media(prefers-reduced-motion:reduce){.dock .btn::after,.yr.fresh,.bar em.low{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="logo">NEON <b>LIFE</b></div>
+    <div class="brand"><div class="logo">NEON <b>LIFE</b></div><div class="tagline">Night City <b>//</b> life terminal</div></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <button class="sync" id="sync" title="Capri link">Saving on this device</button>
       <button class="btn sm" id="graveBtn">Past lives</button>
@@ -227,7 +368,7 @@ img.px{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
   <div id="app"></div>
 </div>
 <div class="dock" id="dock" hidden>
-  <button class="btn hot" id="ageBtn">AGE UP ›</button>
+  <div class="agewrap"><button class="btn hot" id="ageBtn">AGE UP ›</button></div>
 </div>
 <div id="modal"></div>
 
@@ -307,6 +448,7 @@ const RIBBONS = {
 let S = {lives:[], ribbons:[], c:null};
 let C = null;           // the current character (S.c)
 let tab = "job";
+let lastLogAge = -1;
 let saveTimer = 0;
 const LS = "neonlife.v1";
 function localLoad(){ try { const t = localStorage.getItem(LS); return t ? JSON.parse(t) : null; } catch(e){ return null; } }
@@ -2196,32 +2338,33 @@ function render(){
   if (!C) { creator(); return; }
   const st = C.st, cap = C.capri;
   const bars = [["Health","health","#2bff9e"],["Smarts","smarts","#29e7ff"],["Looks","looks","#ff7ad9"],["Happiness","happy","#ffc24a"],["Street Cred","cred","#ff2052"],["Humanity","human","#b9c3d6"]]
-    .map(([n,k,col]) => `<div class="bar"><span>${n}</span><i><b style="width:${st[k]}%;background:${col}"></b></i><em>${st[k]}</em></div>`).join("");
+    .map(([n,k,col]) => `<div class="bar"><span>${n}</span><i><b style="width:${st[k]}%;background:${col}"></b></i><em class="${st[k]<25?"low":""}">${st[k]}</em></div>`).join("");
   const job = C.prison ? `Inmate, ${C.prison} yr left` : C.job ? `${JOBS[C.job.id].ranks[C.job.rank]}, ${JOBS[C.job.id].name}` : C.school === "uni" ? "Student, Night City University" : C.age < 5 ? "Toddler" : C.age < 18 ? "Student" : "Unemployed";
   const tabs = [["job",C.prison?"Prison":C.age<18?"School":"Job"],["chrome","Chrome"],["crime","Crime"],["people","People"],["living","Living"]];
   if (C.age >= 18 && !C.prison) tabs.splice(3, 0, ["gigs","Gigs"]);
   if (cap) tabs.push(["capri","Capri"]);
   if (!tabs.find(t => t[0] === tab)) tab = "job";
   const acts = actions().map((a, i) => { const ok = (!a.req || a.req()) && C.alive && C.moves > 0; return `<button class="act" data-a="${i}" ${ok?"":"disabled"}><b>${esc(a.t)}</b><small>${esc(a.s||"")}</small></button>`; }).join("");
-  const log = C.log.slice().reverse().slice(0, 40).map(y => `<div class="yr"><h4>Age ${y.age} · ${(C.born || 2059) + y.age}</h4>${y.lines.map(l => `<p class="${l.k||""}">${esc(l.t)}</p>`).join("") || "<p class='note'>A quiet year.</p>"}</div>`).join("");
+  const fresh = C.age !== lastLogAge; lastLogAge = C.age;
+  const log = C.log.slice().reverse().slice(0, 40).map((y, i) => `<div class="yr${i===0?" now"+(fresh?" fresh":""):""}"><h4>Age ${y.age} · ${(C.born || 2059) + y.age}</h4>${y.lines.map(l => `<p class="${l.k||""}">${esc(l.t)}</p>`).join("") || "<p class='note'>A quiet year.</p>"}</div>`).join("");
   const capPanel = tab === "capri" && cap ? `<div class="capri-panel card" style="border-color:var(--grn)">
       <div class="bond"><b style="color:var(--grn);font-family:'Chakra Petch'">Bond</b><i><b style="width:${clamp(cap.bond)}%"></b></i><span>${clamp(cap.bond)}</span></div>
       <p class="note" style="margin:0">${cap.gone ? (cap.stage===9?"Capri is free, somewhere in the net.":"Capri is out of your head for now.") : "An engram from Arasaka's Project Capricorn, riding in your head. She makes you a better hacker and fighter, and the corp wants her back. Low Humanity or low Bond and she might take the wheel."}</p></div>` : "";
   $("#app").innerHTML = `<div class="game">
     <div class="card">
       <div class="stage">${avatar(C)}</div>
-      <div class="who"><h2>${esc(C.first)} ${esc(C.last)}${C.handle?` <span style="color:var(--red)">"${esc(C.handle)}"</span>`:""}</h2><span class="age">${C.alive?"Age "+C.age:"RIP · "+C.age}</span></div>
+      <div class="who"><h2>${esc(C.first)} ${esc(C.last)}${C.handle?` <span style="color:var(--red)">"${esc(C.handle)}"</span>`:""}</h2><span class="age${C.alive?"":" rip"}">${C.alive?"Age "+C.age:"RIP · "+C.age}</span></div>
       <p class="sub">${esc(ORIGINS[C.origin].name)} · ${esc(DIST().name)} · ${esc(job)}${C.gang?` · ${esc(C.gang)}`:""}${C.gen>1?` · Generation ${C.gen}`:""}</p>
-      <div class="money"><span>${esc(fmt(C.creds))}</span><span class="heat">Heat ${"★".repeat(C.heat)}${"☆".repeat(5-C.heat)}</span>${C.followers?`<span>${C.followers.toLocaleString()} followers</span>`:""}</div>
+      <div class="money"><span class="cash">${esc(fmt(C.creds))}</span><span class="heat">Heat ${"★".repeat(C.heat)}${"☆".repeat(5-C.heat)}</span>${C.followers?`<span>${C.followers.toLocaleString()} followers</span>`:""}</div>
       <div class="bars">${bars}</div>
     </div>
     <div style="display:grid;gap:16px;align-content:start">
       <div class="card">
-        <div class="tabs">${tabs.map(([k,n]) => `<button class="tab ${k==="capri"?"capri":""} ${tab===k?"on":""}" data-t="${k}">${n}</button>`).join("")}<span class="moves" style="margin-left:auto">${C.moves} move${C.moves===1?"":"s"} left this year</span></div>
+        <div class="tabs">${tabs.map(([k,n]) => `<button class="tab ${k==="capri"?"capri":""} ${tab===k?"on":""}" data-t="${k}">${n}</button>`).join("")}<span class="moves" style="margin-left:auto"><b>${C.moves}</b> move${C.moves===1?"":"s"} left</span></div>
         ${capPanel}
         <div class="acts" style="${capPanel?"margin-top:10px":""}">${acts || `<p class="note">Nothing to do here yet.</p>`}</div>
       </div>
-      <div class="card"><div class="log" aria-live="polite">${log}</div></div>
+      <div class="card"><div class="logtitle"><span>Life log</span><i>${(C.born || 2059) + C.age} · ${esc(DIST().name)}</i></div><div class="log" aria-live="polite">${log}</div></div>
     </div></div>`;
   document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
   const list = actions();
