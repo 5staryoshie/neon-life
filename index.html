@@ -225,14 +225,14 @@ const FIRST = ["Kai","Juno","Rook","Mira","Dex","Nova","Ash","Zia","Vee","Tamsin
 const LAST = ["Okafor","Vance","Ruiz","Takeda","Nakamura","Moreau","Ibarra","Kovac","Sato","Adeyemi","Holt","Varga","Quinn","Mensah","Reyes","Lindqvist","Park","Osei"];
 const HOMES = {
   capsule:{name:"Coffin hotel pod",rent:3600,happy:-3},
-  megablock:{name:"Megabuilding H10 apartment",rent:11000,happy:0,buy:60000},
-  loft:{name:"Japantown loft",rent:32000,happy:4,buy:220000},
-  penthouse:{name:"Charter Hill penthouse",rent:110000,happy:8,buy:900000}
+  megablock:{name:"Megabuilding apartment",rent:11000,happy:0,buy:60000},
+  loft:{name:"Loft",rent:32000,happy:4,buy:220000},
+  penthouse:{name:"Penthouse",rent:110000,happy:8,buy:900000}
 };
 const JOBS = {
   noodle:{name:"Noodle stand",teen:true,ranks:["Server"],pay:[6000],req:c=>true},
   courier:{name:"Bike courier",teen:true,ranks:["Courier"],pay:[8000],req:c=>true},
-  corp:{name:"Arasaka",ranks:["Intern","Analyst","Manager","Director","Executive"],pay:[18000,46000,90000,170000,420000],req:c=>c.edu>=1,
+  corp:{name:"Arasaka",ranks:["Intern","Analyst","Manager","Director","Executive"],pay:[18000,46000,90000,170000,420000],req:c=>c.edu>=1&&!c.record,
     rankReq:[c=>true,c=>c.edu>=2,c=>c.st.smarts>=55,c=>c.st.smarts>=65,c=>c.st.smarts>=75],cred:-2},
   merc:{name:"Merc (fixer gigs)",ranks:["Rookie","Solo","Edgerunner","Legend of the Afterlife"],pay:[22000,50000,95000,200000],req:c=>c.st.health>=45,gig:true},
   diver:{name:"Netrunner",ranks:["Script kiddie","Netrunner","Crew netrunner","Legend of the Net"],pay:[16000,52000,110000,240000],req:c=>c.st.smarts>=50||hasImp(c,"port")},
@@ -265,7 +265,7 @@ const hasImp = (c, id) => c.imp.includes(id);
 const ONE_SLOT = ["Arms","Operating system"];
 const slotTaken = (c, id) => { const sl = IMPLANTS[id].slot; return ONE_SLOT.includes(sl) ? c.imp.find(x => x !== id && IMPLANTS[x] && IMPLANTS[x].slot === sl) : null; };
 const canFit = (c, id) => !hasImp(c, id) && !slotTaken(c, id);
-const GANGS = ["Maelstrom","Tyger Claws","Valentinos","6th Street","Voodoo Boys","Animals"];
+const GANGS = ["Maelstrom","Tyger Claws","Valentinos","6th Street","Voodoo Boys","Animals","Moxes"];
 const RIBBONS = {
   legend:"Living Legend",flat19:"Flatlined at 19",fullchrome:"Full Chrome",flesh:"Pure Flesh",boss:"Gang Boss",
   exec:"Corner Office",rich:"Millionaire",old:"Grey Ghost",capri:"Passenger",capriFree:"Let Her Fly",capriSold:"Sold Out",fever:"Cyberpsycho",con:"Jailbird",fam:"Family Name"
@@ -338,7 +338,7 @@ function summary(){
   const k = C.capri;
   const cap = !k ? (C.flags.soldCapri ? "sold Capri's chip to a fixer" : C.flags.leftCapri ? "threw Capri's chip in a drain" : "hasn't found Capri's chip yet")
     : k.stage === 9 ? "Capri is free in the net" : k.gone ? "Capri left their head to save a dying girl" : `Capri rides on their chip (bond ${k.bond}/100, story step ${k.stage} of 6)`;
-  return `${C.first} ${C.last}${C.handle ? ` "${C.handle}"` : ""}, ${C.alive ? "age " + C.age : "died at " + C.age + " from " + C.cause}, ${job}, ${fmt(C.creds)}, Heat ${C.heat}/5, Humanity ${C.st.human}, ${C.imp.length} implants${C.gang ? ", in the " + C.gang : ""}. ${cap}. Life #${S.lives.length + (C.alive ? 1 : 0)}${(C.gen || 1) > 1 ? ", generation " + C.gen : ""}.`;
+  return `${C.first} ${C.last}${C.handle ? ` "${C.handle}"` : ""}, ${C.alive ? "age " + C.age : "died at " + C.age + " from " + C.cause}, ${job}, ${fmt(C.creds)}, Heat ${C.heat}/5, Humanity ${C.st.human}, ${C.imp.length} implants${C.gang ? ", in the " + C.gang : ""}, lives in ${DIST().name}${C.tt ? ", has " + TT[C.tt].name : ""}. ${cap}. Life #${S.lives.length + (C.alive ? 1 : 0)}${(C.gen || 1) > 1 ? ", generation " + C.gen : ""}.`;
 }
 function schedulePush(){
   if (!link || pulling) return;
@@ -636,8 +636,10 @@ function newChar(f){
     age:0, alive:true, st:{health:R(70,95), smarts:R(30,75), looks:R(30,80), happy:R(60,90), cred:o.cred, human:100},
     creds:0, family:o.creds * 10, heat:0, imp:[], job:null, edu:0, school:"", gang:null, gangRank:0, record:false, prison:0,
     home:null, people:[], log:[], flags:{}, capri:null, moves:4, kills:0, scars:false, hurt:false, ribbons:[], cause:"", followers:0,
-    born:f.born || 2059, gen:f.gen || 1
+    born:f.born || 2059, gen:f.gen || 1, district:f.district || ({street:"watson", corpo:"center", nomad:"badlands"})[f.origin], perk:f.perk || "none", challenge:f.challenge || "none", tt:null
   };
+  if (c.perk === "royalty") c.st.cred += 20;
+  if (c.perk === "prodigy") c.st.smarts = Math.min(100, c.st.smarts + 20);
   const mom = person("Mother", R(22,38)), dad = person("Father", R(24,42));
   c.people.push(mom, dad);
   if (chance(.45)) c.people.push(person("Sibling", R(1,6)));
@@ -703,7 +705,7 @@ function capriFind(){
       "He presses a matte black chip into your palm and is gone before you can answer.",
       "Etched on the side: PROJECT CAPRICORN. The chip is warm. It hums, like something inside is listening."]}, text:"A courier stumbles into you in the rain, bleeding through a corp jacket. He presses something into your hand: a matte black data chip, warm like it's breathing. Etched on the side: PROJECT CAPRICORN. \"Don't let Arasaka get her back,\" he says, and he's gone. The chip hums. Something inside it is awake.",
     choices:[
-      {t:"Slot it", go:()=>{ C.capri = {bond:40, years:0, gone:false, stage:1, uses:0}; addRibbon("capri"); bump("smarts", 6); bump("human", -6);
+      {t:"Slot it", go:()=>{ C.capri = {bond:C.perk === "capfav" ? 60 : 40, years:0, gone:false, stage:1, uses:0}; addRibbon("capri"); bump("smarts", 6); bump("human", -6);
         capLine(capriSay("Oh. Oh, this is a body. Hi. I'm Capri. Don't freak out, {h}, I'm not leaving. I've got nowhere else to go, and honestly? You could use me."));
         return "A voice blooms behind your eyes. She's in your head now, and she's not going anywhere."; }},
       {t:"Sell it to a fixer", go:()=>{ const g = R(18000,30000); C.creds += g; C.flags.soldCapri = true; addRibbon("capriSold"); return `Rogue, the queen of the Afterlife, pays ${fmt(g)} without blinking. You get the feeling you just sold something that was alive.`; }},
@@ -727,7 +729,7 @@ const EV = [
   {id:"school_test",min:12,max:17,text:"Final exams. The kid next to you is selling the answers on a chip.",choices:[
     {t:"Study for real",go:()=>{ bump("smarts",chance(.6)?5:2); return "You studied until your eyes hurt. Worth it."; }},
     {t:"Buy the answers (€$200)",go:()=>{ pay(200); if (chance(.3)) { bump("smarts",-2); C.record=true; return "The answers were a corp honeypot. You got flagged and suspended."; } return "Perfect score. Nobody needs to know."; }}]},
-  {id:"gang_teen",min:13,max:19,cond:c=>!c.gang&&(c.origin==="street"||c.st.cred>20),text:()=>`The ${C.gangOffer = pick(GANGS)} are recruiting on your block. A girl with glowing tattoos says you've got potential.`,choices:[
+  {id:"gang_teen",min:13,max:19,cond:c=>!c.gang&&(c.origin==="street"||c.st.cred>20),text:()=>`The ${C.gangOffer = localGang()} are recruiting on your block. A girl with glowing tattoos says you've got potential.`,choices:[
     {t:"Join up",go:()=>{ C.gang = C.gang || C.gangOffer || pick(GANGS); C.gangOffer=null; C.gangRank=1; bump("cred",10); bump("happy",3); return `You're with the ${C.gang} now. They gave you a jacket.`; }},
     {t:"Not yet",go:()=>"She shrugs. \"Offer stands, kid.\""}]},
   {id:"first_love",min:14,max:19,once:true,text:()=>`${pick(FIRST)} from your class sends you a glitter-tagged message: "wanna go to the night market?"`,choices:[
@@ -748,7 +750,7 @@ const EV = [
   {id:"recall",min:18,max:90,cond:c=>c.imp.length>0,text:()=>`Recall notice: your ${IMPLANTS[pick(C.imp)].name} has a firmware flaw.`,choices:[
     {t:"Take the refund and get it fixed",go:()=>{ C.creds+=1500; return "Fixed under warranty, plus a €$1,500 apology."; }},
     {t:"Keep running it",go:()=>{ if (chance(.4)) { bump("health",-10); return "It glitched mid-sprint. You ate pavement."; } return "Nothing happened. Yet."; }}]},
-  {id:"mugging",min:15,max:85,text:"Two chromed-up muggers corner you under an NCART overpass.",choices:[
+  {id:"mugging",danger:true,min:15,max:85,text:"Two chromed-up muggers corner you under an NCART overpass.",choices:[
     {t:"Fight",go:()=>fight({name:"Chromed mugger",lvl:2},w=>w?(bump("cred",5),C.creds+=R(300,1500),"They picked the wrong target. You took their eddies instead."):(bump("health",-10),pay(Math.min(C.creds,R(500,3000))),"They took your wallet and your dignity."))},
     {t:"Hand over your eddies",go:()=>{ const l=Math.min(Math.max(C.creds,0),R(300,2500)); pay(l); bump("happy",-4); return `You lost ${fmt(l)}.`; }},
     {t:"Run",go:()=>{ const p = .45 + (hasImp(C,"legs")?.35:0); if (chance(p)) return "You were gone before they finished their threat."; bump("health",-8); return "You didn't make it far."; }}]},
@@ -765,7 +767,7 @@ const EV = [
     {t:"Go quietly",go:()=>arrest("a warrant")},
     {t:"Bribe them (€$8,000)",req:c=>c.creds>=8000,go:()=>{ pay(8000); C.heat=Math.max(0,C.heat-2); return "Funny how warrants evaporate."; }},
     {t:"Fight your way out",go:()=>fight({name:"Raid squad cop",lvl:3},w=>w?(C.heat=5,bump("cred",8),"You fought your way out the window. Now you're really wanted."):arrest("assaulting an officer"))}]},
-  {id:"gangwar",min:16,max:60,cond:c=>!!c.gang,text:()=>`The ${C.gang} are at war with the ${pick(GANGS.filter(g=>g!==C.gang))}. Your crew needs bodies tonight.`,choices:[
+  {id:"gangwar",danger:true,min:16,max:60,cond:c=>!!c.gang,text:()=>`The ${C.gang} are at war with the ${pick(GANGS.filter(g=>g!==C.gang))}. Your crew needs bodies tonight.`,choices:[
     {t:"Ride out",go:()=>fight({name:"Rival gang enforcer",lvl:3},w=>w?(C.gangRank++,bump("cred",8),C.kills++,`You held the line. You're rank ${C.gangRank} now.`):(bump("health",-15),C.hurt=true,"You got dragged home bleeding."))},
     {t:"Sit this one out",go:()=>{ bump("cred",-6); return "Your crew noticed."; }}]},
   {id:"inherit",min:25,max:70,cond:c=>c.origin==="corpo"&&!c.flags.inherited,once:true,text:"Your grandmother, a retired Arasaka VP, has died. The will is being read.",choices:[
@@ -788,6 +790,82 @@ const EV = [
     {t:"Start streaming",go:()=>{ if (!C.job) { C.job={id:"stream",rank:0,years:0,perf:50}; C.followers+=R(1000,6000); return "You're officially a streamer now."; } C.followers+=R(2000,9000); return "You start a side channel. People like your face."; }},
     {t:"Not interested",go:()=>"\"Your loss.\""}]},
   // Capri story beats (Project Capricorn)
+  // ---- lifepath events: only your origin sees these
+  {id:"o_street_dare",min:10,max:15,origin:"street",scene:"street",text:"The older kids on your block dare you to tag a Maelstrom wall in Watson. Everyone's watching.",choices:[
+    {t:"Do it",go:()=>{ if (chance(.6)) { bump("cred",8); return "You tagged it and ran. Legendary, for a twelve-year-old."; } bump("health",-8); C.hurt=true; return "A Maelstrom lookout caught you. You'll remember those chrome fingers."; }},
+    {t:"Chicken out",go:()=>{ bump("cred",-4); return "They call you 'Paper' for a year."; }}]},
+  {id:"o_street_market",min:14,max:22,origin:"street",scene:"street",text:"A Kabuki market stall owner offers you steady work moving 'refurbished' cyberware. No questions.",choices:[
+    {t:"Take the work",go:()=>{ C.creds+=R(2000,5000); C.heat=Math.min(5,C.heat+1); bump("cred",3); return "Good money. Some of those Kiroshis still had blood on them."; }},
+    {t:"Walk away",go:()=>{ bump("human",2); return "You walk past his stall a little faster from now on."; }}]},
+  {id:"o_street_friend",min:12,max:16,origin:"street",once:true,scene:"street",text:()=>`A kid from your stairwell, ${C.flags.friendName = pick(FIRST)}, has your back in every scrap. You become inseparable.`,choices:[
+    {t:"Swear you'll be choombas forever",go:()=>{ C.people.push(Object.assign(person("Friend", C.age), {name:C.flags.friendName + " " + pick(LAST), bond:80})); bump("happy",6); return "Choombas forever. You meant it."; }}]},
+  {id:"o_corpo_intern",min:16,max:22,origin:"corpo",scene:"corp",text:"At your Arasaka summer internship, your mentor asks you to quietly delete a file that proves a colleague did nothing wrong.",choices:[
+    {t:"Delete it",go:()=>{ C.flags.corpoFavor=true; bump("human",-5); C.creds+=5000; return "Your mentor smiles. Your colleague is fired on Monday. You get a bonus."; }},
+    {t:"Leak it to the colleague",go:()=>{ bump("human",4); if (chance(.5)) { bump("cred",4); return "The colleague kept their job. Your mentor never trusted you again."; } return "Security traced the leak. Your internship ended that afternoon."; }}]},
+  {id:"o_corpo_gala",min:18,max:40,origin:"corpo",scene:"corp",text:"A Corpo Plaza gala. Champagne, real flowers, and a Militech executive who keeps asking about your family's security contracts.",choices:[
+    {t:"Play along and network",go:()=>{ C.creds+=R(5000,20000); bump("human",-2); return "You left with a business card and a headache."; }},
+    {t:"Get drunk and tell the truth",go:()=>{ bump("happy",6); bump("cred",5); return "You told a Militech VP exactly what you think of him. The video went around twice."; }}]},
+  {id:"o_corpo_fall",min:20,max:45,origin:"corpo",once:true,scene:"corp",text:"Your family's Arasaka division is folded overnight. The money's frozen. Your corpo friends stop calling.",choices:[
+    {t:"Claw your way back up",go:()=>{ bump("smarts",3); bump("human",-3); return "You learned what corpo loyalty is worth: nothing."; }},
+    {t:"Go down to the street and start over",go:()=>{ C.origin="street"; bump("cred",10); bump("human",5); return "You traded the suit for a jacket. Watson took you in."; }}]},
+  {id:"o_nomad_race",min:12,max:25,origin:"nomad",scene:"badlands",text:"The Aldecaldos hold their yearly dust race. Your aunt says the family needs a driver this year.",choices:[
+    {t:"Drive for the family",go:()=>race({name:"Aldecaldo dust race",foe:"RIVAL CLAN",lvl:2},w=>w?(bump("cred",8),bump("happy",8),"You won. The whole camp sang your name all night."):(bump("cred",2),"Second place. Your aunt says next year, kid."))},
+    {t:"Sit this one out",go:()=>"You watched from the dunes. It still felt like home."}]},
+  {id:"o_nomad_call",min:20,max:60,origin:"nomad",cond:c=>c.district!=="badlands",scene:"badlands",text:"A message from the clan: raiders hit the convoy. They need every hand they've got.",choices:[
+    {t:"Drive back to the Badlands",go:()=>fight({name:"Raffen Shiv raider",lvl:2,scene:"badlands"},w=>w?(bump("cred",6),bump("happy",8),"You drove them off. Family is family."):(bump("health",-10),C.hurt=true,"You took a shotgun blast for the family."))},
+    {t:"Send money instead (€$5,000)",req:c=>c.creds>=5000,go:()=>{ pay(5000); bump("happy",-2); return "They took the money. Your cousin didn't text back."; }},
+    {t:"Ignore it",go:()=>{ bump("human",-4); bump("happy",-6); return "You told yourself the city needed you more."; }}]},
+  // ---- district life
+  {id:"d_kabuki",min:14,max:80,where:["watson"],scene:"street",text:"A Maelstrom crew and a Tyger Claws crew square off in front of your building in Watson. Your neighbors are hiding.",danger:true,choices:[
+    {t:"Get everyone inside",go:()=>{ bump("human",4); if (chance(.3)) { bump("health",-8); return "A stray round clipped you while you pulled a kid through the door."; } return "Nobody on your floor got hurt."; }},
+    {t:"Sell both sides ammo",go:()=>{ C.creds+=R(2000,6000); bump("human",-4); return "Business is business."; }}]},
+  {id:"d_japantown",min:16,max:80,where:["westbrook"],scene:"club",text:"The Japantown night market is glowing. A Tyger Claws boss offers you a 'membership' to his private club.",choices:[
+    {t:"Accept",go:()=>{ bump("happy",6); bump("cred",4); C.flags.clawsDebt=true; return "Beautiful club. You get the feeling the membership fee isn't money."; }},
+    {t:"Politely decline",go:()=>"He smiles. In Japantown that can mean anything."}]},
+  {id:"d_center",min:16,max:80,where:["center"],scene:"corp",text:"An anti-corp protest floods Corpo Plaza. Arasaka security forms a line.",choices:[
+    {t:"Join the protest",go:()=>{ bump("human",4); if (chance(.35)) { C.heat=Math.min(5,C.heat+1); bump("health",-6); return "Riot drones. Pepper foam. Worth it."; } return "You chanted until your voice gave out."; }},
+    {t:"Watch from your window",go:()=>"From up here they look like ants. You don't love that thought."}]},
+  {id:"d_heywood",min:10,max:80,where:["heywood"],scene:"street",text:"The Valentinos throw a block party for the Day of the Dead. The whole street is lit with candles and chrome.",choices:[
+    {t:"Go and celebrate",go:()=>{ bump("happy",8); bump("cred",2); return "Mariachi, fireworks, and somebody's grandma teaching you to dance."; }},
+    {t:"Stay in",go:()=>"You hear the music through the wall until 4 AM."}]},
+  {id:"d_santo",min:16,max:80,where:["santo"],scene:"street",text:"An Arasaka factory in Santo Domingo leaks something green into the canal. 6th Street says it's 'handling it'.",choices:[
+    {t:"Organize the neighbors",go:()=>{ bump("human",4); bump("cred",3); return "Corp lawyers settled with the block. Small checks, but checks."; }},
+    {t:"Move your stuff to a higher floor",go:()=>{ bump("health",-3); return "The smell stays for months."; }}]},
+  {id:"d_pacifica",min:14,max:80,where:["pacifica"],scene:"net",text:"In Pacifica the NCPD doesn't come at all. The Voodoo Boys run the Grand Imperial Mall and the Net around it.",danger:true,choices:[
+    {t:"Make friends with the Voodoo Boys",go:()=>{ bump("smarts",3); C.flags.vbFriend=true; return "They teach you a few tricks on the Old Net. They're watching you, though."; }},
+    {t:"Keep your head down",go:()=>{ bump("happy",-2); return "Pacifica teaches you to walk fast and look at the ground."; }}]},
+  {id:"d_badlands",min:6,max:80,where:["badlands"],scene:"badlands",text:"A sandstorm rolls over the Badlands for three days straight.",choices:[
+    {t:"Help secure the camp",go:()=>{ bump("health",2); bump("cred",3); return "You held down tents in a wall of sand. The clan noticed."; }},
+    {t:"Wait it out in the car",go:()=>"You played cards in the dark until it passed."}]},
+  // ---- braindance and the Blackwall
+  {id:"xbd",min:16,max:70,scene:"club",text:"A dealer in a Kabuki alley offers you a black-market braindance: \"Not on any shelf. You'll feel things nobody's supposed to.\"",choices:[
+    {t:"Jack in",go:()=>{ const r=Math.random(); if (r<.4) { bump("human",-8); bump("happy",-6); return "It was a real death, recorded from the inside. You still feel it when you close your eyes."; } if (r<.7) { bump("smarts",4); C.flags.bdAddict=true; return "It rewired something. You can't stop thinking about the next one."; } bump("happy",8); return "Pure bliss. You checked your wallet afterwards. Still there. Lucky."; }},
+    {t:"Report the dealer to NCPD",go:()=>{ bump("cred",-4); return "The NCPD took the chip and probably watched it themselves."; }},
+    {t:"Walk away",go:()=>"Some doors you leave closed."}]},
+  {id:"vb_blackwall",min:18,max:70,cond:c=>(c.district==="pacifica"||c.flags.vbFriend||(c.job&&c.job.id==="diver")||(c.capri&&!c.capri.gone))&&!c.flags.blackwall,once:true,scene:"net",
+    text:()=>C.capri&&!C.capri.gone?"The Voodoo Boys found out what's in your head. They want to use Capri as a key to break the Blackwall and reach the rogue AIs behind it.":"The Voodoo Boys want a fresh mind for a dive at the Blackwall. They say you've got the brain for it.",choices:[
+    {t:"Dive with them",go:()=>hack({name:"Blackwall dive",lvl:4},w=>{ if (w) { C.flags.blackwall=true; bump("smarts",6); bump("human",-5); if (C.capri&&!C.capri.gone) { C.capri.bond=clamp(C.capri.bond+10); capLine("I touched it. The Wall. Something on the other side said my name."); } return "You saw something behind the Blackwall. Something huge looked back."; } bump("health",-15); bump("smarts",-5); C.hurt=true; return "The Blackwall bit back. You woke up with blood in your ears."; })},
+    {t:"Refuse",go:()=>fight({name:"Voodoo Boys netrunner",lvl:3,scene:"net"},w=>w?(bump("cred",6),"They tried to take what they wanted. They regretted it."):(bump("health",-8),"They burned your deck, but they didn't get the dive."))},
+    {t:"Sell them out to NetWatch",go:()=>{ C.creds+=10000; bump("cred",-6); if (C.capri&&!C.capri.gone) C.capri.bond=clamp(C.capri.bond-10); return "NetWatch paid well. Pacifica won't forget."; }}]},
+  // ---- Night City being Night City
+  {id:"h_fridge",min:18,max:90,scene:"apartment",text:"Your smart fridge's subscription expired. It has locked the door and is playing ads for a better fridge.",choices:[
+    {t:"Pay the renewal (€$300)",go:()=>{ pay(300); return "The fridge thanks you in a voice that sounds hurt."; }},
+    {t:"Hack it",go:()=>{ if (chance(.5+C.st.smarts/200)) { bump("smarts",2); return "The fridge is free. It still recommends yogurt, but out of love."; } bump("health",-2); return "It shocked you. The fridge won."; }}]},
+  {id:"h_cab",min:16,max:90,scene:"street",text:"Your self-driving cab stops halfway across Night City and asks if you've ever wondered why you're going anywhere at all.",choices:[
+    {t:"Talk it through",go:()=>{ bump("happy",4); bump("human",2); return "Forty minutes of philosophy. The cab dropped you off for free."; }},
+    {t:"Get out and walk",go:()=>"It honked sadly as you left."}]},
+  {id:"h_ad",min:12,max:90,scene:"street",text:"A holo-ad follows you down the street for a full block, whispering your name and your shoe size.",choices:[
+    {t:"Buy the shoes",go:()=>{ pay(400); bump("looks",2); return "They're great shoes. You hate that they're great shoes."; }},
+    {t:"Punch the projector",go:()=>{ bump("cred",2); if (chance(.3)) { C.heat=Math.min(5,C.heat+1); return "You got fined for assaulting a billboard."; } return "The ad flickers out. The crowd claps."; }}]},
+  {id:"h_pigeon",min:8,max:90,scene:"street",text:"A pigeon with a cybernetic eye has been stealing your noodles every day for a week.",choices:[
+    {t:"Declare war",go:()=>{ if (chance(.4)) { bump("cred",2); return "You won. The pigeon respects you now."; } bump("happy",-2); return "The pigeon won. It brought friends."; }},
+    {t:"Start sharing",go:()=>{ bump("happy",4); return "You have a pigeon now. Its name is Kevin."; }}]},
+  {id:"h_lotto",min:18,max:90,scene:"street",text:"A street vendor sells 'guaranteed winning' lottery shards. He looks very confident and slightly on fire.",choices:[
+    {t:"Buy one (€$50)",go:()=>{ pay(50); if (chance(.05)) { C.creds+=50000; return "It actually won. You're as surprised as he is."; } return "It was a coupon for a noodle shop that closed in 2061."; }},
+    {t:"Pass",go:()=>"He's still smoldering when you turn the corner."}]},
+  {id:"h_android",min:20,max:90,scene:"apartment",text:"Your building's android super has started writing poetry about the elevator. It's... honestly good.",choices:[
+    {t:"Encourage it",go:()=>{ bump("happy",4); bump("human",2); return "It published a book. It dedicated it to you."; }},
+    {t:"Report the malfunction",go:()=>{ bump("human",-2); return "They wiped it. The elevator still doesn't work."; }}]},
   // more city life
   {id:"acid_rain",min:6,max:90,text:"Acid rain season. The sky's been yellow for a week and the drains are smoking.",choices:[
     {t:"Buy a real coat (€$600)",req:c=>c.creds>=600,go:()=>{ pay(600); bump("happy",2); return "Expensive, but your skin stays where it is."; }},
@@ -811,7 +889,7 @@ const EV = [
     {t:"Pay the ransom (€$15,000)",req:c=>c.creds>=15000,go:()=>{ pay(15000); const p=C.people.find(x=>x.id===C._kid); if (p) p.bond=clamp(p.bond+15); return "They let them go. Bruised, alive, and very grateful."; }},
     {t:"Go get them",go:()=>fight({name:"Scav crew boss",lvl:3},w=>{ const p=C.people.find(x=>x.id===C._kid); if (w) { if (p) p.bond=clamp(p.bond+25); C.kills++; bump("cred",10); return "You kicked the door in and brought them home."; } if (p && chance(.5)) { p.alive=false; bump("happy",-25); return `You lost the fight. ${p.name} didn't make it.`; } bump("health",-10); return "You lost, but the cops found them the next morning. Alive."; })},
     {t:"Call the cops",go:()=>{ const p=C.people.find(x=>x.id===C._kid); if (chance(.5)) return "The NCPD actually showed up. Everyone's shocked, including the NCPD."; if (p) { p.alive=false; bump("happy",-25); } return "The cops took six hours. It was too late."; }}]},
-  {id:"ambush",min:18,max:70,cond:c=>c.st.cred>=40||!!c.gang,text:"Someone with a grudge and a cheap shotgun is waiting in your stairwell.",choices:[
+  {id:"ambush",danger:true,min:18,max:70,cond:c=>c.st.cred>=40||!!c.gang,text:"Someone with a grudge and a cheap shotgun is waiting in your stairwell.",choices:[
     {t:"Fight",go:()=>fight({name:"Grudge holder",lvl:2},w=>w?(C.kills++,bump("cred",5),"They won't be holding grudges anymore."):(bump("health",-10),C.hurt=true,"You crawled to the clinic."))},
     {t:"Run for the roof",go:()=>{ if (chance(.5+(hasImp(C,"legs")?.3:0))) return "You jumped two buildings over. They didn't follow."; bump("health",-14); C.hurt=true; return "You didn't make the jump clean."; }}]},
   {id:"stims",min:18,max:60,text:"A fixer offers you combat stims before a big job. \"Everyone takes them. You'll feel like a god.\"",choices:[
@@ -844,14 +922,14 @@ const EV = [
   {id:"capri_gift",min:18,max:90,cond:c=>c.capri&&!c.capri.gone&&c.capri.bond>=70,text:"You wake up to find €$12,000 in your account and a note in your vision: \"Happy not-birthday. Don't ask where it came from.\"",modal:"capri",choices:[
     {t:"Thank her",go:()=>{ C.creds+=12000; C.capri.bond=clamp(C.capri.bond+5); capLine("You're welcome. I'm the best thing that ever happened to you."); return "You feel watched. Lovingly."; }},
     {t:"Give it back",go:()=>{ C.capri.bond=clamp(C.capri.bond-3); bump("human",2); capLine("Ugh. Fine. You're so boring sometimes."); return "She returns it. Grumbling."; }}]},
-  {id:"cap_grudge",min:15,max:90,cond:c=>c.capri&&!c.capri.gone&&c.capri.stage===1&&c.capri.years>=1,once:true,modal:"capri",cut:{scene:"net", capri:true, title:"Who she was", lines:[
+  {id:"cap_grudge",min:16,max:90,cond:c=>c.capri&&!c.capri.gone&&c.capri.stage===1&&c.capri.years>=2,once:true,modal:"capri",cut:{scene:"net", capri:true, title:"Who she was", lines:[
       {who:"capri", t:"Arasaka built me for Project Capricorn. A soldier's ghost. A mind that runs best inside a body."},
       {who:"capri", t:"They never found a body that could hold me. The ones they tried... didn't make it."},
       {who:"capri", t:"Sometimes I hear them. Behind the Blackwall it's loud, like a crowd screaming in a language I almost remember."},
       {who:"capri", t:"And there's a man. Director Elias Vos. He ran the project."}]},text:"Capri goes quiet for a whole day. Then: \"There's a man. Director Elias Vos. He ran Project Capricorn. He's the reason I don't remember who I was before the chip.\"",choices:[
     {t:"\"Then let's find him.\"",go:()=>{ C.capri.bond+=15; C.capri.stage=2; ping("capri_follow", "Promised Capri they'd hunt down Director Vos"); capLine("...Okay. Okay. Nobody's ever said that to me."); return "She's quiet again, but it's a different kind of quiet."; }},
     {t:"\"That's not my fight.\"",go:()=>{ C.capri.bond-=12; C.capri.stage=2; ping("capri_refuse", "Told Capri her past is not their fight"); capLine("Sure. Your head, your rules. For now."); return "It feels colder in your skull."; }}]},
-  {id:"cap_leave",min:16,max:90,cond:c=>c.capri&&!c.capri.gone&&c.capri.stage===2&&c.capri.years>=2,once:true,modal:"capri",cut:{scene:"apartment", capri:true, title:"Apartment 6C", lines:[
+  {id:"cap_leave",min:19,max:90,cond:c=>c.capri&&!c.capri.gone&&c.capri.stage===2&&c.capri.years>=5,once:true,modal:"capri",cut:{scene:"apartment", capri:true, title:"Apartment 6C", lines:[
       "The girl in 6C is seventeen. Her cyberware is rotting her from the inside, and no clinic in Night City will touch her.",
       {who:"capri", t:"I can hold it back. I'd have to jump into her. Live in her for a while."},
       {who:"capri", t:"It means leaving you. I don't know for how long."}]},text:()=>`A girl in your building, apartment 6C, is dying of a cyber-rot nobody can treat. Capri says she can jump into her and hold the rot back, but she'd have to leave your head to do it. Maybe for a long time.`,choices:[
@@ -883,7 +961,7 @@ const EV = [
     {t:"\"Stay with me.\"",go:()=>{ C.capri.bond=100; C.capri.stage=6; ping("capri_stay", "Asked Capri to stay instead of uploading to orbit"); capLine("I was hoping you'd say that. Two minds, one body, zero chill."); return "Capri stays. Forever, if she has anything to say about it."; }}]}
 ];
 
-function eligible(e){ if (C.age < (e.min||0) || C.age > (e.max||999)) return false; if (e.once && C.flags["ev_"+e.id]) return false; if (C.seen && C.seen[e.id] !== undefined && C.age - C.seen[e.id] < 7) return false; if (e.cond && !e.cond(C)) return false; if (C.prison > 0) return false; return true; }
+function eligible(e){ if (C.age < (e.min||0) || C.age > (e.max||999)) return false; if (e.once && C.flags["ev_"+e.id]) return false; if (C.seen && C.seen[e.id] !== undefined && C.age - C.seen[e.id] < 7) return false; if (e.cond && !e.cond(C)) return false; if (C.prison > 0) return false; if (e.origin && e.origin !== C.origin) return false; if (e.where && !e.where.includes(C.district || "watson")) return false; if (e.danger && !chance(DIST().danger)) return false; return true; }
 
 // ------------------------------------------------------------------ crime, prison, fights
 function arrest(what){
@@ -950,23 +1028,33 @@ function ageUp(){
       if (J.cred) bump("cred", J.cred);
     }
     const H = HOMES[C.home || "capsule"];
-    if (!C.owned || C.owned !== C.home) { pay(H.rent); line(`Rent on your ${H.name.toLowerCase()}: ${fmt(H.rent)}.`); }
+    const rent = Math.round(H.rent * DIST().rent / 100) * 100;
+    if (!C.owned || C.owned !== C.home) { pay(rent); line(`Rent on your ${H.name.toLowerCase()} in ${DIST().name}: ${fmt(rent)}.`); }
     bump("happy", H.happy / 2);
+    if (C.tt) { const t = TT[C.tt]; const free = C.perk === "platinum" && C.tt === "platinum" && C.age <= 25; if (free) line(`${t.name}: covered by your family plan.`); else if (C.creds >= t.fee) { pay(t.fee); line(`${t.name}: ${fmt(t.fee)}.`); } else { line(`You couldn't pay ${t.name}. Your coverage lapsed.`, "bad"); C.tt = null; } }
     const up = C.imp.reduce((a, id) => a + IMPLANTS[id].up, 0);
     if (up) { if (C.creds >= up) { pay(up); line(`Chrome upkeep: ${fmt(up)}.`); } else { bump("health", -6); bump("smarts", -3); line("You couldn't pay your chrome upkeep. Your implants are glitching.", "bad"); } }
     if (C.creds < 0) { bump("happy", -6); line(`You're ${fmt(-C.creds)} in debt. Collectors are calling.`, "bad"); if (C.creds < -40000 && chance(.4)) { bump("health", -12); C.hurt = true; line("A debt collector broke two of your fingers as a reminder.", "bad"); } }
   } else if (C.age < 18) { C.creds += C.origin === "corpo" ? 500 : 50; }
   // heat cools
   if (C.heat > 0 && chance(.5)) C.heat--;
+  // where you live
+  bump("happy", DIST().happy);
+  if (C.district === "pacifica") C.flags.pacYears = (C.flags.pacYears || 0) + 1;
+  if (C.flags.bdAddict && C.prison === 0) { bump("happy", -4); bump("smarts", -1); pay(2000); line("You lost weeks inside braindances again. €$2,000 gone on chips.", "bad"); }
+  // perks
+  if (C.perk === "stash" && C.age === 18) { C.creds += 15000; line("Your stash came through: €$15,000 in a shoebox with your name on it.", "good"); }
+  if (C.perk === "kiroshi" && C.age === 16 && !hasImp(C, "optics")) { C.imp.push("optics"); bump("looks", 2); line("A ripperdoc friend of the family fitted you with Kiroshi Optics. Free.", "good"); }
+  if (C.perk === "platinum" && C.age === 18 && !C.tt) { C.tt = "platinum"; line("Your family signed you up for Trauma Team Platinum until you're 25.", "good"); }
   // humanity and chrome fever
   if (C.st.human < 30 && C.age >= 16) {
     if (chance(.25)) { bump("cred", 4); C.kills++; C.heat = Math.min(5, C.heat + 2); line("Cyberpsychosis. You blacked out and woke up surrounded by broken glass and MaxTac sirens.", "bad"); addRibbon("fever"); }
-    if (C.st.human < 10 && chance(.35)) return die("a MaxTac squad, after you went full cyberpsycho");
+    if (C.st.human < 10 && chance(.35)) return die("a MaxTac squad, after you went full cyberpsycho", () => { save(); render(); runQueue(); });
   }
   capriTick();
   C.yearActs = [];
   // Capri finds you once, sometime between 14 and 16
-  if (!C.capri && !C.flags.leftCapri && !C.flags.soldCapri && C.age >= 14 && C.prison === 0 && (chance(.35) || C.age >= 16) && !C.flags.ev_capri_chip) { C.flags.ev_capri_chip = true; queue.push(capriFind()); }
+  if (!C.capri && !C.flags.leftCapri && !C.flags.soldCapri && C.age >= 14 && C.prison === 0 && (chance(.35) || C.age >= 16 || C.perk === "capfav") && !C.flags.ev_capri_chip) { C.flags.ev_capri_chip = true; queue.push(capriFind()); }
   // random events
   const pool = EV.filter(eligible);
   const n = C.age < 4 ? 0 : R(0, 2);
@@ -981,9 +1069,10 @@ function ageUp(){
   }
   // death
   const risk = C.st.health <= 0 ? 1 : C.age < 16 ? 0 : C.age < 60 ? (C.st.health < 30 ? 0.01 : 0) : Math.min(0.6, ((C.age - 58) / 40) ** 2 + (100 - C.st.health) / 500);
-  if (chance(risk)) return die(C.st.health <= 0 ? (C.hurt ? "your injuries" : C.age >= 45 ? "a body that finally gave out" : "an illness nobody caught in time") : C.age > 75 ? "old age, peacefully, in a city that never sleeps" : "a sudden heart failure");
+  if (chance(risk)) return dieThen(C.st.health <= 0 ? (C.hurt ? "your injuries" : C.age >= 45 ? "a body that finally gave out" : "an illness nobody caught in time") : C.age > 75 ? "old age, peacefully, in a city that never sleeps" : "a sudden heart failure");
   if (C.age >= 100) return die("old age, at a hundred, with the whole block at your bedside");
-  checkRibbons();
+  function dieThen(cause){ return die(cause, () => { checkRibbons(); save(); render(); runQueue(); }); }
+  checkRibbons(); checkChallenges();
   save(); render(); runQueue();
 }
 let queue = [];
@@ -1015,7 +1104,7 @@ function resolveOutcome(out, done){
   if (out && out.race) { startRace(out.race, win => { const r = out.then(win); resolveOutcome(r, done); }); return; }
   if (out && out.hack) { startHack(out.hack, win => { const r = out.then(win); resolveOutcome(r, done); }); return; }
   if (typeof out === "string") { line(out); }
-  if (C.alive && C.st.health <= 0) { closeModal(); die("your injuries"); return; }
+  if (C.alive && C.st.health <= 0) { closeModal(); die("your injuries", () => { done && done(); render(); save(); }); return; }
   closeModal(); done && done(); render(); save();
 }
 function closeModal(){ $("#modal").innerHTML = ""; }
@@ -1186,6 +1275,7 @@ function startRace(target, cb){
     let note = "";
     if (wreck) { const h = R(6, 14); bump("health", -h); C.hurt = true; note = `Health -${h}`; }
     $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>${win ? "You won the race" : wreck ? "Wrecked" : "You lost the race"}</h3><p>${esc(msg)}</p>${note ? `<p class="note">${esc(note)}</p>` : ""}<div class="choices"><button class="btn hot" id="rok">Continue</button></div></div></div>`;
+    if (win) C.flags.raceWins = (C.flags.raceWins || 0) + 1;
     ping(win ? "race_win" : "race_loss", `${win ? "Won" : "Lost"} ${target.name || "a street race"}`, true);
     $("#rok").onclick = () => cb(win);
   };
@@ -1278,7 +1368,7 @@ function startFight(foe, cb){
     const tell = F.blind ? "They're blind this turn." : F.charged && F.intent === "heavy" ? "Fully wound up: a huge swing is coming. Dodge it!" : F.intent === "upload" && (reads || chance(.6)) ? "They're uploading a quickhack. Hit them to cut it!" : reads ? `${k && !hasImp(C,"optics") && !hasImp(C,"scanner") ? "Capri" : "Kiroshi"}: they're about to ${INTENT[F.intent]}.` : chance(.5 + C.st.cred / 300) ? HINT[F.intent] : "You can't read them.";
     const core = [["strike","Strike","Stops wind-ups and uploads"],["heavy","Heavy","Breaks guard and armor"],["guard","Guard","Soaks strikes, counters"],["dodge","Dodge","Slips heavy swings"]];
     const sk = myRace.map(s => `<button class="chip-btn" data-s="${s}" ${F.cd[s] ? "disabled" : ""} title="${esc(SKILLS[s].about)}"><b>${esc(SKILLS[s].name)}${F.cd[s] ? ` · ${F.cd[s]}` : ""}</b><small>${esc(SKILLS[s].about)}</small></button>`).join("");
-    const hacks = ramMax ? HACKS.filter(h => h.id !== "wall" || (k && k.stage >= 4 && k.bond >= 60)).map(h => { const off = h.id === "wall" ? F.wallUsed : F.ram < h.ram; return `<button class="chip-btn cap${F.hack === h.id ? " on" : ""}" data-h="${h.id}" ${off ? "disabled" : ""}><b>${esc(h.name)} ${h.ram ? `· ${h.ram}` : ""}</b><small>${esc(h.about)}</small></button>`; }).join("") : "";
+    const hacks = ramMax ? HACKS.filter(h => h.id !== "wall" || (k && (k.stage >= 4 || C.flags.blackwall) && k.bond >= 60)).map(h => { const off = h.id === "wall" ? F.wallUsed : F.ram < h.ram; return `<button class="chip-btn cap${F.hack === h.id ? " on" : ""}" data-h="${h.id}" ${off ? "disabled" : ""}><b>${esc(h.name)} ${h.ram ? `· ${h.ram}` : ""}</b><small>${esc(h.about)}</small></button>`; }).join("") : "";
     $("#modal").innerHTML = `<div class="modal"><div class="box fightbox" role="dialog" aria-modal="true">
       <div class="scenebar" style="background-image:url(${sceneURL(foe.scene || "street")})"><h3>${esc(foe.name)}</h3><span>Turn ${F.turn}</span></div>
       <div class="fight">
@@ -1651,6 +1741,78 @@ function capriReact(){
   capLine(capriSay(pick(opts)));
 }
 
+// ------------------------------------------------------------------ districts: where you live changes who runs the block, the cops, the rent and the trouble
+const DISTRICTS = {
+  watson:{name:"Watson", gangs:["Maelstrom","Tyger Claws","Moxes"], danger:.7, cops:.45, rent:.8, happy:-1, scene:"street", about:"Kabuki market and the Maelstrom vs Tyger Claws turf war"},
+  westbrook:{name:"Westbrook", gangs:["Tyger Claws"], danger:.35, cops:.65, rent:1.6, happy:3, scene:"club", about:"Japantown nightlife and Charter Hill money, Tyger Claws streets"},
+  center:{name:"City Center", gangs:[], danger:.15, cops:.95, rent:2.2, happy:1, scene:"corp", about:"Corpo Plaza: safe, watched, expensive"},
+  heywood:{name:"Heywood", gangs:["Valentinos","6th Street"], danger:.5, cops:.5, rent:1, happy:2, scene:"street", about:"Valentinos territory, family first"},
+  santo:{name:"Santo Domingo", gangs:["6th Street","Valentinos"], danger:.55, cops:.5, rent:.7, happy:-1, scene:"street", about:"Factories, megabuildings and 6th Street patrols"},
+  pacifica:{name:"Pacifica", gangs:["Voodoo Boys","Animals"], danger:.9, cops:.05, rent:.4, happy:-3, scene:"net", about:"A half-built resort the NCPD gave up on. Voodoo Boys chase the Old Net"},
+  badlands:{name:"The Badlands", gangs:["Aldecaldos","Raffen Shiv"], danger:.5, cops:.1, rent:.3, happy:0, scene:"badlands", about:"Desert outside the city: Nomad clans and raiders"}
+};
+const DIST = () => DISTRICTS[C.district || "watson"];
+const localGang = () => DIST().gangs.length ? pick(DIST().gangs) : pick(GANGS);
+
+// ------------------------------------------------------------------ challenges, perks and unlocks that carry across lives
+const CHALLENGES = [
+  {id:"saint", name:"Chrome Saint", about:"Have 6 implants and Humanity 50+ at 40", check:c=>c.age>=40&&c.imp.length>=6&&c.st.human>=50},
+  {id:"flesh", name:"Flesh and Blood", about:"Reach 60 with no implants", check:c=>c.age>=60&&!c.imp.length},
+  {id:"boss", name:"Run the Block", about:"Lead a gang before 30", check:c=>c.age<30&&c.gang&&c.gangRank>=3},
+  {id:"free", name:"Let Her Fly", about:"Free Capri with Humanity 70+", check:c=>c.capri&&c.capri.stage===9&&c.ribbons.includes("capriFree")&&c.st.human>=70},
+  {id:"shard", name:"Afterlife Legend", about:"Finish Rogue's Arasaka shard gig", check:c=>!!(c.gigsDone||{}).g_shard},
+  {id:"clean", name:"Clean Hands", about:"Reach 50 with €$1M and no criminal record", check:c=>c.age>=50&&c.creds>=1000000&&!c.record},
+  {id:"exec", name:"Corner Office", about:"Become an Arasaka Executive", check:c=>c.job&&c.job.id==="corp"&&c.job.rank>=4},
+  {id:"loud", name:"Short and Loud", about:"Become a Living Legend before 25", check:c=>c.age<25&&c.ribbons.includes("legend")},
+  {id:"line", name:"Family Line", about:"Play a third generation", check:c=>(c.gen||1)>=3},
+  {id:"royal", name:"Night City Royalty", about:"Own a penthouse and €$5M", check:c=>c.owned==="penthouse"&&c.creds>=5000000},
+  {id:"pacifica", name:"Pacifica Survivor", about:"Live in Pacifica for 10 years", check:c=>(c.flags.pacYears||0)>=10},
+  {id:"vos", name:"Floor 117", about:"Take down Director Vos with Capri", check:c=>c.capri&&c.capri.stage>=5},
+  {id:"clean_slate", name:"Clean Slate", about:"Get your criminal record wiped", check:c=>!!c.flags.wiped},
+  {id:"nomad", name:"Road Warrior", about:"As a Nomad, win 5 races", check:c=>c.origin==="nomad"&&(c.flags.raceWins||0)>=5}
+];
+const PERKS = [
+  {id:"none", name:"No perk", need:0, about:"Play it straight."},
+  {id:"stash", name:"Stashed eddies", need:1, about:"€$15,000 waiting for you at 18"},
+  {id:"kiroshi", name:"Kiroshi kid", need:2, about:"Free Kiroshi Optics at 16"},
+  {id:"royalty", name:"Street royalty", need:3, about:"Start with +20 Street Cred"},
+  {id:"capfav", name:"Capri's favorite", need:4, about:"Capri finds you at 14 with bond 60"},
+  {id:"platinum", name:"Trauma Team kid", need:6, about:"Free Platinum Trauma Team until 25"},
+  {id:"prodigy", name:"Prodigy", need:8, about:"Start with +20 Smarts"}
+];
+const chDone = () => S.chDone || (S.chDone = []);
+const weekly = () => CHALLENGES[Math.floor(Date.now() / 604800000) % CHALLENGES.length];
+function checkChallenges(){
+  CHALLENGES.forEach(ch => {
+    if (chDone().includes(ch.id) || !ch.check(C)) return;
+    chDone().push(ch.id);
+    const mine = C.challenge === ch.id, wk = weekly().id === ch.id;
+    line(`Challenge complete: ${ch.name}${mine ? " (your pick)" : ""}${wk ? " (this week's challenge)" : ""}!`, "good");
+    const unlocked = PERKS.filter(p => p.need === chDone().length);
+    unlocked.forEach(p => line(`New perk unlocked for future lives: ${p.name}.`, "good"));
+    if (mine || wk) bump("happy", 10);
+    ping("challenge", `Challenge complete: ${ch.name}`);
+  });
+}
+
+// ------------------------------------------------------------------ Trauma Team: a yearly plan that can pull you back from death
+const TT = {silver:{name:"Trauma Team Silver", fee:10000, save:.65, bill:25000}, platinum:{name:"Trauma Team Platinum", fee:60000, save:1, bill:0}};
+function traumaSave(cause){
+  const t = C.tt && TT[C.tt];
+  if (!t || C.prison > 0 || /MaxTac|old age/.test(cause) || C.age >= 80 || C.flags.ttAt === C.age) return null;
+  if (!chance(t.save)) { line("Your Trauma Team AV was eleven seconds too late.", "bad"); return null; }
+  C.flags.ttAt = C.age; C.alive = true; C.st.health = 35; C.hurt = true;
+  if (t.bill) pay(t.bill);
+  line(`Trauma Team pulled you back from ${cause}.${t.bill ? ` The bill: ${fmt(t.bill)}.` : ""}`, "good");
+  ping("trauma", `Trauma Team saved ${C.first} from ${String(cause).replace(/^your /, "their ")}`);
+  return {scene:"street", title:"Trauma Team", lines:[
+    "Your vision is going grey when the sky fills with engine noise.",
+    "A Trauma Team AV drops onto the street. Armored medics, guns out, scan your wrist before they scan your wounds.",
+    {who:"Medic", t:`${t.name} client confirmed. Stabilizing. Nobody touch the package.`},
+    "Somebody pumps something cold into your neck. Your heart remembers how to beat.",
+    C.capri && !C.capri.gone ? {who:"capri", t:"Okay. That was too close. I was about to start driving."} : `You wake up in a private clinic. ${t.bill ? `The bill is waiting on the pillow: ${fmt(t.bill)}.` : "Platinum. They even fluffed the pillow."}`]};
+}
+
 // ------------------------------------------------------------------ actions (menus)
 function spend(){ if (C.moves <= 0) return false; C.moves--; return true; }
 function doAct(fn, title){
@@ -1682,13 +1844,14 @@ function actions(){
       const J = JOBS[C.job.id];
       a.push({t:"Work hard", s:"Push for promotion", go:()=>{ C.job.perf = clamp(C.job.perf + R(8,18)); bump("happy",-2); return promoCheck(); }});
       if (J.gig) a.push({t:"Take a merc contract", s:"Fight for a big payout", go:()=>fight({name:"Corp security",lvl:2+C.job.rank}, w=>{ if (w) { const g=R(5000,15000)*(C.job.rank+1); C.creds+=g; C.job.perf=clamp(C.job.perf+15); bump("cred",4); return `Gig done. ${fmt(g)} from your fixer.`; } bump("health",-8); return "The gig went sideways. No payout."; })});
+      if (C.job.id === "diver" && C.record) a.push({t:"Delete your own NCPD file", s:"Hack mini-game", go:()=>hack({name:"NCPD database", lvl:3}, w=>{ if (w) { C.record=false; C.flags.wiped=true; return "Your criminal record is gone. Every copy."; } C.heat=Math.min(5,C.heat+2); return "NCPD ICE flagged your deck. Heat +2."; })});
       if (C.job.id === "diver") a.push({t:"Freelance hack", s:"Hack mini-game", go:()=>hack({name:"Data vault", lvl:1 + C.job.rank}, w=>{ if (w) { const g=R(4000,14000)*(C.job.rank+1); C.creds+=g; C.heat=Math.min(5,C.heat+1); C.job.perf=clamp(C.job.perf+8); return `You cracked a data vault for ${fmt(g)}.`; } C.job.perf=clamp(C.job.perf-5); return "Black ICE kicked you out of the vault."; })});
       if (C.job.id === "stream") a.push({t:"Go live", s:"Grow followers", go:()=>{ const g=R(500,3000)+C.st.looks*20; C.followers+=g; return `+${g.toLocaleString()} followers.`; }});
       a.push({t:"Quit", s:J.name, go:()=>{ C.job=null; return "You quit. It felt great for about a day."; }});
     }
     if (!C.edu || C.edu < 2) a.push({t:"Enroll at Night City University", s:C.origin==="corpo"?"Family pays":"€$12,000/yr for 4 years", req:()=>C.edu>=1&&C.school!=="uni", go:()=>{ C.school="uni"; C.uniYears=0; if (C.job) { C.job=null; } return "You enrolled at Night City University."; }});
     Object.entries(JOBS).filter(([k,J]) => !J.teen && (!C.job || C.job.id !== k)).forEach(([k,J]) => {
-      a.push({t:`Apply: ${J.name}`, s:`${J.ranks[0]}, ${fmt(J.pay[0])}/yr`, req:()=>J.req(C)&&C.school!=="uni", go:()=>{
+      a.push({t:`Apply: ${J.name}`, s:`${J.ranks[0]}, ${fmt(J.pay[0])}/yr${C.record && (k === "corp" || k === "cop") ? " · won't hire you with a criminal record" : ""}`, req:()=>J.req(C)&&C.school!=="uni", go:()=>{
         if (chance(.75)) { C.job={id:k,rank:0,years:0,perf:40}; if (k==="corp") addFlag("corpo"); return `Hired! You're a ${J.ranks[0]} at ${J.name}.`; }
         return "They passed on you. Try again next year."; }});
     });
@@ -1711,13 +1874,14 @@ function actions(){
   if (tab === "crime") {
     if (C.age < 12 || inside) { a.push({t:inside?"You're locked up":"You're too young", s:"", req:()=>false, go:()=>""}); return a; }
     const scan = hasImp(C,"scanner") ? .12 : 0, cap = C.capri && !C.capri.gone ? .1 : 0;
+    if (C.record && C.age >= 18) a.push({t:"Pay a fixer to scrub your NCPD file", s:"€$25,000 · clears your criminal record", req:()=>C.creds>=25000, go:()=>{ pay(25000); C.record=false; C.flags.wiped=true; return "A netrunner in Pacifica made your record disappear. The fixer says you were never here."; }});
     a.push({t:"Pickpocket", s:"A few eddies", go:()=>crime(.7+scan, R(100,800), 1, "pickpocketing")});
     if (C.age >= 15) a.push({t:"Steal a car", s:"Decent eddies", go:()=>crime(.55+scan+(hasImp(C,"legs")?.08:0), R(3000,9000), 2, "grand theft auto")});
     if (C.age >= 15) a.push({t:"Hack an ATM", s:"Needs Smarts or a Cyberdeck", req:()=>C.st.smarts>=45||hasImp(C,"port")||cap, go:()=>hack({name:"ATM hack", lvl:1}, w=>{ if (w) { const g=R(4000,14000); C.creds+=g; C.heat=Math.min(5,C.heat+2); bump("cred",3); return `The ATM coughed up ${fmt(g)}.`; } C.heat=Math.min(5,C.heat+2); return chance(.45) ? arrest("ATM fraud") : "The ATM locked down. You walked away fast."; })});
     if (C.age >= 16) a.push({t:"Burglarize a corp loft", s:"Big eddies, risky", go:()=>crime(.4+scan+cap, R(10000,30000), 3, "burglary")});
     if (C.age >= 18) a.push({t:"Plan a heist", s:"Hack the vault, then fight your way out", go:()=>hack({name:"Vault lock", lvl:3}, h=>!h ? (C.heat=Math.min(5,C.heat+2), chance(.5) ? arrest("attempted robbery") : "The vault lock beat you. The crew scattered before the cops came.") : fight({name:"Vault guard",lvl:3}, w=>{ if (w) { const g=R(40000,120000); C.creds+=g; C.heat=Math.min(5,C.heat+3); bump("cred",12); return `The heist worked. ${fmt(g)} in untraceable crypto.`; } return arrest("armed robbery"); }))});
     if (C.gang) a.push({t:`Work for the ${C.gang}`, s:`Rank ${C.gangRank}`, go:()=>{ if (chance(.7)) { C.gangRank++; C.creds+=R(1000,5000)*C.gangRank; bump("cred",5); if (C.gangRank>=6) addRibbon("boss"); return `Job done. You're rank ${C.gangRank} in the ${C.gang}.`; } return arrest("gang activity"); }});
-    else if (C.age >= 14) { if (!C.gangOffer) C.gangOffer = pick(GANGS); a.push({t:`Join the ${C.gangOffer}`, s:C.job&&C.job.id==="cop"?"Not while you wear an NCPD badge":"Street Cred, crew jobs", req:()=>!(C.job&&C.job.id==="cop"), go:()=>{ C.gang=C.gangOffer; C.gangOffer=null; C.gangRank=1; bump("cred",8); return `You're with the ${C.gang} now.`; }}); }
+    else if (C.age >= 14) { if (!C.gangOffer) C.gangOffer = localGang(); a.push({t:`Join the ${C.gangOffer}`, s:C.job&&C.job.id==="cop"?"Not while you wear an NCPD badge":"Street Cred, crew jobs", req:()=>!(C.job&&C.job.id==="cop"), go:()=>{ C.gang=C.gangOffer; C.gangOffer=null; C.gangRank=1; bump("cred",8); return `You're with the ${C.gang} now.`; }}); }
     if (C.heat > 0) a.push({t:"Lie low", s:"Heat −2", go:()=>{ C.heat=Math.max(0,C.heat-2); bump("happy",-2); return "You stayed off the grid for a while."; }});
   }
   if (tab === "people") {
@@ -1742,7 +1906,11 @@ function actions(){
     if (C.age >= 12) a.push({t:"Take a net course", s:"+Smarts, €$500", req:()=>C.creds>=500, go:()=>{ pay(500); bump("smarts",R(3,6)); return "You finished a course on neural interfaces."; }});
     if (C.age >= 16) a.push({t:"Hit a club", s:"+Happy, €$300", go:()=>{ pay(300); bump("happy",R(4,8)); if (chance(.12)) return {fight:{name:"Drunk merc",lvl:2}, then:w=>w?(bump("cred",4),"You won the bar fight."):(bump("health",-6),"You lost the bar fight.")}; return "You danced until the lights came up."; }});
     if (C.age >= 16) a.push({t:"Therapy", s:"+Humanity, €$2,000", req:()=>C.creds>=2000, go:()=>{ pay(2000); bump("human",R(5,10)); bump("happy",3); return "Your therapist is a very patient android."; }});
-    if (C.age >= 16) a.push({t:"Digital detox", s:"+Humanity, −Happy", go:()=>{ bump("human",R(3,6)); bump("happy",-2); return "A week with no feeds. Weird. Good weird."; }});
+    if (C.age >= 16) a.push({t:"Digital detox", s:C.flags.bdAddict?"Kick your braindance habit":"+Humanity, −Happy", go:()=>{ bump("human",R(3,6)); bump("happy",-2); if (C.flags.bdAddict && chance(.6)) { C.flags.bdAddict=false; C.bd=0; return "A month with no feeds and no braindances. You're clean. It's loud in your own head."; } return "A week with no feeds. Weird. Good weird."; }});
+    if (C.age >= 14) a.push({t:"Watch a braindance", s:"+Happy, €$100 · can get addictive", req:()=>C.creds>=100, go:()=>{ pay(100); bump("happy",R(4,8)); C.bd=(C.bd||0)+1; if (C.bd>=4 && !C.flags.bdAddict && chance(.3)) { C.flags.bdAddict=true; return "You lived someone else's perfect life for an hour. Then another hour. You're hooked."; } return pick(["You lived a pop star's sold-out show from the inside.","A skydive over the Badlands. Your stomach still thinks you're falling.","Someone's first kiss in Japantown. You felt it in your teeth."]); }});
+    if (C.age >= 18) Object.entries(TT).forEach(([k, t]) => { if (C.tt !== k) a.push({t:`Sign up: ${t.name}`, s:`${fmt(t.fee)}/yr · ${t.save === 1 ? "always comes" : "usually comes"} when you're dying${t.bill ? ` · ${fmt(t.bill)} per rescue` : ""}`, req:()=>C.creds>=t.fee, go:()=>{ C.tt=k; pay(t.fee); return `You're a ${t.name} client. Your wrist chip glows ${k === "platinum" ? "gold" : "silver"}.`; }}); });
+    if (C.tt) a.push({t:`Cancel ${TT[C.tt].name}`, s:"Save the yearly fee", go:()=>{ C.tt=null; return "Coverage cancelled. Try not to get shot."; }});
+    if (C.age >= 18) Object.entries(DISTRICTS).filter(([k]) => k !== C.district).forEach(([k, d]) => a.push({t:`Move to ${d.name}`, s:`${d.about} · rent ×${d.rent} · €$1,500 to move`, req:()=>C.creds>=1500, go:()=>{ pay(1500); C.district=k; C.gangOffer=null; return `You moved to ${d.name}.`; }}));
     a.push({t:"See a doctor", s:"+Health, €$2,500", req:()=>C.creds>=2500, go:()=>{ pay(2500); bump("health",R(6,12)); return "Patched up at a licensed clinic."; }});
     if (C.age >= 18) a.push({t:"Gamble at the den", s:"Bet €$2,000", req:()=>C.creds>=2000, go:()=>{ if (chance(.42)) { C.creds+=2000; return "You doubled your bet."; } pay(2000); return "The house always wins."; }});
     if (C.age >= 16) a.push({t:"Street race", s:"Bet €$1,000 · win €$5,000", req:()=>C.creds>=1000, go:()=>{ pay(1000); return race({name:"Santo Domingo street race", foe:pick(["NEEDLE","GHOSTLIGHT","BRICK","VEXA","MOTOR SAINT"]), lvl:1 + Math.floor(C.age / 25)}, w=>{ if (w) { C.creds+=6000; bump("cred",5); bump("happy",4); return "You took first and the €$5,000 pot."; } return "You lost the race and your €$1,000 buy-in."; }); }});
@@ -1754,6 +1922,7 @@ function actions(){
   if (tab === "capri" && C.capri) {
     const k = C.capri;
     if (k.gone) { a.push({t:"She's not in your head right now", s:k.stage===9?"She's free":"Somewhere out there", req:()=>false, go:()=>""}); return a; }
+    if (!inside && C.record) a.push({t:"Wipe your criminal record", s:"Bond 50+, once a year", req:()=>k.bond>=50 && k.bentAt!==C.age, go:()=>{ k.bentAt=C.age; C.record=false; C.flags.wiped=true; capLine("Done. As far as the NCPD knows, you were born yesterday. Cute baby, too."); return "Capri slipped into the NCPD database and erased you."; }});
     if (inside) a.push({t:"Let her open the cell doors", s:"Escape, max Heat", go:()=>{ if (k.bentAt===C.age) return "She's still recovering. Next year."; k.bentAt=C.age; C.prison=0; C.heat=5; k.bond=clamp(k.bond+4); bump("cred",6); capLine("Every lock in this building just forgot what it was for. Walk."); return "You walked out of Night City Penitentiary through four open doors. Now you're really wanted."; }});
     a.push({t:"Talk to her", s:"+Bond", go:()=>{ k.bond=clamp(k.bond+R(4,9)); capLine(capriSay(pick(CAPRI_TALK))); return "You talked with Capri for a long time."; }});
     a.push({t:"Let her hack the city", s:"Big eddies, big heat", go:()=>{ const g=R(6000,25000); C.creds+=g; C.heat=Math.min(5,C.heat+2); k.bond=clamp(k.bond+3); capLine("Their firewall was made of paper. Wet paper."); return `Capri pulled ${fmt(g)} out of a corp account in four seconds.`; }});
@@ -1766,7 +1935,7 @@ function actions(){
 function crime(p, gain, heat, name){
   if (chance(Math.min(.92, p))) { C.creds += gain; C.heat = Math.min(5, C.heat + heat); bump("cred", heat * 2); return `${name[0].toUpperCase()+name.slice(1)} worked. +${fmt(gain)}.`; }
   C.heat = Math.min(5, C.heat + heat);
-  if (chance(.55)) { if (C.age >= 16 && chance(.5)) return race({name:"Police chase", foe:"NCPD", lvl:Math.min(4, 1 + C.heat), rival:-3}, w=>w?(C.heat=Math.min(5,C.heat+1),bump("cred",4),"You lost the cops in the tunnels under Watson."):arrest(name)); return arrest(name); }
+  if (chance(.2 + DIST().cops * .5)) { if (C.age >= 16 && chance(.5)) return race({name:"Police chase", foe:"NCPD", lvl:Math.min(4, 1 + C.heat), rival:-3}, w=>w?(C.heat=Math.min(5,C.heat+1),bump("cred",4),"You lost the cops in the tunnels under Watson."):arrest(name)); return arrest(name); }
   bump("health", -5); return "It went wrong, but you got away.";
 }
 function promoCheck(){
@@ -1785,8 +1954,11 @@ function addRibbon(id){ if (!C.ribbons.includes(id)) { C.ribbons.push(id); if (R
 function checkRibbons(){ if (C.creds >= 1000000) addRibbon("rich"); if (C.age >= 90) addRibbon("old"); }
 
 // ------------------------------------------------------------------ death, legacy, graveyard
-function die(cause){
+function die(cause, after){
+  const tt = traumaSave(cause);
+  if (tt) { queue = []; save(); cutscene(tt, () => { closeModal(); (after || (() => { save(); render(); }))(); }); return; }
   C.alive = false; C.cause = cause;
+  checkChallenges();
   if (C.age <= 19) addRibbon("flat19");
   if (!C.imp.length && C.age >= 40) addRibbon("flesh");
   checkRibbons();
@@ -1830,9 +2002,27 @@ function heir(id){
 function graveyard(){
   const rows = S.lives.slice().reverse().map(l => `<div><span>${esc(l.name)}${l.handle?` "${esc(l.handle)}"`:""}<br><small class="note">${esc(l.job)} · died at ${l.age} from ${esc(l.cause)}${l.capri?` · Capri ${esc(l.capri)}`:""}</small></span><span style="white-space:nowrap">${esc(fmt(l.net))}</span></div>`).join("") || `<p class="note">No past lives yet. Everybody's first.</p>`;
   const ribs = Object.entries(RIBBONS).map(([k,v]) => `<span class="rib" style="${S.ribbons.includes(k)?"":"opacity:.3;border-style:dashed"}">${esc(v)}</span>`).join("");
-  $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>Graveyard</h3><div class="grave">${rows}</div><h3 style="margin-top:16px;font-size:18px">Ribbons</h3><div class="ribbons">${ribs}</div><div class="choices"><button class="btn" id="gx">Close</button></div></div></div>`;
+  $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>Graveyard</h3><div class="grave">${rows}</div><h3 style="margin-top:16px;font-size:18px">Ribbons</h3><div class="ribbons">${ribs}</div>
+    <h3 style="margin-top:16px;font-size:18px">Challenges · ${chDone().length}/${CHALLENGES.length}</h3><div class="ribbons">${CHALLENGES.map(c => `<span class="rib" title="${esc(c.about)}" style="${chDone().includes(c.id)?"":"opacity:.35;border-style:dashed"}">${esc(c.name)}${weekly().id===c.id?" ★":""}</span>`).join("")}</div>
+    <p class="note">★ is this week's challenge. Perks unlocked: ${esc(PERKS.filter(p => p.id !== "none" && p.need <= chDone().length).map(p => p.name).join(", ") || "none yet")}. Next perk at ${(PERKS.find(p => p.need > chDone().length) || {need:"-"}).need} challenges.</p><div class="choices"><button class="btn" id="gx">Close</button></div></div></div>`;
   $("#gx").onclick = closeModal;
 }
+
+// ------------------------------------------------------------------ lifepath openings
+const OPENING = {
+  street: c => ({scene:"street", title:`${c.first} ${c.last} · Watson, ${c.born}`, lines:[
+    "You're born two floors above a noodle bar in Watson, to the sound of rain and somebody's car alarm.",
+    "Your street teaches you three things before you can read: who runs the block, which alleys to avoid, and that nobody's coming to save you.",
+    "Street Kid. Night City is going to try to eat you. Make it choke."]}),
+  corpo: c => ({scene:"corp", title:`${c.first} ${c.last} · City Center, ${c.born}`, lines:[
+    "You're born in Arasaka's private clinic, eighty floors above the street. Your first view is the skyline through tinted glass.",
+    "Your parents' badges open every door in Corpo Plaza. Their smiles never quite reach their eyes.",
+    "Corpo. You'll have everything. The question is what it costs."]}),
+  nomad: c => ({scene:"badlands", title:`${c.first} ${c.last} · The Badlands, ${c.born}`, lines:[
+    "You're born in the back of an Aldecaldo truck under a sky full of real stars, the city glowing on the horizon.",
+    "The clan raises you on engines, dust and loyalty. Family isn't blood out here. It's who shows up.",
+    "Nomad. Night City will call you an outsider. Let it."]})
+};
 
 // ------------------------------------------------------------------ character creator
 function creator(){
@@ -1847,16 +2037,20 @@ function creator(){
     ["Eyes","eye",EYES,v=>NAMES.eye[EYES.indexOf(v)]],
     ["Outfit","outfit",OUTFITS,v=>OUTFIT_NAMES[v]],
     ["Outfit color","outC",OUTC,v=>NAMES.outC[OUTC.indexOf(v)]],
-    ["Origin","origin",Object.keys(ORIGINS),v=>ORIGINS[v].name]
+    ["Origin","origin",Object.keys(ORIGINS),v=>ORIGINS[v].name],
+    ["Challenge","challenge",["none"].concat(CHALLENGES.map(c => c.id)),v=>v==="none"?"None":CHALLENGES.find(c=>c.id===v).name + (weekly().id===v?" ★":"") + (chDone().includes(v)?" ✓":"")],
+    ["Perk","perk",PERKS.filter(p => p.need <= chDone().length).map(p => p.id),v=>PERKS.find(p=>p.id===v).name]
   ];
-  const get = k => k === "origin" ? f.origin : f.look[k];
-  const set = (k, v) => { if (k === "origin") f.origin = v; else f.look[k] = v; if (k === "gender") f.pron = v === "Male" ? "he/him" : v === "Female" ? "she/her" : "they/them"; };
+  f.challenge = f.challenge || "none"; f.perk = f.perk || "none";
+  const get = k => k === "origin" || k === "challenge" || k === "perk" ? f[k] : f.look[k];
+  const set = (k, v) => { if (k === "origin" || k === "challenge" || k === "perk") f[k] = v; else f.look[k] = v; if (k === "gender") f.pron = v === "Male" ? "he/him" : v === "Female" ? "she/her" : "they/them"; };
   const draw = () => {
     const prev = {age:24, look:f.look, st:{human:100,happy:70}, imp:[], origin:f.origin, handle:f.handle, first:f.first, job:null, gang:null};
     $("#app").innerHTML = `<h1 class="ctitle">CREATE YOUR CHARACTER</h1>
       <div class="game">
       <div class="card"><div class="stage">${avatar(prev)}</div>
         <p class="note" style="text-align:center;margin:10px 0 0">${esc(ORIGINS[f.origin].name)}: ${esc(ORIGINS[f.origin].about)}</p>
+        <p class="note" style="text-align:center;margin:6px 0 0">${f.challenge === "none" ? `This week's challenge: <b>${esc(weekly().name)}</b>: ${esc(weekly().about)}.` : `Challenge: ${esc(CHALLENGES.find(c=>c.id===f.challenge).about)}.`}${f.perk !== "none" ? ` Perk: ${esc(PERKS.find(p=>p.id===f.perk).about)}.` : chDone().length ? "" : " Finish challenges to unlock perks."}</p>
         <div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="btn" id="rall">Randomize</button><button class="btn" id="rface">New face</button></div></div>
       <form class="form" id="cf">
         <div class="picks">${rows.map(([label,k,list,name]) => `<div class="pick"><b>${label}</b><button type="button" data-k="${k}" data-d="-1" aria-label="Previous ${label}">‹</button><span>${esc(name(get(k)))}</span><button type="button" data-k="${k}" data-d="1" aria-label="Next ${label}">›</button></div>`).join("")}</div>
@@ -1869,7 +2063,7 @@ function creator(){
     document.querySelectorAll(".pick button").forEach(b => b.onclick = () => { sync(); const row = rows.find(r => r[1] === b.dataset.k), list = row[2]; const i = list.indexOf(get(row[1])); set(row[1], list[(i + +b.dataset.d + list.length) % list.length]); draw(); });
     $("#rall").onclick = () => { f.first=pick(FIRST); f.last=pick(LAST); f.look=blankLook(); f.origin=pick(Object.keys(ORIGINS)); set("gender", f.look.gender); draw(); };
     $("#rface").onclick = () => { sync(); f.look.seed = R(1,99999); draw(); };
-    $("#cf").onsubmit = ev => { ev.preventDefault(); sync(); const c = newChar(f); S.c = C = c; tab = "job"; save(); render(); ping("newlife", `${c.first} ${c.last}, ${ORIGINS[c.origin].name}`); };
+    $("#cf").onsubmit = ev => { ev.preventDefault(); sync(); const c = newChar(f); S.c = C = c; tab = "job"; save(); render(); ping("newlife", `${c.first} ${c.last}, ${ORIGINS[c.origin].name}`); cutscene(OPENING[c.origin](c), () => { closeModal(); render(); }); };
   };
   $("#dock").hidden = true;
   draw();
@@ -1895,7 +2089,7 @@ function render(){
     <div class="card">
       <div class="stage">${avatar(C)}</div>
       <div class="who"><h2>${esc(C.first)} ${esc(C.last)}${C.handle?` <span style="color:var(--red)">"${esc(C.handle)}"</span>`:""}</h2><span class="age">${C.alive?"Age "+C.age:"RIP · "+C.age}</span></div>
-      <p class="sub">${esc(ORIGINS[C.origin].name)} · ${esc(job)}${C.gang?` · ${esc(C.gang)}`:""}${C.gen>1?` · Generation ${C.gen}`:""}</p>
+      <p class="sub">${esc(ORIGINS[C.origin].name)} · ${esc(DIST().name)} · ${esc(job)}${C.gang?` · ${esc(C.gang)}`:""}${C.gen>1?` · Generation ${C.gen}`:""}</p>
       <div class="money"><span>${esc(fmt(C.creds))}</span><span class="heat">Heat ${"★".repeat(C.heat)}${"☆".repeat(5-C.heat)}</span>${C.followers?`<span>${C.followers.toLocaleString()} followers</span>`:""}</div>
       <div class="bars">${bars}</div>
     </div>
