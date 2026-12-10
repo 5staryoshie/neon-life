@@ -132,26 +132,6 @@ img.px{display:block;width:100%;height:auto;image-rendering:pixelated;image-rend
 .ftag{font:600 11px "Chakra Petch",sans-serif;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--amb)}
 .capsay{color:var(--grn);font-style:italic;font-size:14px}
 .fsmall{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}
-@media(max-width:520px){
-  .fightbox{padding:12px}
-  .fightbox .scenebar{height:48px;margin:-12px -12px 8px;padding:6px 12px}
-  .fightbox .scenebar h3{font-size:18px}
-  .fightbox .fight{gap:7px}
-  .fightbox .arena{grid-template-columns:1fr;gap:6px}
-  .fightbox .vs{display:none}
-  .fightbox .fighter{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto auto;column-gap:10px;text-align:left;align-items:center;font-size:14px}
-  .fightbox .fighter > .pframe{grid-row:1/4;width:52px;max-width:52px;margin:0;transform:none;border-width:2px}
-  .fightbox .fighter .bframe{display:none}
-  .fightbox .fighter .hp{margin-top:0}
-  .fightbox .ftags{justify-content:flex-start;min-height:0;margin-top:0}
-  .fightbox .tell,.fightbox .flog,.fightbox .capsay{font-size:13px;min-height:0;line-height:1.35}
-  .fightbox .mv{padding:6px 10px;min-height:44px}
-  .fightbox .mv small,.fightbox .chip-btn small{display:none}
-  .fightbox .chip-btn{flex:1 1 calc(50% - 6px);min-height:38px;padding:5px 8px}
-  .fightbox .chip-btn b{font-size:12px}
-  .fightbox .frow .note{display:none}
-  .fightbox .flabel{font-size:11px}
-}
 .form{display:grid;gap:12px}
 .form label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
 .form input,.form select{font:16px "IBM Plex Sans",sans-serif;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
@@ -353,6 +333,108 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
   .tab{padding:6px 14px}
 }
 @media(prefers-reduced-motion:reduce){.dock .btn::after,.yr.fresh,.bar em.low{animation:none}}
+
+/* ---------------------------------------------------------------- fight v2: RPG command menu */
+.fx2{max-width:600px;padding:0 0 14px;display:grid;gap:10px}
+.fx2 .scenebar{margin:0;height:64px;padding:8px 16px}
+.fx2 .scenebar h3{font-size:20px}
+.fx2>*:not(.scenebar){margin-inline:16px}
+.farena{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;background:#120b19;border:1px solid var(--edge);padding:8px;position:relative}
+.fcard.foe{border-color:#5a1d2e}
+.fcard .pframe{width:64px;transform:none;border-width:2px;margin:0;box-shadow:none}
+.fcard .fname{font:700 15px/1.2 "Chakra Petch",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fhp{height:12px;margin:5px 0 3px;background:repeating-linear-gradient(90deg,#2a1934 0 6px,transparent 6px 8px)}
+.fhp b{display:block;height:100%;background:var(--grn);-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px);transition:width .35s}
+.fcard.foe .fhp b{background:var(--red)}
+.fnum{display:flex;justify-content:space-between;font:600 12px "Chakra Petch",sans-serif;color:var(--dim);font-variant-numeric:tabular-nums}
+.fnum b{color:var(--ink);font-size:14px}
+.fcard .ftags{justify-content:flex-start;min-height:0;margin-top:4px}
+.fcard.hit{animation:fshake .38s}
+.fcard.hit::after{content:"";position:absolute;inset:0;background:#ff2052;opacity:0;animation:fflash .38s;pointer-events:none}
+.fcard.foe.hit::after{background:#fff}
+.fcard.heal::after{content:"";position:absolute;inset:0;background:var(--grn);opacity:0;animation:fflash .5s;pointer-events:none}
+@keyframes fshake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes fflash{0%{opacity:.45}100%{opacity:0}}
+.fbig{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;padding:10px 8px;background:#0e0814;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);font:700 20px/1.2 "Chakra Petch",sans-serif;text-align:center}
+.fbig .out{color:var(--grn)}
+.fbig .in{color:#ff5a7c}
+.fbig .heal{color:var(--cyan)}
+.fbig .neutral{color:var(--dim);font-size:15px;font-weight:600}
+.fdetail{font-size:14px;color:var(--dim)}
+.fdetail summary{cursor:pointer;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase;min-height:28px;display:flex;align-items:center}
+.fdetail p{margin:4px 0 0;line-height:1.45}
+.ftell{font-size:15px;color:var(--amb);line-height:1.35}
+.ftell b{font:700 11px "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,194,74,.12);padding:2px 6px;margin-right:4px}
+.fx2 .capsay{margin-top:-4px}
+.fqueue{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f2a1c;border:1px solid var(--grn);padding:6px 10px;font-size:14px;color:#c8ffe2}
+.fx2 .fmoves{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.fmain{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fcmd,.fopt{display:grid;gap:3px;align-content:start;text-align:left;background:#22152c;border:1px solid var(--edge);border-left:3px solid #6b1a33;padding:10px 12px;cursor:pointer;color:var(--ink);min-height:64px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);transition:background .12s,border-color .12s}
+.fcmd b{font:700 18px "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.fopt b{font:700 16px "Chakra Petch",sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fcmd small,.fopt small{font-size:12px;color:var(--dim);line-height:1.3}
+.fcmd:hover:not(:disabled),.fopt:hover:not(:disabled){background:#33182f;border-left-color:var(--red)}
+.fcmd.lead,.fopt.lead{border-left-color:var(--red);background:linear-gradient(90deg,#3a1428,#22152c)}
+.fcmd.cap,.fopt.cap{border-left-color:#1d5a3a}
+.fcmd.cap:hover:not(:disabled),.fopt.cap:hover:not(:disabled){border-left-color:var(--grn);background:#12291d}
+.fopt.cap.on{background:#0f2a1c;border-color:var(--grn)}
+.fcmd:disabled,.fopt:disabled{opacity:.38;cursor:not-allowed}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fgrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fdetail summary::before{content:"▸ ";color:var(--red)}
+.fdetail[open] summary::before{content:"▾ "}
+.fsubhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.fsubhead.cap b{color:var(--grn)}
+.tag{font:700 10px/1 "Chakra Petch",sans-serif;font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;justify-self:start;border:1px solid var(--edge);color:var(--dim)}
+.tag.end{color:#ffb3c2;border-color:#6b1a33}
+.tag.free{color:var(--grn);border-color:#1d5a3a}
+kbd{font:700 11px "Chakra Petch",sans-serif;border:1px solid var(--edge);padding:1px 5px;color:var(--dim)}
+.fopt i{font:600 11px "Chakra Petch",sans-serif;font-style:normal;color:var(--dim);letter-spacing:.04em}
+.fopt i.ram{color:var(--grn)}
+.fback{background:none;border:0;color:var(--dim);font:600 14px "Chakra Petch",sans-serif;cursor:pointer;min-height:40px;justify-self:start;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.fback:hover{color:var(--ink)}
+@media(max-width:520px){
+  .fx2{gap:8px;padding-bottom:10px}
+  .fx2>*:not(.scenebar){margin-inline:10px}
+  .fx2 .scenebar{height:44px;padding:6px 10px}
+  .fx2 .scenebar h3{font-size:17px}
+  .farena{gap:6px}
+  .fcard{grid-template-columns:40px minmax(0,1fr);gap:6px;padding:6px}
+  .fcard .pframe{width:40px}
+  .fcard .fname{font-size:13px}
+  .fnum span{display:none}
+  .fbig{font-size:17px;padding:8px 6px}
+  .ftell{font-size:14px}
+  .fcmd{min-height:58px;padding:8px 10px}
+  .fcmd b{font-size:16px}
+  .fopt{min-height:52px;padding:8px 10px}
+  .fopt small{font-size:11px}
+  .fgrid,.fgrid.four{grid-template-columns:1fr 1fr;gap:6px}
+  .fopt{min-height:48px;padding:6px 8px;gap:1px}
+  .fopt b{font-size:14px;gap:6px}
+  .fopt small{font-size:11px;line-height:1.25}
+  .fsubhead{font-size:12px}
+  .fx2 .capsay{font-size:13px}
+  .fdetail p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.fcard.hit,.fcard.hit::after,.fcard.heal::after{animation:none}}
+
+/* ---------------------------------------------------------------- fit: Age Up never covers anything */
+.wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+@media(min-width:860px){
+  .wrap{padding-bottom:32px}
+  .game>.card:first-child{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:thin}
+  .dockslot .dock{position:static;padding:0;margin-top:14px;background:none;display:block}
+  .dockslot .agewrap{filter:none}
+  .dockslot .dock .btn{min-width:0;width:100%;font-size:19px;padding:12px}
+}
+@media(min-width:860px) and (max-height:860px){
+  .game>.card:first-child .stage{padding:8px 10px 6px}
+  .game>.card:first-child .stage .cards{max-width:260px;margin-inline:auto}
+  .game>.card:first-child .who{margin-top:8px}
+  .game>.card:first-child .bars{gap:6px}
+}
 </style>
 </head>
 <body>
@@ -376,6 +458,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 {
 // ------------------------------------------------------------------ helpers
 const $ = s => document.querySelector(s);
+const DOCK = document.getElementById("dock"), AGEBTN = document.getElementById("ageBtn");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -1625,32 +1708,53 @@ function startFight(foe, cb){
     else { if (F.sandy) t.push("Sandevistan"); if (F.berserk) t.push("Berserk"); if (F.camo) t.push("Camo"); if (F.shield) t.push("Metal shield"); if (F.charge) t.push(`Charge ${F.charge}`); }
     return t.map(x => `<span class="ftag">${esc(x)}</span>`).join("");
   };
+  F.menu = "main";
+  const pct = (a, b) => Math.max(0, Math.round(a / b * 100));
   const draw = () => {
     const tell = F.blind ? "They're blind this turn." : F.charged && F.intent === "heavy" ? "Fully wound up: a huge swing is coming. Dodge it!" : F.intent === "upload" && (reads || chance(.6)) ? "They're uploading a quickhack. Hit them to cut it!" : reads ? `${k && !hasImp(C,"optics") && !hasImp(C,"scanner") ? "Capri" : "Kiroshi"}: they're about to ${INTENT[F.intent]}.` : chance(.5 + C.st.cred / 300) ? HINT[F.intent] : "You can't read them.";
     const core = [["strike","Strike","Stops wind-ups and uploads"],["heavy","Heavy","Breaks guard and armor"],["guard","Guard","Soaks strikes, counters"],["dodge","Dodge","Slips heavy swings"]];
-    const sk = myRace.map(s => `<button class="chip-btn" data-s="${s}" ${F.cd[s] ? "disabled" : ""} title="${esc(SKILLS[s].about)}"><b>${esc(SKILLS[s].name)}${F.cd[s] ? ` · ${F.cd[s]}` : ""}</b><small>${esc(SKILLS[s].about)}</small></button>`).join("");
-    const hacks = ramMax ? HACKS.filter(h => h.id !== "wall" || (k && (k.stage >= 4 || C.flags.blackwall) && k.bond >= 60)).map(h => { const off = h.id === "wall" ? F.wallUsed : F.ram < h.ram; return `<button class="chip-btn cap${F.hack === h.id ? " on" : ""}" data-h="${h.id}" ${off ? "disabled" : ""}><b>${esc(h.name)} ${h.ram ? `· ${h.ram}` : ""}</b><small>${esc(h.about)}</small></button>`; }).join("") : "";
+    const hackList = ramMax ? HACKS.filter(h => h.id !== "wall" || (k && (k.stage >= 4 || C.flags.blackwall) && k.bond >= 60)) : [];
+    const who = k ? "Capri" : "Cyberdeck";
+    const END = `<em class="tag end">Ends turn</em>`, FREE = `<em class="tag free">Free · then pick a move</em>`;
+    const back = `<button class="fback" data-menu="main">‹ Back</button>`;
+    let menu = "";
+    if (F.menu === "attack") menu = `<div class="fsubhead"><b>Attack</b>${END}</div><div class="fgrid four">${core.map(([id, t, s], i) => `<button class="fopt${id === "strike" ? " lead" : ""}" data-m="${id}"><b><kbd>${i + 1}</kbd>${t}</b><small>${s}</small></button>`).join("")}</div>${back}`;
+    else if (F.menu === "chrome") menu = `<div class="fsubhead"><b>Chrome</b>${END}</div><div class="fgrid">${myRace.map(sk => `<button class="fopt" data-s="${sk}" ${F.cd[sk] ? "disabled" : ""}><b>${esc(SKILLS[sk].name)}${F.cd[sk] ? `<i class="cd">ready in ${F.cd[sk]}</i>` : ""}</b><small>${esc(SKILLS[sk].about)}</small></button>`).join("")}</div>${back}`;
+    else if (F.menu === "capri") menu = `<div class="fsubhead cap"><b>${who} · RAM ${F.ram}/${ramMax}</b>${FREE}</div><div class="fgrid">${hackList.map(h => { const off = h.id === "wall" ? F.wallUsed : F.ram < h.ram; return `<button class="fopt cap${F.hack === h.id ? " on" : ""}" data-h="${h.id}" ${off ? "disabled" : ""}><b>${esc(h.name)}<i class="ram">${h.ram ? h.ram + " RAM" : "once"}</i></b><small>${esc(h.about)}</small></button>`; }).join("")}</div>${back}`;
+    else if (F.menu === "items") menu = `<div class="fsubhead"><b>Items</b></div><div class="fgrid">
+        <button class="fopt" data-m="stim" ${F.stim ? "" : "disabled"}><b>MaxDoc stim<i class="cd">${F.stim} left</i></b><small>Heal 30</small>${END}</button>
+        <button class="fopt" data-m="flee"><b>Run</b><small>Try to get away</small>${END}</button>
+        <button class="fopt" data-m="quick"><b>Auto-resolve</b><small>Skip to the result</small><em class="tag">Ends fight</em></button></div>${back}`;
+    else menu = `<div class="fmain">
+        <button class="fcmd lead" data-menu="attack"><b>Attack</b><small>Strike · Heavy · Guard · Dodge</small>${END}</button>
+        <button class="fcmd" data-menu="chrome" ${myRace.length ? "" : "disabled"}><b>Chrome</b><small>${myRace.length ? myRace.map(sk => SKILLS[sk].name + (F.cd[sk] ? ` (${F.cd[sk]})` : "")).join(" · ") : "No combat chrome"}</small>${myRace.length ? END : ""}</button>
+        <button class="fcmd cap" data-menu="capri" ${hackList.length ? "" : "disabled"}><b>${hackList.length ? who : "Quickhacks"}</b><small>${hackList.length ? `RAM ${F.ram}/${ramMax}` : "Needs Capri or a cyberdeck"}</small>${hackList.length ? FREE : ""}</button>
+        <button class="fcmd" data-menu="items"><b>Items</b><small>Stim ${F.stim} · Run · Auto</small></button></div>`;
+    const queued = F.hack ? `<div class="fqueue"><span><b>${esc(HACKS.find(h => h.id === F.hack).name)}</b> is ready. It fires with your next move.</span><button class="fback" data-unq>Cancel</button></div>` : "";
+    const fx = F.fx || {}; F.fx = null;
+    const big = F.big ? `<div class="fbig">${F.big.map(b => `<span class="${b.c}">${esc(b.t)}</span>`).join("")}</div>` : `<div class="fbig"><span class="neutral">${esc(K.note || "Read their move, then pick yours.")}</span></div>`;
     const oldBox = document.querySelector("#modal .box"), keep = oldBox ? oldBox.scrollTop : 0;
-    $("#modal").innerHTML = `<div class="modal"><div class="box fightbox" role="dialog" aria-modal="true">
+    $("#modal").innerHTML = `<div class="modal"><div class="box fightbox fx2" role="dialog" aria-modal="true">
       <div class="scenebar" style="background-image:url(${sceneURL(foe.scene || "street")})"><h3>${esc(foe.name)}</h3><span>Turn ${F.turn}</span></div>
-      <div class="fight">
-        <div class="arena">
-          <div class="fighter">${smallPortrait(C)}<div>${esc(C.handle || C.first)} · ${Math.max(0, F.me)}</div><div class="hp"><b style="width:${Math.max(0,F.me/F.meMax*100)}%"></b></div><div class="ftags">${tags("me")}</div></div>
-          <div class="vs">VS</div>
-          <div class="fighter foe">${foeSvg(foe.name)}<div>${esc(foe.name)} · ${Math.max(0, F.them)}</div><div class="hp"><b style="width:${Math.max(0,F.them/F.max*100)}%"></b></div><div class="ftags">${tags("foe")}</div></div>
-        </div>
-        <div class="tell">${esc(tell)}</div>
-        ${F.log.length ? `<div class="flog">${F.log.map(esc).join(" ")}</div>` : `<div class="flog">${esc(K.note || "Pick a move.")}</div>`}
-        ${k && F.cap ? `<div class="capsay">Capri: “${esc(F.cap)}”</div>` : ""}
-        <div class="fmoves">${core.map(([id, t, s], i) => `<button class="btn mv${id === "strike" ? " hot" : ""}" data-m="${id}"><b>${i + 1}. ${t}</b><small>${s}</small></button>`).join("")}</div>
-        ${sk ? `<div class="frow"><span class="flabel">Chrome</span><div class="chips">${sk}</div></div>` : ""}
-        ${hacks ? `<div class="frow"><span class="flabel cap">${k ? "Capri" : "Cyberdeck"} · RAM ${F.ram}/${ramMax}</span><div class="chips">${hacks}</div>${F.hack ? `<small class="note">${esc(HACKS.find(h => h.id === F.hack).name)} queued: it fires with your next move.</small>` : `<small class="note">Pick a quickhack, then your move. Both happen this turn.</small>`}</div>` : ""}
-        <div class="fsmall"><button class="lnk" data-m="stim" ${F.stim ? "" : "disabled"}>MaxDoc stim (${F.stim})</button><button class="lnk" data-m="flee">Run</button><button class="lnk" data-m="quick">Auto-resolve</button></div>
-      </div></div></div>`;
+      <div class="farena">
+        <div class="fcard me${fx.me ? " hit" : ""}${fx.heal ? " heal" : ""}">${smallPortrait(C)}<div class="fstat"><div class="fname">${esc(C.handle || C.first)}</div>
+          <div class="fhp"><b style="width:${pct(F.me, F.meMax)}%"></b></div><div class="fnum"><span>${Math.max(0, F.me)}/${F.meMax}</span><b>${pct(F.me, F.meMax)}%</b></div><div class="ftags">${tags("me")}</div></div></div>
+        <div class="fcard foe${fx.foe ? " hit" : ""}">${foeSvg(foe.name)}<div class="fstat"><div class="fname">${esc(foe.name)}</div>
+          <div class="fhp"><b style="width:${pct(F.them, F.max)}%"></b></div><div class="fnum"><span>${Math.max(0, F.them)}/${F.max}</span><b>${pct(F.them, F.max)}%</b></div><div class="ftags">${tags("foe")}</div></div></div>
+      </div>
+      ${big}
+      ${F.log.length ? `<details class="fdetail"><summary>What happened</summary><p>${F.log.map(esc).join(" ")}</p></details>` : ""}
+      <div class="ftell"><b>Intel</b> ${esc(tell)}</div>
+      ${k && F.cap ? `<div class="capsay">Capri: “${esc(F.cap)}”</div>` : ""}
+      ${queued}
+      <div class="fmoves">${menu}</div>
+      </div></div>`;
     document.querySelectorAll("#modal [data-m]").forEach(b => b.onclick = () => act(b.dataset.m));
     document.querySelectorAll("#modal [data-s]").forEach(b => b.onclick = () => act("skill:" + b.dataset.s));
+    document.querySelectorAll("#modal [data-menu]").forEach(b => b.onclick = () => { F.menu = b.dataset.menu; draw(); });
     const nb = document.querySelector("#modal .box"); if (nb && keep) nb.scrollTop = keep;
-    document.querySelectorAll("#modal [data-h]").forEach(b => b.onclick = () => { F.hack = F.hack === b.dataset.h ? null : b.dataset.h; draw(); });
+    document.querySelectorAll("#modal [data-h]").forEach(b => b.onclick = () => { F.hack = F.hack === b.dataset.h ? null : b.dataset.h; F.menu = "main"; draw(); });
+    const uq = document.querySelector("#modal [data-unq]"); if (uq) uq.onclick = () => { F.hack = null; draw(); };
   };
   const hitFoe = (n, why) => { if (!n) return 0; let d = n; if (kind === "armored" || kind === "boss") { if (!F.malf && why !== "heavy" && why !== "pierce") d = Math.round(d * .6); } if (F.camo && why !== "dot") { d *= 2; F.camo = 0; } if (F.berserk && why !== "dot") d = Math.round(d * 1.3); if (F.sandy && why === "strike") d = Math.round(d * 1.5); F.them -= d; return d; };
   const runHack = () => {
@@ -1667,7 +1771,7 @@ function startFight(foe, cb){
   };
   const act = m => {
     if (F.over) return;
-    F.log = []; F.cap = "";
+    F.log = []; F.cap = ""; F.h0 = {me:F.me, them:F.them}; F.lastMove = m;
     if (m === "quick") { const w = chance(fightOdds() - .08); end(w, w ? "You won the scrap." : "You lost the scrap."); return; }
     runHack();
     if (F.them <= 0) return next();
@@ -1737,9 +1841,20 @@ function startFight(foe, cb){
     ["blind","malf","sandy","berserk","shield","camo"].forEach(x => { if (F[x] > 0) F[x]--; });
     if (k && !F.cap) { if (F.me < 35) capSay(CAP_TALK.low); else if (chance(.3)) capSay(F.intent === "wind" ? ["They're winding up. Interrupt them."] : ["Keep going.", "Left side's open.", "I can see their heartbeat. It's fast."]); }
     F.intent = pickIntent();
+    summarize();
     draw();
   };
-  const key = ev => { if (F.over || ev.target.tagName === "INPUT") return; const n = +ev.key; const b = n >= 1 && n <= 4 ? document.querySelectorAll("#modal .fmoves [data-m]")[n - 1] : null; if (b) { ev.preventDefault(); b.click(); } };
+  // the big line under the fighters: what this turn did, in numbers
+  const summarize = () => {
+    if (!F.h0) return;
+    const out = F.h0.them - F.them, inn = F.h0.me - F.me, b = [];
+    b.push(out > 0 ? {t:`You dealt ${out}`, c:"out"} : {t:F.lastMove === "guard" || F.lastMove === "stim" ? "You held back" : "You missed", c:"neutral"});
+    b.push(inn > 0 ? {t:`You took ${inn}`, c:"in"} : inn < 0 ? {t:`You healed ${-inn}`, c:"heal"} : {t:"They didn't touch you", c:"neutral"});
+    F.big = b; F.fx = {foe:out > 0, me:inn > 0, heal:inn < 0};
+    if (F.lastMove && F.lastMove.startsWith("skill:")) F.menu = "main"; else if (core4.includes(F.lastMove)) F.menu = "attack"; else F.menu = "main";
+  };
+  const core4 = ["strike","heavy","guard","dodge"];
+  const key = ev => { if (F.over || ev.target.tagName === "INPUT") return; const n = +ev.key; if (n >= 1 && n <= 4) { ev.preventDefault(); act(core4[n - 1]); } if (ev.key === "Escape" && F.menu !== "main") { ev.preventDefault(); F.menu = "main"; draw(); } };
   document.addEventListener("keydown", key);
   const end = (win, msg, fled) => {
     if (F.over) return; F.over = true; document.removeEventListener("keydown", key);
@@ -2329,7 +2444,7 @@ function creator(){
     $("#rface").onclick = () => { sync(); f.look.seed = R(1,99999); draw(); };
     $("#cf").onsubmit = ev => { ev.preventDefault(); sync(); const c = newChar(f); S.c = C = c; tab = "job"; save(); render(); ping("newlife", `${c.first} ${c.last}, ${ORIGINS[c.origin].name}`); cutscene(OPENING[c.origin](c), () => { closeModal(); render(); }); };
   };
-  $("#dock").hidden = true;
+  DOCK.hidden = true;
   draw();
 }
 
@@ -2357,6 +2472,7 @@ function render(){
       <p class="sub">${esc(ORIGINS[C.origin].name)} · ${esc(DIST().name)} · ${esc(job)}${C.gang?` · ${esc(C.gang)}`:""}${C.gen>1?` · Generation ${C.gen}`:""}</p>
       <div class="money"><span class="cash">${esc(fmt(C.creds))}</span><span class="heat">Heat ${"★".repeat(C.heat)}${"☆".repeat(5-C.heat)}</span>${C.followers?`<span>${C.followers.toLocaleString()} followers</span>`:""}</div>
       <div class="bars">${bars}</div>
+      <div class="dockslot"></div>
     </div>
     <div style="display:grid;gap:16px;align-content:start">
       <div class="card">
@@ -2369,11 +2485,16 @@ function render(){
   document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
   const list = actions();
   document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => doAct(list[+b.dataset.a].go, list[+b.dataset.a].t));
-  $("#dock").hidden = !C.alive;
-  $("#ageBtn").textContent = C.age === 0 && C.log.length === 1 ? "AGE UP › 1" : `AGE UP › ${C.age + 1}`;
+  DOCK.hidden = !C.alive;
+  placeDock();
+  AGEBTN.textContent = C.age === 0 && C.log.length === 1 ? "AGE UP › 1" : `AGE UP › ${C.age + 1}`;
 }
 
-$("#ageBtn").onclick = ageUp;
+AGEBTN.onclick = ageUp;
+// laptop: Age Up sits under your stats; phone: it floats at the bottom of the screen
+const WIDE = matchMedia("(min-width:860px)");
+function placeDock(){ const d = DOCK, slot = document.querySelector(".dockslot"); if (WIDE.matches && slot) { if (d.parentNode !== slot) slot.appendChild(d); } else if (d.parentNode !== document.body) document.body.appendChild(d); }
+WIDE.addEventListener ? WIDE.addEventListener("change", placeDock) : WIDE.addListener(placeDock);
 $("#newBtn").onclick = () => {
   if (C && C.alive) {
     $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>Start over?</h3><p>${esc(C.first)} will be gone for good. They won't count in your graveyard.</p><div class="choices"><button class="btn hot" id="ny">Start a new life</button><button class="btn" id="nn">Keep playing</button></div></div></div>`;
