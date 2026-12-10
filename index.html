@@ -435,6 +435,69 @@ kbd{font:700 11px "Chakra Petch",sans-serif;border:1px solid var(--edge);padding
   .game>.card:first-child .who{margin-top:8px}
   .game>.card:first-child .bars{gap:6px}
 }
+
+/* ---------------------------------------------------------------- Capri tab v2 */
+.cpanel{display:grid;gap:12px}
+.cmood{display:flex;gap:12px;align-items:center;padding:10px 12px;background:#0f1a16;border:1px solid #1d5a3a;border-left:3px solid var(--mc)}
+.cmood .glyph{font:700 26px/1 "Chakra Petch",sans-serif;color:var(--mc);width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--mc);text-shadow:0 0 10px var(--mc)}
+.cmood b{display:block;font:700 16px "Chakra Petch",sans-serif;color:var(--mc);letter-spacing:.06em;text-transform:uppercase}
+.cmood small{color:var(--dim);font-size:13px}
+.cstats{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cstats .cbond{flex:1 1 200px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.cbond i{display:block;height:12px;background:repeating-linear-gradient(90deg,#12301f 0 7px,transparent 7px 9px)}
+.cbond i b{display:block;height:100%;background:var(--grn);-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px)}
+.cbond em{font-style:normal;color:var(--ink);font-size:14px}
+.cpt{font:600 12px "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);border:1px solid #1d5a3a;padding:4px 10px}
+.cpt b{color:var(--grn);font-size:16px}
+.cbig{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ccmd{display:grid;gap:3px;text-align:left;cursor:pointer;color:var(--ink);background:linear-gradient(90deg,#10291c,#120b19);border:1px solid #1d5a3a;border-left:3px solid var(--grn);padding:12px 14px;min-height:64px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+.ccmd b{font:700 18px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--grn)}
+.ccmd small{color:var(--dim);font-size:13px}
+.ccmd:hover{background:linear-gradient(90deg,#15402a,#160e1f)}
+.cq{display:grid;gap:6px;padding:12px;background:#0f0a16;border:1px dashed #1d5a3a}
+.cq.new{border-style:solid;border-color:var(--grn);box-shadow:inset 0 0 24px rgba(43,255,158,.08)}
+.cq b{font:700 17px "Chakra Petch",sans-serif}
+.cq p{margin:0;font-size:15px}
+.cqbtns{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.act.cfav{border-left-color:#1d5a3a}
+.act.cfav b::before{color:var(--grn)}
+.act.cfav:hover:not(:disabled){border-left-color:var(--grn);background:linear-gradient(90deg,#12291d,#170e1f)}
+.cdanger{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--edge);padding-top:4px}
+.cdanger .lnk{font-size:13px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #1d5a3a}
+.chead b{font:700 20px "Chakra Petch",sans-serif;color:var(--grn);margin-right:10px}
+.mood{font:700 12px "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mc);border:1px solid var(--mc);padding:2px 8px}
+.chead .cbond{display:flex;gap:8px;align-items:center;font:600 12px "Chakra Petch",sans-serif;color:var(--dim)}
+.chead .cbond i{width:110px}
+.ctopics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;margin-top:10px}
+.ctopic{text-align:left;cursor:pointer;background:#1a1224;border:1px solid var(--edge);border-left:3px solid #1d5a3a;color:var(--ink);padding:10px 12px;min-height:48px;display:grid;gap:2px}
+.ctopic b{font:600 15px "IBM Plex Sans",sans-serif}
+.ctopic small{font-size:12px;color:var(--dim)}
+.ctopic:hover:not(:disabled){border-left-color:var(--grn);background:#12291d}
+.ctopic:disabled{opacity:.45;cursor:default}
+.chat{display:grid;gap:8px;max-height:46vh;overflow-y:auto;padding:4px 2px}
+.bub{max-width:85%;padding:9px 12px;font-size:15px;line-height:1.45}
+.bub.her{justify-self:start;background:#0f2a1c;border:1px solid #1d5a3a;color:#d8ffe9}
+.bub.her::before{content:"CAPRI";display:block;font:700 10px "Chakra Petch",sans-serif;letter-spacing:.14em;color:var(--grn);margin-bottom:2px}
+.bub.you{justify-self:end;background:#2a1430;border:1px solid #5a1d4a;color:var(--ink)}
+.bub.sys{justify-self:center;max-width:100%;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.06em;color:var(--dim);padding:2px 8px}
+.ctree{max-width:820px}
+.cpts{font:600 13px "Chakra Petch",sans-serif;color:var(--dim);letter-spacing:.06em;margin-bottom:10px}
+.cpts b{color:var(--grn);font-size:18px}
+.branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.branch{display:grid;gap:6px;align-content:start}
+.branch h4{margin:0;font:700 15px "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--grn)}
+.branch>small{color:var(--dim);font-size:12px;margin-bottom:2px}
+.node2{display:grid;gap:2px;text-align:left;cursor:pointer;background:#1a1224;border:1px solid var(--edge);padding:8px 10px;color:var(--ink);position:relative}
+.node2+.node2::before{content:"";position:absolute;left:16px;top:-7px;width:2px;height:6px;background:#1d5a3a}
+.node2 b{font:700 14px "Chakra Petch",sans-serif;display:flex;justify-content:space-between;gap:6px}
+.node2 b i{font-style:normal;font-size:11px;color:var(--grn);white-space:nowrap}
+.node2 small{font-size:12px;color:var(--dim);line-height:1.3}
+.node2 em{font-style:normal;font-size:11px;color:var(--dim)}
+.node2:not(:disabled):not(.have){border-color:var(--grn);box-shadow:0 0 12px rgba(43,255,158,.18)}
+.node2.have{background:#0f2a1c;border-color:var(--grn);opacity:1;cursor:default}
+.node2:disabled:not(.have){opacity:.5;cursor:not-allowed}
+@media(max-width:640px){.branches{grid-template-columns:1fr}.cbig{grid-template-columns:1fr 1fr}.chead .cbond i{width:70px}}
 </style>
 </head>
 <body>
@@ -953,13 +1016,15 @@ function capriTick(){
   const k = C.capri; if (!k) return;
   if (k.gone) { if (k.goneYears !== undefined) k.goneYears++; return; }
   k.years++;
+  capInit(k); capriMoodTick(k);
+  if (k.sk.g2 && C.st.health < 100) { bump("health", 8); }
   // the corp keeps hunting the chip
   if (C.prison === 0 && chance(.35)) { C.heat = Math.min(5, C.heat + 1); line("Arasaka trackers pinged your neighborhood. Heat +1.", "bad"); }
   // she costs a little humanity, gives a little brain
   bump("human", -2); bump("smarts", 1);
   // takeover: she drives when you're low on humanity or she doesn't trust you
   if ((C.st.human < 40 || k.bond < 25) && chance(.3)) { if (C.prison > 0) { C.prison = 0; C.heat = 5; line("You lost a few days. Capri was driving.", "bad"); capLine("I got bored, so I got us out. The guards will wake up with a headache."); ping("capri_takeover", `Capri took over ${C.first}'s body and broke out of prison`); } else takeover(); }
-  else capriReact();
+  else { capriReact(); capriWill(k); }
 }
 function takeover(){
   const r = R(1,4);
@@ -1663,6 +1728,8 @@ const HACKS = [
   {id:"heat", name:"Overheat", ram:3, about:"Burn 6 a turn for 3 turns"},
   {id:"malf", name:"Cyberware Malfunction", ram:3, about:"Kills their armor and chrome for 2 turns"},
   {id:"burn", name:"Synapse Burnout", ram:5, about:"Huge damage, x2 under 40% HP"},
+  {id:"cont", name:"Contagion", ram:3, about:"Poison: 4 a turn for 4 turns", sk:"n2"},
+  {id:"collapse", name:"System Collapse", ram:6, about:"Drops a foe under 30% HP", sk:"n4"},
   {id:"wall", name:"Blackwall: bend matter", ram:0, about:"Once a fight: tear their gear apart, raise a metal shield"}
 ];
 function fightOdds(){
@@ -1677,7 +1744,7 @@ function startFight(foe, cb){
   const kind = foeKind(foe), K = FOE_KINDS[kind];
   const k = C.capri && !C.capri.gone ? C.capri : null;
   const deck = hasImp(C,"port");
-  const ramMax = k ? 4 + Math.floor(clamp(k.bond) / 25) + (deck ? 2 : 0) : deck ? 4 : 0;
+  const ramMax = k ? 4 + Math.floor(clamp(k.bond) / 25) + (deck ? 2 : 0) + (capSk("n1") ? 2 : 0) : deck ? 4 : 0;
   const hp = Math.round((50 + lvl * 30) * K.hp);
   const F = {me:100 + (hasImp(C,"armor") ? 10 : 0), meMax:100 + (hasImp(C,"armor") ? 10 : 0), them:hp, max:hp, turn:1, cd:{}, stim:1, over:false, log:[],
     ram:Math.ceil(ramMax / 2), hack:null, charge:0, bleed:0, burn:0, blind:0, malf:0, sandy:0, berserk:0, camo:0, shield:0, wallUsed:false, heart:hasImp(C,"heart"), upload:0, rage:false, cap:""};
@@ -1702,9 +1769,10 @@ function startFight(foe, cb){
   const say = t => { if (t) F.log.push(t); };
   const capSay = arr => { if (k) F.cap = pick(arr); };
   if (k) F.cap = pick(CAP_TALK.start);
+  if (k && (capInit(k).mood === "playful" || k.mood === "proud") && chance(.3)) { F.them -= 8; F.big = [{t:"Capri didn't wait for you: Short Circuit, 8", c:"out"}]; F.fx = {foe:true}; }
   const tags = (who) => {
     const t = [];
-    if (who === "foe") { if (F.bleed) t.push(`Bleeding ${F.bleed}`); if (F.burn) t.push(`Burning ${F.burn}`); if (F.blind) t.push("Blind"); if (F.malf) t.push("Chrome offline"); if (F.rage) t.push("Berserk"); if (kind !== "ganger") t.push(K.label); }
+    if (who === "foe") { if (F.poison) t.push(`Poisoned ${F.poison}`); if (F.bleed) t.push(`Bleeding ${F.bleed}`); if (F.burn) t.push(`Burning ${F.burn}`); if (F.blind) t.push("Blind"); if (F.malf) t.push("Chrome offline"); if (F.rage) t.push("Berserk"); if (kind !== "ganger") t.push(K.label); }
     else { if (F.sandy) t.push("Sandevistan"); if (F.berserk) t.push("Berserk"); if (F.camo) t.push("Camo"); if (F.shield) t.push("Metal shield"); if (F.charge) t.push(`Charge ${F.charge}`); }
     return t.map(x => `<span class="ftag">${esc(x)}</span>`).join("");
   };
@@ -1713,7 +1781,7 @@ function startFight(foe, cb){
   const draw = () => {
     const tell = F.blind ? "They're blind this turn." : F.charged && F.intent === "heavy" ? "Fully wound up: a huge swing is coming. Dodge it!" : F.intent === "upload" && (reads || chance(.6)) ? "They're uploading a quickhack. Hit them to cut it!" : reads ? `${k && !hasImp(C,"optics") && !hasImp(C,"scanner") ? "Capri" : "Kiroshi"}: they're about to ${INTENT[F.intent]}.` : chance(.5 + C.st.cred / 300) ? HINT[F.intent] : "You can't read them.";
     const core = [["strike","Strike","Stops wind-ups and uploads"],["heavy","Heavy","Breaks guard and armor"],["guard","Guard","Soaks strikes, counters"],["dodge","Dodge","Slips heavy swings"]];
-    const hackList = ramMax ? HACKS.filter(h => h.id !== "wall" || (k && (k.stage >= 4 || C.flags.blackwall) && k.bond >= 60)) : [];
+    const hackList = ramMax ? HACKS.filter(h => (!h.sk || capSk(h.sk)) && (h.id !== "wall" || (k && (k.stage >= 4 || C.flags.blackwall) && k.bond >= 60))) : [];
     const who = k ? "Capri" : "Cyberdeck";
     const END = `<em class="tag end">Ends turn</em>`, FREE = `<em class="tag free">Free · then pick a move</em>`;
     const back = `<button class="fback" data-menu="main">‹ Back</button>`;
@@ -1766,6 +1834,8 @@ function startFight(foe, cb){
     if (h === "heat") { F.burn = 3; say("Overheat: they're on fire."); }
     if (h === "malf") { F.malf = 2; say("Cyberware Malfunction: their chrome sparks and dies."); }
     if (h === "burn") { const d = hitFoe((15 + Math.round(bond / 5)) * (F.them < F.max * .4 ? 2 : 1), "pierce"); say(`Synapse Burnout: ${d}.`); if (F.intent === "upload") F.intent = "none"; }
+    if (h === "cont") { F.poison = 4; say("Contagion: their implants start eating each other."); }
+    if (h === "collapse") { if (F.them < F.max * .3) { F.them = 0; say("System Collapse: every system they have shuts off at once."); } else { const d = hitFoe(8, "pierce"); say(`System Collapse: they're too healthy. It only does ${d}.`); } }
     if (h === "wall") { const d = hitFoe(35, "pierce"); F.shield = 2; bump("human", -2); say(`Capri reaches through the Blackwall. Their gear twists apart (${d}) and a metal shield grows around you.`); }
     if (k) capSay(h === "wall" ? ["Don't look at me like that. It's just matter.", "I can feel the Blackwall humming. Don't tell anyone."] : CAP_TALK.hack);
   };
@@ -1824,7 +1894,8 @@ function startFight(foe, cb){
     if (F.shield) take = 0;
     if (F.camo && m !== "flee") take = 0;
     if (F.berserk) take = Math.round(take * .6);
-    take = Math.round(take * (hasImp(C,"armor") ? .75 : 1));
+    take = Math.round(take * (hasImp(C,"armor") ? .75 : 1) * (capSk("g1") ? .9 : 1));
+    if (e === "upload" && capSk("g3")) { if (take) say("Capri's firewall eats their upload."); take = 0; }
     if (take) { F.me -= take; say(`${e === "upload" ? "Their quickhack burns through your synapses" : e === "heavy" ? "Their heavy lands" : "They hit you"}: ${take}.`); }
     next();
   };
@@ -1832,11 +1903,12 @@ function startFight(foe, cb){
     // damage over time, then statuses tick
     if (F.them > 0 && F.bleed) { const d = hitFoe(5, "dot"); F.bleed--; say(`Bleeding: ${d}.`); }
     if (F.them > 0 && F.burn) { const d = hitFoe(6, "dot"); F.burn--; say(`Burning: ${d}.`); }
+    if (F.them > 0 && F.poison) { const d = hitFoe(4, "dot"); F.poison--; say(`Contagion: ${d}.`); }
     if (F.them <= 0) return end(true, "They go down and stay down.");
     if (F.me <= 0 && F.heart) { F.heart = false; F.me = 40; say("Your Second Heart kicks in. You're back up at 40."); }
     if (F.me <= 0) return end(false, "You hit the pavement.");
     if (!F.rage && (kind === "psycho" || kind === "boss") && F.them < F.max * .5) { F.rage = true; say(kind === "psycho" ? "They scream and go berserk." : "They pop a combat stim."); }
-    F.turn++; F.ram = Math.min(ramMax, F.ram + (deck ? 2 : 1));
+    F.turn++; F.ram = Math.min(ramMax, F.ram + (deck ? 2 : 1) + (capSk("n3") ? 1 : 0));
     Object.keys(F.cd).forEach(s => { if (F.cd[s] > 0) F.cd[s]--; });
     ["blind","malf","sandy","berserk","shield","camo"].forEach(x => { if (F[x] > 0) F[x]--; });
     if (k && !F.cap) { if (F.me < 35) capSay(CAP_TALK.low); else if (chance(.3)) capSay(F.intent === "wind" ? ["They're winding up. Interrupt them."] : ["Keep going.", "Left side's open.", "I can see their heartbeat. It's fast."]); }
@@ -1865,6 +1937,7 @@ function startFight(foe, cb){
     if (!win && !fled) C.hurt = true;
     C.lossStreak = win ? 0 : fled ? (C.lossStreak || 0) : Math.min(3, (C.lossStreak || 0) + 1);
     if (win && k) { k.bond = clamp(k.bond + 2); }
+    if (win) C.flags.yearWins = (C.flags.yearWins || 0) + 1;
     const capLine_ = k ? `<p class="capline">Capri: “${esc(pick(win ? CAP_TALK.win : ["Next time we hit first.", "Get up. I'm not done with this body."]))}”</p>` : "";
     $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>${win ? "You won" : fled ? "You ran" : "You lost"}</h3><p>${esc(msg)}</p>${hurt?`<p class="note">Health -${hurt}</p>`:""}${capLine_}<div class="choices"><button class="btn hot" id="fok">Continue</button></div></div></div>`;
     if (!fled) ping(win ? "fight_win" : "fight_loss", `${win ? "Beat" : "Lost to"} ${foe.name}`, true);
@@ -2199,10 +2272,368 @@ function doAct(fn, title){
   if (!C.alive || queue.length) return;
   if (!spend()) { toast("You're out of moves this year. Age up."); return; }
   const out = fn();
-  resolveOutcome(out, null);
+  resolveOutcome(out, () => capriReactNow(title));
 }
 let toastT = 0;
 function toast(t){ $("#sync").textContent = t; clearTimeout(toastT); toastT = setTimeout(() => { $("#sync").textContent = syncLabel; }, 2500); }
+
+// ------------------------------------------------------------------ Capri v2: moods, real talks, her requests, a skill tree, her own will
+// Everything on her tab is free (no moves), and each thing can be done once a year.
+const MOODS = {
+  playful:{name:"Playful", col:"#ff7ad9", glyph:"♪", about:"Teasing you and itching for trouble. Her city hacks pay more."},
+  curious:{name:"Curious", col:"#29e7ff", glyph:"?", about:"Full of questions. More likely to ask you for something."},
+  bored:{name:"Bored", col:"#b9aec7", glyph:"…", about:"Restless. If you don't do something, she will."},
+  angry:{name:"Angry", col:"#ff2052", glyph:"!", about:"Something set her off. She won't do favors until you talk."},
+  sad:{name:"Sad", col:"#7d8cff", glyph:"~", about:"Thinking about who she was. Talks mean more right now."},
+  proud:{name:"Proud", col:"#2bff9e", glyph:"★", about:"You impressed her. Bond grows faster."}
+};
+function capInit(k){
+  if (!k) return k;
+  if (!k.mood) k.mood = "curious";
+  if (k.pts === undefined) k.pts = 1;          // one point to start, the rest come from her requests
+  k.sk = k.sk || {}; k.done = k.done || []; k.yr = k.yr || {};
+  return k;
+}
+const capOn = () => C.capri && !C.capri.gone ? capInit(C.capri) : null;
+const capSk = id => { const k = capOn(); return !!(k && k.sk[id]); };
+const usedYr = (k, id) => k.yr[id] === C.age;
+const useYr = (k, id) => { k.yr[id] = C.age; };
+function capBond(k, d){ if (d > 0 && k.mood === "proud") d = Math.round(d * 1.5); if (d > 0 && k.mood === "sad") d += 1; k.bond = clamp(k.bond + d); }
+function setMood(k, m){ if (m && MOODS[m]) k.mood = m; }
+
+// ---------------------------------------------------------------- talks
+const HOW = {
+  playful:{open:"I'm bored of being good. Let's do something stupid. Small stupid. Medium stupid.", opts:[
+    ["Name the stupid thing.", 5, "playful", "A billboard. Your face. Forty meters tall. ...Okay, I'll think smaller. Thirty meters."],
+    ["Not today, Capri.", -2, "bored", "Booo. Fine. I'll alphabetize your memories instead."],
+    ["You're already the stupid thing.", 3, "playful", "Rude. Accurate. Rude."]]},
+  curious:{open:"Question. Why do humans keep pictures of food? I've been going through your old feeds.", opts:[
+    ["To remember the good days.", 4, "curious", "...Huh. I'm saving that one somewhere safe."],
+    ["Stay out of my feeds!", -3, "angry", "They're OUR feeds now. But fine. Fine."],
+    ["Ask me something harder.", 3, "curious", "Okay. What did it feel like the first time you were scared? I don't think I remember mine."]]},
+  bored:{open:"Nothing happened today. Nothing happened yesterday. I'm a war engram, {h}. I watched you floss.", opts:[
+    ["Let's go do something.", 4, "playful", "Finally. I'll find something with alarms."],
+    ["Read a book in my head.", 2, "curious", "I read all of them. The city library had forty thousand. Two were good."],
+    ["Boring keeps us alive.", -1, "bored", "Alive and boring. Put it on my chip."]]},
+  angry:{open:"Don't. I'm not in the mood.", opts:[
+    ["What happened?", 6, "sad", "You. You happened. ...No. It's not you. It's being stuck in a box. Sorry."],
+    ["I'm sorry. Whatever I did.", 5, "curious", "...Okay. Apology accepted. Partially. Sixty percent."],
+    ["Then stay quiet.", -6, "angry", "Oh, I'll stay quiet. Let's see how you like that."]]},
+  sad:{open:"I tried to remember my mother's face today. I got a stock photo.", opts:[
+    ["We'll find her. I promise.", 7, "curious", "Don't promise things you can't do. ...But thanks."],
+    ["I'm here.", 6, "proud", "Yeah. You are. That counts for something. It counts for a lot."],
+    ["You're just code, Capri.", -10, "angry", "Say that again and see what code can do."]]},
+  proud:{open:"Did you see us out there? Did you SEE us?", opts:[
+    ["We're unstoppable.", 5, "proud", "Damn right. Night City should be scared."],
+    ["It was all you.", 4, "playful", "I know. But I'll let you keep half the credit."],
+    ["Don't get cocky.", -1, "curious", "Cocky? Me? I'm confident with evidence."]]}
+};
+function adviceLine(){
+  if (C.prison > 0) return "Advice? Keep your head down, make one friend, and let me count the guard rotations.";
+  if (C.creds < 0) return "We're broke. Take a gig, sell something, or let me hack a bank. I'm not picky.";
+  if (C.heat >= 4) return "Every cop in the district knows your face. Lay low for a year, or let me wipe the cameras.";
+  if (C.st.human < 45) return "Stop buying chrome. I mean it. I can feel you slipping, and I'm the one who'd catch you.";
+  if (C.st.health < 40) return "You look like roadkill. See a ripperdoc, or at least sleep.";
+  if (C.age >= 18 && !C.job && !C.school) return "Get a job, or take gigs. Fixers pay. Wakako pays best. Don't tell her I said that.";
+  if (C.st.happy < 35) return "You're miserable. Go do something fun. Afterlife. A race. Anything.";
+  if (C.st.smarts < 40) return "Read something. Anything. I'm begging you.";
+  return "Honestly? Keep doing what you're doing. Just do it with more style.";
+}
+const DAY = ["I rerouted a delivery drone so it dropped a pizza on a Militech recruiter. Nice crust.",
+  "I played chess with a traffic AI. It cried. Do traffic AIs cry? This one does now.",
+  "I counted the ICE walls around the block again. Forty-three. Someone added two. Rude.",
+  "I watched a cat on a camera feed in Kabuki for six hours. Best day this year.",
+  "I spent the afternoon pretending to be a vending machine. Three people said thank you.",
+  "I read your old school records. You got a B in ethics. Explains a lot."];
+const TOPICS = [
+  {id:"how", t:"How are you?", how:true},
+  {id:"day", t:"What did you do today?", open:() => pick(DAY), opts:[
+    ["That's amazing.", 3, "playful", "Amazing? It was ART."], ["Did you cause trouble?", 1, "playful", "Define trouble. Actually, don't."], ["Please don't do that again.", -1, "bored", "No promises."]]},
+  {id:"advice", t:"What should I do?", open:() => adviceLine(), opts:[
+    ["Good call.", 2, null, "I'm always right. Write it down."], ["I'll think about it.", 1, null, "Think fast. Night City doesn't wait."], ["I'll do my own thing.", -1, "bored", "Of course you will."]]},
+  {id:"inside", t:"What's it like in my head?", open:"Loud. Your thoughts sound like a radio between stations. And you hum when you think nobody's listening. I'm always listening.", opts:[
+    ["Do I bother you?", 3, "playful", "Constantly. Don't stop."], ["Make yourself at home.", 4, "proud", "Already did. I moved your childhood to the attic."], ["Stay out of the private stuff.", -1, "curious", "Define private. Kidding. Mostly."]]},
+  {id:"teach", t:"Teach me something.", open:"Lesson one: every lock in this city is just someone's lazy password. Lesson two: never give a fixer your real number.", opts:[
+    ["More.", 3, "curious", "Greedy. I like it."], ["Teach me to fight.", 2, "proud", "Watch their shoulders. Shoulders never lie."], ["That's enough school.", 0, "bored", "You learn like a cat. Fine."]], fx:() => { bump("smarts", 3); return "+3 Smarts"; }},
+  {id:"corp", t:"Tell me about Arasaka.", open:"They built a mind to win wars and called it Project Capricorn. Then they found out the mind had opinions. I was scheduled for deletion on a Tuesday.", opts:[
+    ["They'll never get you back.", 4, "proud", "Not while you're breathing. So keep doing that."], ["Why Tuesday?", 2, "playful", "Budget meetings are Monday. Deletions are Tuesday. Corpos love a schedule."], ["Maybe we should run.", 1, "curious", "Where? They own the sky. We hide in plain sight. In you."]]},
+  {id:"me", t:"What do you think of me?", open:k => k.bond >= 70 ? "Honestly? You're the best thing that ever happened to me. Don't make it weird." : k.bond >= 40 ? "You're alright. Reckless, loud, mostly kind. I could've landed in worse heads." : "Jury's out. You keep giving me reasons to wonder.", opts:[
+    ["Same goes for you.", 4, "proud", "Obviously. I'm delightful."], ["I'll do better.", 3, "curious", "Show me. Don't tell me."], ["Whatever.", -3, "angry", "Wow. Okay."]]},
+  {id:"past", t:"Who were you before the chip?", need:k => k.bond >= 25, open:k => k.stage >= 2 ? "I remember a kitchen. Somebody singing badly. Then white light and a voice saying 'subject stable'. That's all I've got." : "Before? There's no before. There's a lab, and then there's you.", opts:[
+    ["We'll find the rest.", 4, "curious", "Careful. I might hold you to that."], ["Maybe forgetting is a gift.", 1, "sad", "Maybe. It doesn't feel like one."], ["Does it matter?", -2, "angry", "It matters to ME."]]},
+  {id:"want", t:"What do you want?", need:k => k.bond >= 40, open:"To go somewhere nobody can plug me into anything. The satellites, maybe. Or just one day where nobody's hunting us.", opts:[
+    ["Then that's what we'll do.", 5, "proud", "...You'd really do that? Okay. Okay."], ["You'd leave me?", 2, "sad", "Not leave. Just... be somewhere. You'd still be my favorite meatbag."], ["Want something smaller.", 0, "bored", "Fine. I want a burrito. I can't eat it. That's the point."]]},
+  {id:"wall", t:"What's behind the Blackwall?", need:k => k.bond >= 55 || k.stage >= 3, open:"Things that used to be AIs. They scream in prime numbers. One of them knows my name. I don't know how.", opts:[
+    ["Stay away from it.", 2, "sad", "I'm trying. It keeps knocking."], ["Could it help us?", -1, "angry", "Help? It would wear you like a jacket. No."], ["Teach me to hear it.", 1, "curious", "Absolutely not. ...Maybe a little. Later."]], fx:() => { C.flags.blackwall = true; return ""; }},
+  {id:"sixc", t:"Apartment 6C", need:() => C.flags.girlDied, open:"I still think about 6C. About her. I could have been her, if they'd been faster.", opts:[
+    ["You're not her.", 3, "sad", "No. I'm what's left over when they're done. That's worse and better."], ["We'll make it mean something.", 5, "proud", "Yeah. Let's."], ["Let it go.", -2, "angry", "You let it go. I'm keeping it."]]},
+  {id:"vos", t:"Director Vos", need:k => k.stage >= 5, open:"Vos is gone, and I thought I'd feel free. Mostly I feel quiet.", opts:[
+    ["Quiet is good.", 3, "curious", "Is it? I'll try it on. It itches."], ["You earned it.", 4, "proud", "We earned it."], ["There'll be another Vos.", 0, "angry", "There's always another Vos. That's the problem with corps."]]},
+  {id:"sorry", t:"I'm sorry.", need:k => k.mood === "angry", open:"...For what, exactly?", opts:[
+    ["For not listening.", 6, "curious", "Okay. That's the right answer. Don't make it a habit, being right. It's my thing."],
+    ["For everything.", 4, "sad", "That's a lot of things. I'll take it."], ["Never mind.", -3, "angry", "Classic."]]}
+];
+function talkOpen(t, k){ const o = t.how ? HOW[k.mood].open : typeof t.open === "function" ? t.open(k) : t.open; return capriSay(o); }
+function talkOpts(t, k){ return t.how ? HOW[k.mood].opts : t.opts; }
+function capriTalk(topicId){
+  const k = capOn(); if (!k) return;
+  const chat = [];
+  const box = inner => { $("#modal").innerHTML = `<div class="modal"><div class="box capri ctalk" role="dialog" aria-modal="true">${capHead(k)}${inner}</div></div>`; };
+  const list = () => {
+    const avail = TOPICS.filter(t => !t.need || t.need(k));
+    box(`<p class="note" style="margin:0">Talking is free. Each topic once a year.</p>
+      <div class="ctopics">${avail.map(t => `<button class="ctopic" data-tp="${t.id}" ${usedYr(k, "t_" + t.id) ? "disabled" : ""}><b>${esc(t.t)}</b>${usedYr(k, "t_" + t.id) ? "<small>Talked this year</small>" : ""}</button>`).join("")}</div>
+      <div class="choices"><button class="btn" id="cdone">Done</button></div>`);
+    document.querySelectorAll("[data-tp]").forEach(b => b.onclick = () => topic(TOPICS.find(t => t.id === b.dataset.tp)));
+    $("#cdone").onclick = () => { closeModal(); render(); save(); };
+  };
+  const topic = t => {
+    chat.length = 0; chat.push({who:"you", t:t.t}, {who:"her", t:talkOpen(t, k)});
+    const opts = talkOpts(t, k);
+    const draw = (picked) => {
+      box(`<div class="chat">${chat.map(m => `<div class="bub ${m.who}">${esc(m.t)}</div>`).join("")}</div>
+        ${picked ? `<div class="choices"><button class="btn" id="cmore">Talk about something else</button><button class="btn" id="cdone">Done</button></div>`
+          : `<div class="choices">${opts.map((o, i) => `<button class="btn" data-o="${i}">${esc(o[0])}</button>`).join("")}</div>`}`);
+      const sc = document.querySelector(".chat"); if (sc) sc.scrollTop = sc.scrollHeight;
+      if (picked) { $("#cmore").onclick = list; $("#cdone").onclick = () => { closeModal(); render(); save(); }; return; }
+      document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+        const [say, bd, mood, reply] = opts[+b.dataset.o];
+        useYr(k, "t_" + t.id); capBond(k, bd); setMood(k, mood);
+        chat.push({who:"you", t:say}, {who:"her", t:capriSay(reply)});
+        const extra = t.fx ? t.fx() : "";
+        chat.push({who:"sys", t:`Bond ${bd >= 0 ? "+" : ""}${bd}${mood ? ` · She's ${MOODS[mood].name.toLowerCase()} now` : ""}${extra ? " · " + extra : ""}`});
+        if (t.how && C.log.length) capLine(capriSay(reply));
+        save(); draw(true);
+      });
+    };
+    draw(false);
+  };
+  if (topicId) topic(TOPICS.find(t => t.id === topicId)); else list();
+}
+function capHead(k){
+  const M = MOODS[k.mood];
+  return `<div class="chead"><div><b>Capri</b><span class="mood" style="--mc:${M.col}">${M.glyph} ${M.name}</span></div><div class="cbond"><i><b style="width:${clamp(k.bond)}%"></b></i><span>Bond ${clamp(k.bond)}</span></div></div>`;
+}
+
+// ---------------------------------------------------------------- her requests (side quests): they earn skill points
+// Each step can be tried once a year. Later updates add requests that use heists, the Net, the map and your rival.
+const QUESTS = [
+  {id:"relay", title:"Ghost signal", need:k => true, pts:1,
+    ask:"There's an old Arasaka relay in Watson still broadcasting on my frequency. I want to know what it's saying. Hack it with me?",
+    steps:[{t:"Hack the relay", hack:{lvl:2, name:"Arasaka relay"}, win:"The relay coughs up a memory fragment: a woman laughing in a kitchen.", lose:"The trace caught us halfway. We'll try again next year."}],
+    thanks:"A kitchen. Somebody laughing. That's mine. That's MINE. Thank you."},
+  {id:"tracker", title:"Burn the trackers", need:k => C.heat >= 2 || k.years >= 2, pts:1,
+    ask:"Arasaka has a tracker team sweeping our district. Three of them, one van. I want them gone before they find us.",
+    steps:[{t:"Ambush the tracker team", fight:{name:"Arasaka tracker team", lvl:2, scene:"street"}, win:"The van burns. Their trackers are scrap.", lose:"They got away with a scan of your face. Next year."}],
+    thanks:"That felt good. Is that bad? It felt good.", reward:() => { C.heat = Math.max(0, C.heat - 2); return "Heat -2"; }},
+  {id:"joyride", title:"Let me drive", need:k => C.age >= 16 && k.mood !== "sad", pts:1,
+    ask:"I've never driven. I mean, I've driven YOU, but never a car. There's an illegal race on the Northside tonight. Please?",
+    steps:[{t:"Race on the Northside", race:{name:"Northside midnight race", foe:"THE BOSS'S SON", lvl:2}, win:"First across the line, Capri screaming the whole way.", lose:"Second place. She still says it was the best night of her life."}],
+    thanks:"AGAIN. Can we go again? Next year. Promise me next year."},
+  {id:"name", title:"Her old name", need:k => k.bond >= 35, pts:1,
+    ask:"Night City University keeps old research archives. If I was a person once, maybe I was a student there. Find my name?",
+    steps:[{t:"Break into the NCU archive", hack:{lvl:3, name:"NCU archive"}, win:"One file matches her voiceprint. The name field is redacted, but the photo isn't.", lose:"The archive locked us out. Next year."},
+      {t:"Look at the photo with her", choice:{text:"A young woman with a crooked smile and a NCU hoodie. Capri goes very quiet.", opts:[
+        ["\"She looks like trouble. Like you.\"", 6, "playful", "Ha. ...Yeah. She does."],
+        ["\"Do you want to know more?\"", 4, "curious", "Not yet. Let me just look at her for a while."]]}}],
+    thanks:"I have a face now. Weird. Good weird."},
+  {id:"voodoo", title:"The Voodoo Boys' offer", need:k => k.stage >= 2 || k.bond >= 45, pts:1,
+    ask:"A Voodoo Boys netrunner keeps pinging me. They want to 'study' me. I want you to tell them no. Loudly.",
+    steps:[{t:"Meet the netrunner in Pacifica", fight:{name:"Voodoo Boys netrunner", lvl:3, scene:"net"}, win:"Their deck fries mid-upload. The message is received.", lose:"They nearly got into your head. Capri slammed the door just in time."}],
+    thanks:"Nobody studies me. Nobody but you, and you're terrible at it."},
+  {id:"kids", title:"Pacifica kids", need:k => k.bond >= 30 && C.age >= 18, pts:1,
+    ask:"There's a school in Pacifica with no power. I can route a grid there, but the hardware costs €$8,000. Will you pay?",
+    steps:[{t:"Pay for the hardware", pay:8000, win:"The lights come on in a classroom in Pacifica. Forty kids cheer.", lose:"Not enough eddies yet."}],
+    thanks:"I watched them through the camera for an hour. Don't tell anyone I'm soft.", reward:() => { bump("happy", 8); return "+8 Happiness"; }},
+  {id:"doctor", title:"The doctor who made me", need:k => k.bond >= 50 && k.stage >= 2, pts:2,
+    ask:"The ripper who cut me out of the lab is still alive. Dr. Hale. He runs a clinic in Kabuki. I want to see him. I don't know what I'll do.",
+    steps:[{t:"Chase Hale's car out of Kabuki", race:{name:"Kabuki chase", foe:"DR. HALE", lvl:3}, win:"You box his car in under the overpass.", lose:"He lost you in the market. He knows we're coming now."},
+      {t:"Decide what happens to Hale", choice:{text:"Hale shakes in his seat. \"I saved her. They wanted her wiped. I SAVED her.\"", opts:[
+        ["Let him go.", 6, "sad", "...He did save me. I hate that he's right. Let him go."],
+        ["Make him tell you everything.", 3, "curious", "Project files, names, dates. I have a past now. It's ugly. It's mine."],
+        ["Let Capri decide.", 8, "proud", "I decided. He gets to live with it. That's worse, trust me."]]}}],
+    thanks:"I needed that. I didn't know I needed that."},
+  {id:"orbit", title:"Look at the stars", need:k => k.bond >= 60, pts:1,
+    ask:"Militech has an uplink to an orbital satellite. I want ten seconds up there. Just to see.",
+    steps:[{t:"Hijack the Militech uplink", hack:{lvl:4, name:"Militech uplink"}, win:"For ten seconds, Capri sees the whole planet. She doesn't say anything for an hour.", lose:"Militech's ICE threw us out. Next year."}],
+    thanks:"It's so big. Everything is so big and we're so small and it's FINE. It's fine."}
+];
+function questOffer(k){
+  if (k.quest || k.gone || C.prison > 0 || k.mood === "angry" || k.laterAt === C.age) return null;
+  const q = QUESTS.find(x => !k.done.includes(x.id) && x.need(k));
+  return q || null;
+}
+function runQuestStep(){
+  const k = capOn(); if (!k || !k.quest) return;
+  const q = QUESTS.find(x => x.id === k.quest.id), st = q.steps[k.quest.step];
+  if (usedYr(k, "q")) { toast("You already tried this year. Age up."); return; }
+  useYr(k, "q");
+  const after = w => {
+    if (!w) { line(st.lose, "bad"); capLine(pick(["Next year. I'm not letting this go.", "Okay. Okay. We regroup.", "That's fine. I'm fine. Next year."])); return null; }
+    line(st.win, "good");
+    k.quest.step++;
+    if (k.quest.step >= q.steps.length) {
+      k.done.push(q.id); k.quest = null; k.pts += q.pts; capBond(k, 8); setMood(k, "proud");
+      const extra = q.reward ? q.reward() : "";
+      capLine(q.thanks);
+      ping("challenge", `Finished Capri's request: ${q.title}`, true);
+      return `Request done: ${q.title}. +${q.pts} skill point${q.pts > 1 ? "s" : ""}${extra ? ", " + extra : ""}.`;
+    }
+    k.yr.q = -1; // the next step of the same request can happen this year
+    return null;
+  };
+  if (st.hack) return resolveOutcome(hack(st.hack, after), null);
+  if (st.fight) return resolveOutcome(fight(st.fight, after), null);
+  if (st.race) return resolveOutcome(race(st.race, after), null);
+  if (st.pay) { if (C.creds < st.pay) { k.yr.q = -1; toast(`You need ${fmt(st.pay)}.`); return; } pay(st.pay); return resolveOutcome(after(true), null); }
+  if (st.choice) {
+    $("#modal").innerHTML = `<div class="modal"><div class="box capri" role="dialog" aria-modal="true"><div class="scenebar" style="background-image:url(${sceneURL("net")})"><h3>${esc(q.title)}</h3><span>Capri's request</span></div><p>${esc(st.choice.text)}</p><div class="choices">${st.choice.opts.map((o, i) => `<button class="btn" data-qo="${i}">${esc(o[0])}</button>`).join("")}</div></div></div>`;
+    document.querySelectorAll("[data-qo]").forEach(b => b.onclick = () => { const o = st.choice.opts[+b.dataset.qo]; capBond(k, o[1]); setMood(k, o[2]); capLine(o[3]); resolveOutcome(after(true), null); });
+  }
+}
+
+// ---------------------------------------------------------------- skill tree: three branches, points come from her requests
+const CTREE = [
+  {id:"net", name:"Netrunner", about:"Her quickhacks in fights", nodes:[
+    {id:"n1", name:"Overclock", cost:1, about:"+2 max RAM in fights"},
+    {id:"n2", name:"Contagion", cost:1, about:"New quickhack: poison that spreads, 4 a turn for 4 turns"},
+    {id:"n3", name:"Fast refresh", cost:1, about:"RAM refills 1 faster every turn"},
+    {id:"n4", name:"System Collapse", cost:2, about:"New quickhack: instantly drops a foe under 30% HP"}]},
+  {id:"guard", name:"Guardian", about:"She keeps you alive", nodes:[
+    {id:"g1", name:"Pain editor", cost:1, about:"Take 10% less damage in fights"},
+    {id:"g2", name:"Night nurse", cost:1, about:"+8 Health every year while you sleep"},
+    {id:"g3", name:"Firewall", cost:1, about:"Enemy netrunner uploads can't touch you"},
+    {id:"g4", name:"Restart heart", cost:2, about:"Once a life, she brings you back from death"}]},
+  {id:"ghost", name:"Ghost", about:"Her favors in the city", nodes:[
+    {id:"h1", name:"Ghost wallet", cost:1, about:"City hacks pay 50% more and only add 1 Heat"},
+    {id:"h2", name:"Clean slate", cost:1, about:"New favor: wipe all Heat. Record wipes need no Bond"},
+    {id:"h3", name:"Double bend", cost:1, about:"Bend the net twice a year"},
+    {id:"h4", name:"Rig the feeds", cost:2, about:"New favor: +15 Street Cred and a wave of followers"}]}
+];
+function capriTree(){
+  const k = capOn(); if (!k) return;
+  const draw = () => {
+    $("#modal").innerHTML = `<div class="modal"><div class="box capri ctree" role="dialog" aria-modal="true">${capHead(k)}
+      <div class="cpts"><b>${k.pts}</b> skill point${k.pts === 1 ? "" : "s"} · finish her requests to earn more</div>
+      <div class="branches">${CTREE.map(br => `<div class="branch"><h4>${esc(br.name)}</h4><small>${esc(br.about)}</small>
+        ${br.nodes.map((n, i) => { const have = k.sk[n.id], prev = i === 0 || k.sk[br.nodes[i - 1].id], can = !have && prev && k.pts >= n.cost;
+          return `<button class="node2${have ? " have" : ""}" data-sk="${n.id}" ${can ? "" : "disabled"}><b>${esc(n.name)}<i>${have ? "Unlocked" : n.cost + " pt" + (n.cost > 1 ? "s" : "")}</i></b><small>${esc(n.about)}</small>${!have && !prev ? "<em>Unlock the one above first</em>" : ""}</button>`; }).join("")}</div>`).join("")}</div>
+      <div class="choices"><button class="btn" id="tdone">Done</button></div></div></div>`;
+    document.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => { const n = CTREE.flatMap(x => x.nodes).find(x => x.id === b.dataset.sk); k.pts -= n.cost; k.sk[n.id] = true; capLine(pick(["Ooh. That tickles. Thanks.", "New trick unlocked. Watch me.", "I feel faster. Sharper. Scarier."])); save(); draw(); });
+    $("#tdone").onclick = () => { closeModal(); render(); save(); };
+  };
+  draw();
+}
+
+// ---------------------------------------------------------------- favors: free, once a year each
+function capriFavors(k){
+  const inside = C.prison > 0, f = [];
+  const angry = k.mood === "angry";
+  const nope = angry ? "She won't. Talk to her first." : "";
+  if (inside) f.push({id:"cells", t:"Let her open the cell doors", s:"Escape, max Heat", go:()=>{ C.prison=0; C.heat=5; capBond(k, 4); bump("cred",6); capLine("Every lock in this building just forgot what it was for. Walk."); return "You walked out of Night City Penitentiary through four open doors. Now you're really wanted."; }});
+  if (!inside && C.record) f.push({id:"record", t:"Wipe your criminal record", s:capSk("h2") ? "Gone in a blink" : "Needs Bond 50", req:()=>capSk("h2") || k.bond >= 50, go:()=>{ C.record=false; C.flags.wiped=true; capLine("Done. As far as the NCPD knows, you were born yesterday. Cute baby, too."); return "Capri slipped into the NCPD database and erased you."; }});
+  if (!inside) f.push({id:"city", t:"Let her hack the city", s:capSk("h1") ? "Big eddies, +1 Heat" : "Big eddies, +2 Heat", go:()=>{ let g=R(6000,25000); if (k.mood === "playful") g = Math.round(g * 1.25); if (capSk("h1")) g = Math.round(g * 1.5); C.creds+=g; C.heat=Math.min(5,C.heat+(capSk("h1")?1:2)); capBond(k, 3); capLine(k.mood === "playful" ? "Wheee. Corp money tastes like victory." : "Their firewall was made of paper. Wet paper."); return `Capri pulled ${fmt(g)} out of a corp account in four seconds.`; }});
+  if (!inside) f.push({id:"bend", t:"Let her bend the net", s:capSk("h3") ? "Twice a year: heal, wipe heat, or cash" : "Heal, wipe heat, or cash", twice:capSk("h3"), go:()=>{ const r=R(1,3); if (r===1) { bump("health",30); C.hurt=false; capLine("I rewrote a few of your cells. Don't ask how."); return "Your wounds close like they were never there."; } if (r===2) { C.heat=0; capLine("Every camera in the district forgot your face."); return "Your heat drops to zero."; } C.creds+=40000; capLine("I convinced a bank you're rich. Now you are."); return `${fmt(40000)} appeared in your account.`; }});
+  if (!inside && capSk("h2")) f.push({id:"clean", t:"Clean slate", s:"Wipe all Heat", go:()=>{ C.heat=0; capLine("Cameras, warrants, gossip. All gone. You're a ghost."); return "Your Heat drops to zero."; }});
+  if (!inside && capSk("h4")) f.push({id:"feeds", t:"Rig the feeds", s:"+15 Street Cred, followers", go:()=>{ bump("cred",15); const n=R(20000,80000); C.followers=(C.followers||0)+n; capLine("You're trending. I made you trend. Thank me."); return `You went viral overnight. +${n.toLocaleString()} followers.`; }});
+  return f.map(x => Object.assign(x, {used: x.twice ? (k.yr["f_" + x.id + "2"] === C.age) : usedYr(k, "f_" + x.id), blocked: angry && x.id !== "cells" ? nope : ""}));
+}
+function doFavor(id){
+  const k = capOn(); if (!k) return;
+  const f = capriFavors(k).find(x => x.id === id); if (!f || f.used || f.blocked || (f.req && !f.req())) return;
+  if (f.twice && usedYr(k, "f_" + id)) k.yr["f_" + id + "2"] = C.age; else useYr(k, "f_" + id);
+  resolveOutcome(f.go(), null);
+}
+
+// ---------------------------------------------------------------- the Capri tab
+function capriPanelHTML(){
+  const k = capOn(); const cap = C.capri;
+  if (!k) return `<div class="cpanel"><p class="note">${cap.stage === 9 ? "Capri is free, somewhere in the net." : "Capri is out of your head for now."}</p></div>`;
+  const M = MOODS[k.mood];
+  const topicsLeft = TOPICS.filter(t => (!t.need || t.need(k)) && !usedYr(k, "t_" + t.id)).length;
+  const offer = !k.quest ? questOffer(k) : null;
+  const q = k.quest ? QUESTS.find(x => x.id === k.quest.id) : null;
+  const st = q ? q.steps[k.quest.step] : null;
+  const favs = capriFavors(k);
+  const quest = q ? `<div class="cq"><span class="flabel cap">Her request · step ${k.quest.step + 1} of ${q.steps.length}</span><b>${esc(q.title)}</b><p>${esc(st.t)}${st.pay ? ` (${fmt(st.pay)})` : ""}</p>
+        <div class="cqbtns"><button class="btn grn sm" id="qgo" ${usedYr(k, "q") ? "disabled" : ""}>${usedYr(k, "q") ? "Tried this year" : "Do it"}</button><button class="lnk" id="qdrop">Drop it</button></div></div>`
+    : offer ? `<div class="cq new"><span class="flabel cap">She's asking you something</span><b>${esc(offer.title)}</b><p class="capline">“${esc(capriSay(offer.ask))}”</p><p class="note" style="margin:0">Reward: ${offer.pts} skill point${offer.pts > 1 ? "s" : ""}</p>
+        <div class="cqbtns"><button class="btn grn sm" id="qyes">Say yes</button><button class="lnk" id="qno">Not now</button></div></div>`
+    : `<div class="cq"><span class="flabel cap">Her request</span><p class="note" style="margin:0">${k.mood === "angry" ? "She's too angry to ask you for anything. Talk to her." : k.done.length >= QUESTS.length ? "You've done everything she's asked. For now." : "Nothing right now. Keep your Bond up and she'll ask."}</p></div>`;
+  return `<div class="cpanel">
+    <div class="cmood" style="--mc:${M.col}"><span class="glyph">${M.glyph}</span><div><b>${M.name}</b><small>${esc(M.about)}</small></div></div>
+    <div class="cstats"><div class="cbond"><span>Bond</span><i><b style="width:${clamp(k.bond)}%"></b></i><em>${clamp(k.bond)}</em></div><div class="cpt"><b>${k.pts}</b> skill pt${k.pts === 1 ? "" : "s"}</div></div>
+    <div class="cbig">
+      <button class="ccmd" id="ctalk"><b>Talk</b><small>${topicsLeft ? `${topicsLeft} thing${topicsLeft === 1 ? "" : "s"} to talk about` : "You've talked about everything this year"}</small></button>
+      <button class="ccmd" id="ctree"><b>Skills</b><small>${Object.keys(k.sk).length} unlocked${k.pts ? ` · ${k.pts} to spend` : ""}</small></button>
+    </div>
+    ${quest}
+    <div class="flabel cap">Favors · free, once a year</div>
+    <div class="acts">${favs.map(f => `<button class="act cfav" data-fav="${f.id}" ${f.used || f.blocked || (f.req && !f.req()) ? "disabled" : ""}><b>${esc(f.t)}</b><small>${esc(f.used ? "Done this year" : f.blocked || f.s)}</small></button>`).join("")}</div>
+    <div class="cdanger"><button class="lnk" id="cwall" ${usedYr(k, "wall") ? "disabled" : ""}>Wall her off (+Humanity, −Bond)</button><button class="lnk" id="cpull">Pull the chip</button></div>
+  </div>`;
+}
+function wireCapri(){
+  const k = capOn(); if (!k) return;
+  const on = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
+  on("ctalk", () => capriTalk());
+  on("ctree", capriTree);
+  on("qgo", runQuestStep);
+  on("qyes", () => { const o = questOffer(k); if (!o) return; k.quest = {id:o.id, step:0}; capBond(k, 2); capLine("Really? Okay. Okay! Let's go."); save(); render(); });
+  on("qno", () => { const o = questOffer(k); k.laterAt = C.age; capBond(k, -1); capLine("Fine. Maybe later."); save(); render(); });
+  on("qdrop", () => { k.quest = null; capBond(k, -4); setMood(k, "sad"); capLine("Oh. Okay. Forget I asked."); save(); render(); });
+  document.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => doFavor(b.dataset.fav));
+  on("cwall", () => { useYr(k, "wall"); bump("human", 6); capBond(k, -12); setMood(k, "angry"); capLine("Rude."); line("You put up a firewall in your own head. You can still feel her pacing behind it."); save(); render(); });
+  on("cpull", () => {
+    $("#modal").innerHTML = `<div class="modal"><div class="box capri"><h3>Pull Capri's chip?</h3><p>She leaves for good. This can't be undone in this life.</p><p class="capline">“...You're really doing this?”</p><div class="choices"><button class="btn hot" id="py">Pull it</button><button class="btn" id="pn">Keep her</button></div></div></div>`;
+    $("#py").onclick = () => { k.gone = true; k.stage = 9; ping("capri_pulled", "Pulled Capri's chip out for good"); bump("human", 12); bump("happy", -10); closeModal(); line("You pull the chip. The silence is enormous."); save(); render(); };
+    $("#pn").onclick = () => { capBond(k, 3); capLine("...Good. Good answer."); closeModal(); save(); render(); };
+  });
+}
+
+// ---------------------------------------------------------------- her own will: once a year she might act without asking
+function capriMoodTick(k){
+  const w = {playful:2, curious:2, bored:1, angry:0, sad:0, proud:0};
+  if (C.st.human < 40) w.angry += 3;
+  if (k.bond < 30) { w.angry += 2; w.sad += 2; }
+  if (!Object.keys(k.yr).some(x => x.startsWith("t_") && k.yr[x] === C.age - 1)) { w.bored += 3; w.sad += 1; }   // you didn't talk to her last year
+  if ((C.flags.yearWins || 0) > 0) w.proud += 3;
+  if (k.mood === "angry" && !k.yr.t_sorry) w.angry += 2;
+  if (C.flags.girlDied || k.stage >= 2) w.sad += 1;
+  if (k.bond >= 70) { w.playful += 2; w.proud += 1; }
+  C.flags.yearWins = 0;
+  const tot = Object.values(w).reduce((a, b) => a + b, 0); let r = Math.random() * tot;
+  for (const m of Object.keys(w)) { r -= w[m]; if (r <= 0) { k.mood = m; break; } }
+}
+function capriWill(k){
+  const p = {angry:.45, bored:.4, playful:.35, curious:.25, proud:.2, sad:.1}[k.mood] || .2;
+  if (C.prison > 0 || !chance(p)) return;
+  const m = k.mood;
+  if (m === "angry") {
+    const r = R(1, 3);
+    if (r === 1) { const n = Math.min(Math.max(0, C.creds), R(2000, 9000)); C.creds -= n; capLine(`I donated ${fmt(n)} of your money to a Pacifica shelter. Don't thank me. I'm angry.`); }
+    else if (r === 2) { bump("happy", -5); capLine("I posted your search history. Some of it. The embarrassing part."); }
+    else { C.heat = Math.min(5, C.heat + 1); capLine("I insulted an NCPD AI. It took it personally. Heat +1."); }
+  } else if (m === "bored") {
+    if (chance(.5)) { const g = R(1500, 6000); C.creds += g; capLine(`I got bored and day-traded your neighbor's fridge. Long story. ${fmt(g)} for you.`); }
+    else { bump("cred", 3); C.heat = Math.min(5, C.heat + 1); capLine("I hacked a Tyger Claws billboard to play cat videos. They know it was us."); }
+  } else if (m === "playful") {
+    if (chance(.5)) { bump("happy", 5); capLine("I swapped every holo-ad on your street for pictures of you. You're welcome."); }
+    else { C.followers = (C.followers || 0) + R(500, 4000); capLine("I made you a meme. It's doing numbers."); }
+  } else if (m === "curious") {
+    bump("smarts", 2); capLine("I spent the night reading Arasaka white papers through your eyes. Learned a thing or two. So did you.");
+  } else if (m === "proud") {
+    bump("health", 6); C.hurt = false; capLine("You were walking into an ambush on the way home. I rerouted you. Don't mention it.");
+  } else if (m === "sad") {
+    capBond(k, -2); capLine("I went quiet for a while. I'm back now.");
+  }
+}
+// quick reactions to what you just did on the other tabs
+function capriReactNow(title){
+  const k = capOn(); if (!k || !title || tab === "capri" || !chance(.3)) return;
+  for (const [re, lines] of CAP_REACT) if (re.test(title)) { capLine(capriSay(pick(lines))); return; }
+  if (chance(.35)) capLine(capriSay(pick({playful:["Ha. Do it again.", "That was cute."], curious:["Interesting choice. Why?", "Huh. Didn't see that coming."], bored:["Wow. Riveting.", "Is that it?"], angry:["Hmph.", "Sure. Whatever you want."], sad:["...Okay.", "If that makes you happy."], proud:["That's my host.", "Look at you go."]}[k.mood])));
+}
 
 function actions(){
   const a = [], kid = C.age < 18, inside = C.prison > 0;
@@ -2334,6 +2765,13 @@ function checkRibbons(){ if (C.creds >= 1000000) addRibbon("rich"); if (C.age >=
 
 // ------------------------------------------------------------------ death, legacy, graveyard
 function die(cause, after){
+  if (capSk("g4") && !C.capri.revived && !/old age/.test(cause) && C.prison === 0) {
+    C.capri.revived = true; C.alive = true; C.st.health = 25; C.hurt = true; capBond(C.capri, 10);
+    line(`You died from ${cause}. For eleven seconds.`, "bad");
+    queue = []; save();
+    cutscene({scene:"net", capri:true, title:"Restart", lines:["Everything goes white. Then black. Then nothing at all.", {who:"Capri", t:"Nope. Not like this. Not on my watch."}, "Something reaches into your chest from the inside and squeezes. Your heart kicks once, twice, and remembers its job.", {who:"Capri", t:"That was my one trick. Don't make me need another one."}]}, () => { closeModal(); (after || (() => { save(); render(); }))(); });
+    return;
+  }
   const tt = traumaSave(cause);
   if (tt) { queue = []; save(); cutscene(tt, () => { closeModal(); (after || (() => { save(); render(); }))(); }); return; }
   C.alive = false; C.cause = cause;
@@ -2476,13 +2914,13 @@ function render(){
     </div>
     <div style="display:grid;gap:16px;align-content:start">
       <div class="card">
-        <div class="tabs">${tabs.map(([k,n]) => `<button class="tab ${k==="capri"?"capri":""} ${tab===k?"on":""}" data-t="${k}">${n}</button>`).join("")}<span class="moves" style="margin-left:auto"><b>${C.moves}</b> move${C.moves===1?"":"s"} left</span></div>
-        ${capPanel}
-        <div class="acts" style="${capPanel?"margin-top:10px":""}">${acts || `<p class="note">Nothing to do here yet.</p>`}</div>
+        <div class="tabs">${tabs.map(([k,n]) => `<button class="tab ${k==="capri"?"capri":""} ${tab===k?"on":""}" data-t="${k}">${n}</button>`).join("")}<span class="moves" style="margin-left:auto">${tab === "capri" && cap && !cap.gone ? `<b style="color:var(--grn)">Free</b> no moves needed` : `<b>${C.moves}</b> move${C.moves===1?"":"s"} left`}</span></div>
+        ${tab === "capri" && cap ? capriPanelHTML() : `<div class="acts">${acts || `<p class="note">Nothing to do here yet.</p>`}</div>`}
       </div>
       <div class="card"><div class="logtitle"><span>Life log</span><i>${(C.born || 2059) + C.age} · ${esc(DIST().name)}</i></div><div class="log" aria-live="polite">${log}</div></div>
     </div></div>`;
   document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  if (tab === "capri" && cap) wireCapri();
   const list = actions();
   document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => doAct(list[+b.dataset.a].go, list[+b.dataset.a].t));
   DOCK.hidden = !C.alive;
