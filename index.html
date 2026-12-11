@@ -621,6 +621,49 @@ kbd{font:700 11px "Chakra Petch",sans-serif;border:1px solid var(--edge);padding
   .pk-o small{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.pk-foe,.pk-me,.pk-flash,.pk-next{animation:none!important}}
+
+/* ---------------------------------------------------------------- Pokémon-style minigames */
+.pk-stage img.pk-ice{width:calc(var(--u) * 46);left:calc(var(--u) * 157);top:calc(var(--u) * 6);animation:pkbob 1.6s steps(4) infinite}
+@keyframes pkbob{50%{transform:translateY(calc(var(--u) * -3))}}
+.pk-stage img.pk-ice.lungef{animation:pklungef .42s steps(6)}
+.pk-stage img.pk-ice.faint{animation:pkfaint .7s steps(8) forwards}
+.pk-me.glitch{animation:pkglitch .65s steps(1) 2}
+.pk-bar.trace i{color:#ff5a7c}
+.pk-hackwrap{display:grid;gap:6px}
+.pk-hlog{min-height:0;font-size:15px;padding:6px 12px;cursor:default}
+.pk-hgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0}
+.pk-hgrid .node{font:600 17px "Pixelify Sans",monospace;background:#f8f4e8;color:#1a1420;border:2px solid #2a2440;border-radius:4px;min-height:44px;box-shadow:inset 0 -3px 0 #d8d0bc;cursor:pointer}
+.pk-hgrid .node:hover:not(:disabled):not(.bad):not(.sel):not(.hint){background:#fff;border-color:#fcee0a}
+.pk-hgrid .node.sel{background:#fcee0a;border-color:#ff2052}
+.pk-hgrid .node.hint{background:#2bff9e;border-color:#109a58}
+.pk-hgrid .node.bad{background:#ff5a7c;color:#fff;border-color:#b81828}
+.pk-hgrid .node.done{background:#2a2440;color:#5a4a6a;border-color:#2a2440;box-shadow:none;opacity:.5}
+.pk-hcmd{grid-template-columns:1fr 1fr}
+@media(min-width:700px){.pkmini .pk-hgrid{grid-template-columns:repeat(10,minmax(0,1fr))}.pkmini .pk-hackwrap{grid-template-columns:minmax(0,1fr) 260px}.pkmini .pk-hgrid{grid-column:1/-1;order:3}.pkmini .pk-hcmd .pk-c{min-height:40px}}
+.pkrace{width:min(100%,520px)}
+.pkr-top{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:#0b0912;border-bottom:3px solid #fcee0a;container-type:inline-size}
+.pkr-top{--u:calc(100cqw / 240)}
+.pkr-top .pk-hp{position:static;width:auto;opacity:1;transform:none;--u:1.6px}
+.pkrace .racewrap{display:flex;justify-content:center;background:#0e0816;padding:6px 0}
+.pkrace .racecv{border:3px solid #2a2440;box-shadow:0 0 0 2px #ff2052}
+.pkr-panel{grid-template-columns:1fr}
+.pk-rlog{min-height:0;font-size:15px;padding:6px 12px;cursor:default}
+.pkr-panel .racepad{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8f4e8;border:3px solid #2a2440;box-shadow:inset 0 0 0 2px #fcee0a;padding:5px}
+.pkr-panel .racepad .pk-c{padding:6px;min-height:52px;text-align:center;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pkr-panel .racepad .pk-c::before{display:none}
+.pkr-panel .fsmall{text-align:center}
+@media(max-width:560px){.pk-hgrid .node{min-height:40px;font-size:15px}.pkr-top .pk-hp{--u:1.35px}}
+.pkrace .racewrap{display:flex;grid-template-columns:none}
+.pkrace .racecv{width:auto;height:min(50dvh,360px);aspect-ratio:180/300;max-height:none;border-radius:0}
+.pkr-panel .racepad button{min-height:52px;font-size:inherit}
+@media(min-width:700px){
+  .pkrace{width:min(100%,640px);grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cv top" "cv panel";grid-template-rows:auto 1fr}
+  .pkrace .racewrap{grid-area:cv;padding:10px;border-right:3px solid #fcee0a;align-items:center}
+  .pkr-top{grid-area:top;grid-template-columns:1fr;border-bottom:0;padding-bottom:0}
+  .pkr-top .pk-hp{--u:2px}
+  .pkr-panel{grid-area:panel;border-top:0;align-content:start}
+  .pkrace .racecv{height:min(420px,calc(100dvh - 70px))}
+}
 </style>
 </head>
 <body>
@@ -1630,55 +1673,106 @@ function resolveOutcome(out, done){
     runGig(g, txt => resolveOutcome(txt, done)); return;
   }
   if (out && out.fight) { startFight(out.fight, win => out.then(win), r => resolveOutcome(r, done)); return; }
-  if (out && out.race) { startRace(out.race, win => { const r = out.then(win); resolveOutcome(r, done); }); return; }
-  if (out && out.hack) { startHack(out.hack, win => { const r = out.then(win); resolveOutcome(r, done); }); return; }
+  if (out && out.race) { startRace(out.race, win => out.then(win), r => resolveOutcome(r, done)); return; }
+  if (out && out.hack) { startHack(out.hack, win => out.then(win), r => resolveOutcome(r, done)); return; }
   if (typeof out === "string") { line(out); }
   if (C.alive && C.st.health <= 0) { closeModal(); die("your injuries", () => { done && done(); render(); save(); }); return; }
   closeModal(); done && done(); render(); save();
 }
 function closeModal(){ $("#modal").innerHTML = ""; }
 
-// ------------------------------------------------------------------ hack mini-game: link matching code nodes before the trace finds you
+// ------------------------------------------------------------------ shared Pokémon-style pieces for the minigames
+function pkTypeSeq(box, msgs, done){
+  if (window.PK_FAST || !msgs.length) { done(); return; }
+  box.innerHTML = `<div class="pk-text full" role="button" tabindex="0" aria-label="Next"><p aria-live="polite"></p><span class="pk-next">▼</span></div>`;
+  const tb = box.firstElementChild, p = tb.querySelector("p"), nx = tb.querySelector(".pk-next");
+  let i = 0, timer = null, full = "", ready = false;
+  const cleanup = () => document.removeEventListener("keydown", key);
+  const next = () => { if (i >= msgs.length) { cleanup(); done(); return; } full = msgs[i++]; ready = false; nx.classList.remove("on"); let j = 0; clearInterval(timer);
+    timer = setInterval(() => { j++; p.textContent = full.slice(0, j); if (j >= full.length) { clearInterval(timer); timer = null; ready = true; nx.classList.add("on"); } }, 22); };
+  const adv = () => { if (timer) { clearInterval(timer); timer = null; p.textContent = full; ready = true; nx.classList.add("on"); return; } if (ready) next(); };
+  const key = ev => { if (["Enter", " ", "z", "Z"].includes(ev.key)) { ev.preventDefault(); adv(); } };
+  tb.onclick = adv; document.addEventListener("keydown", key);
+  next();
+}
+const pkSnap = () => ({creds:C.creds, cred:C.st.cred, followers:C.followers || 0, heat:C.heat, health:C.st.health, smarts:C.st.smarts});
+function pkRows(s0){
+  const rows = [], add = (label, d, money, invert) => { if (!d) return; const good = invert ? d < 0 : d > 0; rows.push(`<li class="${good ? "up" : "down"}"><span>${label}</span><b>${d > 0 ? "+" : "−"}${money ? fmt(Math.abs(d)) : Math.abs(d).toLocaleString()}</b></li>`); };
+  add("Eddies", C.creds - s0.creds, true); add("Street Cred", C.st.cred - s0.cred); add("Followers", (C.followers || 0) - s0.followers); add("Heat", C.heat - s0.heat, false, true); add("Health", C.st.health - s0.health); add("Smarts", C.st.smarts - s0.smarts);
+  return rows;
+}
+// shows the results card inside a battle frame; `then` gives the story result, `after` hands it back to the game
+function pkResults(panel, o){
+  const r = o.after ? o.then(o.win) : null;
+  const rows = pkRows(o.snap).concat(o.extra || []);
+  panel.classList.remove("fmoves");
+  panel.innerHTML = `<div class="pk-res full ${o.cls}"><h3>${esc(o.title)}</h3>${typeof r === "string" ? `<p>${esc(r)}</p>` : o.msg ? `<p>${esc(o.msg)}</p>` : ""}${rows.length ? `<ul>${rows.join("")}</ul>` : ""}${o.cap || ""}<div class="choices"><button class="btn hot" id="${o.id}">Continue</button></div></div>`;
+  const b = document.getElementById(o.id); b.onclick = () => { if (o.after) o.after(r); else o.then(o.win); };
+  if (o.kb) b.focus({preventScroll:true});
+}
+function drawIceSprite(lvl){
+  const g = new Grid(44, 58), core = lvl >= 4 ? "#ff2052" : lvl >= 3 ? "#ffb020" : "#29e7ff", c1 = dk(core, .35), c2 = dk(core, .6), cl = lt(core, .5);
+  for (let y = 4; y < 50; y++) { const half = Math.round(20 * (1 - Math.abs(y - 27) / 23)); for (let x = 22 - half; x <= 22 + half; x++) g.set(x, y, (x + y) % 7 === 0 ? cl : x > 22 ? c1 : (y < 27 ? core : c2)); }
+  for (let y = 10; y < 44; y++) { const half = Math.round(11 * (1 - Math.abs(y - 27) / 17)); for (let x = 22 - half; x <= 22 + half; x++) g.set(x, y, "#0a0814"); }
+  for (let y = 22; y <= 32; y++) { const half = Math.round(8 * Math.sqrt(Math.max(0, 1 - ((y - 27) / 5.5) ** 2))); for (let x = 22 - half; x <= 22 + half; x++) g.set(x, y, "#f4eef6"); }
+  for (let y = 24; y <= 30; y++) for (let x = 19; x <= 25; x++) if (Math.hypot(x - 22, y - 27) < 3.6) g.set(x, y, core);
+  g.rect(21, 26, 2, 2, "#0a0814"); g.set(20, 25, "#ffffff");
+  for (const [x, y] of [[4, 27], [40, 27], [22, 1], [22, 54], [10, 12], [34, 12], [10, 42], [34, 42]]) { g.rect(x - 1, y - 1, 3, 3, cl); g.set(x, y, "#ffffff"); }
+  g.outline("#05040a");
+  return g.url();
+}
+
+// ------------------------------------------------------------------ hack minigame: link matching code nodes before the trace finds you
 // Smarts = more time, a Cyberdeck = hints, Capri = a hint and a little extra time. A wrong link jumps the trace.
-function startHack(target, cb){
-  const lvl = target.lvl || 1;
+function startHack(target, cb, after){
+  const lvl = target.lvl || 1, FAST = !!window.PK_FAST;
   const chars = "0123456789ABCDEF".split("").sort(() => Math.random() - .5).slice(0, 5);
   const pool = [];
   chars.forEach(a => chars.forEach(b => pool.push(a + b)));
   const codes = pool.sort(() => Math.random() - .5).slice(0, 10);
   const nodes = codes.concat(codes).sort(() => Math.random() - .5).map((c, i) => ({i, c, done:false}));
   const capri = C.capri && !C.capri.gone;
-  const H = {need: Math.min(7, 3 + lvl), got: 0, trace: 0, sel: null, hints: (hasImp(C,"port") ? 2 : 0) + (capri ? 1 : 0), over: false, t: 0, msg: "Tap two matching codes to link them."};
+  const H = {need: Math.min(7, 3 + lvl), got: 0, trace: 0, sel: null, hints: (hasImp(C,"port") ? 2 : 0) + (capri ? 1 : 0), over: false, t: 0, msg: "Tap two matching codes to link them.", live:false};
   const secs = Math.max(14, 22 + Math.min(20, C.st.smarts / 5) + (hasImp(C,"port") ? 6 : 0) + (capri ? 4 : 0) - lvl * 3);
+  const snap = pkSnap(), NAME = (target.name || "Netrun").toUpperCase(), ME = (C.handle || C.first || "You").toUpperCase();
+  $("#modal").innerHTML = `<div class="modal pkm"><div class="pk pkmini" role="dialog" aria-modal="true" aria-label="Hack: ${esc(target.name || "Netrun")}">
+    <div class="pk-stage" style="background-image:url(${battleBG("net")})">
+      <div class="pk-hp foe show"><div class="pk-nm"><b>${esc(NAME)}</b><span>ICE Lv${lvl * 10 + 5}</span></div><div class="pk-bar trace"><i>TRACE</i><span><s id="traceb" class="r" style="width:0%"></s></span></div><div class="pk-num"><em id="tracepct">TRACE 0%</em></div></div>
+      <img class="pk-foe px pk-ice" src="${drawIceSprite(lvl)}" alt="ICE">
+      <img class="pk-me px" src="${backSpriteURL(C)}" alt="You">
+      <div class="pk-hp me show"><div class="pk-nm"><b>${esc(ME)}</b><span>${capri ? "+ CAPRI" : hasImp(C,"port") ? "DECK" : "JACKED IN"}</span></div><div class="pk-bar"><i>LINK</i><span><s id="linkb" class="g" style="width:0%"></s></span></div><div class="pk-num"><span id="linkn">0/${H.need}</span><em>${Math.round(secs)}s</em></div></div>
+    </div>
+    <div class="pk-panel" id="hkpanel"></div>
+  </div></div>`;
+  const panel = $("#hkpanel");
+  const bars = () => { const lb = $("#linkb"), ln = $("#linkn"); if (lb) lb.style.width = (H.got / H.need * 100) + "%"; if (ln) ln.textContent = `${H.got}/${H.need}`; };
   const draw = () => {
-    $("#modal").innerHTML = `<div class="modal"><div class="box" role="dialog" aria-modal="true"><h3>${esc(target.name || "Netrun")}</h3>
-      <div class="fight">
-        <div class="hackhead"><span>LINKED ${H.got}/${H.need}</span><span id="tracepct">TRACE ${Math.round(H.trace)}%</span></div>
-        <div class="trace"><b id="traceb" style="width:${H.trace}%"></b></div>
-        <div class="hackgrid">${nodes.map(n => `<button class="node${n.done ? " done" : ""}${H.sel === n.i ? " sel" : ""}" data-n="${n.i}" ${n.done ? "disabled" : ""} aria-label="Code ${esc(n.c)}">${esc(n.c)}</button>`).join("")}</div>
-        <div class="flog" id="hlog">${esc(H.msg)}</div>
-        <div class="choices" style="grid-template-columns:repeat(2,minmax(0,1fr));display:grid;gap:8px">
-          <button class="btn grn" id="hhint" ${H.hints ? "" : "disabled"}>${H.hints ? (hasImp(C,"port") ? "Cyberdeck scan" : "Ask Capri") + ` (${H.hints})` : "No hints"}</button>
-          <button class="btn" id="hquick">Quick resolve</button>
-        </div>
-      </div></div></div>`;
+    panel.innerHTML = `<div class="pk-hackwrap full">
+        <div class="pk-text pk-hlog" id="hlog">${esc(H.msg)}</div>
+        <div class="hackgrid pk-hgrid">${nodes.map(n => `<button class="node${n.done ? " done" : ""}${H.sel === n.i ? " sel" : ""}" data-n="${n.i}" ${n.done ? "disabled" : ""} aria-label="Code ${esc(n.c)}">${esc(n.c)}</button>`).join("")}</div>
+        <div class="pk-cmd pk-hcmd">
+          <button class="pk-c hack" id="hhint" ${H.hints ? "" : "disabled"}><b>${hasImp(C,"port") ? "SCAN" : "CAPRI"}</b><small>${H.hints ? `Show a pair · ${H.hints} left` : "No hints"}</small></button>
+          <button class="pk-c bag" id="hquick"><b>BRUTE</b><small>Quick resolve</small></button>
+        </div></div>`;
     document.querySelectorAll("#modal [data-n]").forEach(b => b.onclick = () => tap(+b.dataset.n));
     $("#hhint").onclick = hint;
     $("#hquick").onclick = () => { if (H.over) return; const w = chance(hackOdds(lvl) - .08); end(w, w ? "You brute-forced it. Messy, but you're in." : "The ICE bounced you out."); };
+    bars();
   };
   const tap = i => {
-    if (H.over) return;
+    if (H.over || !H.live) return;
     const n = nodes[i];
     if (n.done) return;
     if (H.sel === null || H.sel === i) { H.sel = H.sel === i ? null : i; H.msg = H.sel === null ? "Tap two matching codes to link them." : `Find the other ${n.c}.`; draw(); return; }
     const a = nodes[H.sel];
     if (a.c === n.c) {
-      a.done = n.done = true; H.got++; H.sel = null; H.msg = `Linked ${n.c}.`;
-      if (H.got >= H.need) { end(true, "Access granted. You're in."); return; }
+      a.done = n.done = true; H.got++; H.sel = null; H.msg = `Linked ${n.c}! It's super effective.`;
+      if (H.got >= H.need) { bars(); end(true, "Access granted. You're in."); return; }
     } else {
-      H.trace = Math.min(100, H.trace + 12); H.sel = null; H.msg = `${a.c} and ${n.c} don't match. The trace jumped.`;
+      H.trace = Math.min(100, H.trace + 12); H.sel = null; H.msg = `${a.c} and ${n.c} don't match. The trace jumped!`;
       draw();
       document.querySelectorAll(`#modal [data-n="${a.i}"], #modal [data-n="${n.i}"]`).forEach(b => b.classList.add("bad"));
+      const ice = document.querySelector(".pk-ice"); if (ice && !FAST) { ice.classList.remove("lungef"); void ice.offsetWidth; ice.classList.add("lungef"); }
       if (H.trace >= 100) end(false, "Traced. The ICE fried your link.");
       return;
     }
@@ -1690,85 +1784,107 @@ function startHack(target, cb){
     const left = nodes.filter(n => !n.done);
     const c = left[0] && left[0].c;
     if (!c) return;
-    H.msg = hasImp(C,"port") ? "Your Cyberdeck lights up a pair." : "Capri: \"Those two. Obviously.\"";
+    H.msg = hasImp(C,"port") ? "Your Cyberdeck lights up a pair." : "CAPRI: “Those two. Obviously.”";
     draw();
     document.querySelectorAll("#modal [data-n]").forEach(b => { if (nodes[+b.dataset.n].c === c && !nodes[+b.dataset.n].done) b.classList.add("hint"); });
   };
   const tick = () => {
-    if (H.over) return;
+    if (H.over || !H.live) return;
     H.trace = Math.min(100, H.trace + 100 / (secs * 10));
     const b = $("#traceb"), p = $("#tracepct");
     if (b) b.style.width = H.trace + "%";
     if (p) p.textContent = "TRACE " + Math.round(H.trace) + "%";
     if (H.trace >= 100) end(false, "Traced. The ICE fried your link.");
   };
-  H.t = setInterval(tick, 100);
   const end = (win, msg) => {
     if (H.over) return;
     H.over = true; clearInterval(H.t);
-    let fry = "";
-    if (!win) { const s = R(2,5); bump("smarts", -s); fry = `Smarts -${s}`; if (chance(.3)) { bump("health", -R(3,8)); fry += ", and a nosebleed"; } }
-    $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>${win ? "Hack complete" : "Hack failed"}</h3><p>${esc(msg)}</p>${fry ? `<p class="note">${esc(fry)}</p>` : ""}<div class="choices"><button class="btn hot" id="hok">Continue</button></div></div></div>`;
+    if (!win) { bump("smarts", -R(2,5)); if (chance(.3)) bump("health", -R(3,8)); }
     ping(win ? "hack_win" : "hack_loss", `${win ? "Cracked" : "Got traced on"} ${target.name || "a hack"}`, true);
-    $("#hok").onclick = () => cb(win);
+    const ice = document.querySelector(".pk-ice"), me = document.querySelector(".pk-me");
+    if (win && ice) ice.classList.add("faint"); if (!win && me) me.classList.add("glitch");
+    pkTypeSeq(panel, [win ? `${NAME}'s ICE shattered!` : `${ME} got traced!`, msg], () => pkResults(panel, {win, then:cb, after, snap, id:"hok", title:win ? "ACCESS GRANTED" : "TRACED", cls:win ? "win" : "lose", msg}));
   };
-  draw();
+  H.t = setInterval(tick, 100);
+  const go = () => { H.live = true; draw(); };
+  pkTypeSeq(panel, [`${NAME}'s ICE wakes up!`, capri ? "CAPRI: “Match the codes. I'll slow the trace.”" : "Match the code pairs before the trace finds you!"], go);
 }
 
-// ------------------------------------------------------------------ race mini-game: a three-lane runner on a tiny pixel canvas
-// Switch lanes to dodge traffic, hit cyan pads to boost, beat the rival's bar to the line. Reflex chrome slows the
-// traffic down, nomads drive better, Capri grabs the wheel once.
-function startRace(target, cb){
+// ------------------------------------------------------------------ race minigame: a three-lane runner on a pixel canvas
+// Switch lanes to dodge traffic, hit cyan pads to boost, beat the rival to the line. Reflex chrome slows the traffic down,
+// nomads drive better, Capri grabs the wheel once.
+function startRace(target, cb, after){
   const lvl = target.lvl || 1, W = 180, H = 300, LX = [45, 90, 135];
   const capri = C.capri && !C.capri.gone;
-  const R_ = {lane:1, x:LX[1], dist:0, goal:2400, rival:0, speed:0, boost:0, slow:0, hits:0, saved:!capri, obs:[], spawn:0, over:false, raf:0, last:0, flash:0, scroll:0};
+  const R_ = {lane:1, x:LX[1], dist:0, goal:2400, rival:0, speed:0, boost:0, slow:0, hits:0, saved:!capri, obs:[], spawn:0, over:false, raf:0, last:0, flash:0, scroll:0, live:false};
   const traffic = (hasImp(C,"reflex") ? .82 : 1);
   const rivalSpeed = R_.goal / (30 - lvl * 1.6 - (target.rival || 0));     // seconds the rival needs
   const top = 95 + (C.origin === "nomad" ? 10 : 0) + C.st.cred / 10;      // your cruising speed (units/s)
-  $("#modal").innerHTML = `<div class="modal"><div class="box" role="dialog" aria-modal="true"><h3>${esc(target.name || "Street race")}</h3>
-    <div class="fight"><div class="racewrap">
-      <canvas class="racecv" id="rcv" width="${W}" height="${H}" aria-label="Race track"></canvas>
-      <div class="raceside">
-        <div>YOU</div><div class="trace"><b id="rme" style="width:0%"></b></div>
-        <div>${esc(target.foe || "RIVAL")}</div><div class="trace rv"><b id="rrv" style="width:0%"></b></div>
-        <div class="flog" id="rlog">Tap the left or right side (or ← →) to switch lanes. Cyan pads boost you.</div>
-      </div></div>
-      <div class="racepad"><button class="btn" id="rl" aria-label="Left lane">◀</button><button class="btn" id="rr" aria-label="Right lane">▶</button></div>
-      <div class="fsmall"><button class="lnk" id="rq">Auto-resolve</button></div>
-      </div></div></div>`;
+  const snap = pkSnap(), FOE = (target.foe || "RIVAL").toUpperCase(), ME = (C.handle || C.first || "You").toUpperCase();
+  $("#modal").innerHTML = `<div class="modal pkm"><div class="pk pkrace" role="dialog" aria-modal="true" aria-label="Race: ${esc(target.name || "Street race")}">
+    <div class="pkr-top"><div class="pk-hp me show"><div class="pk-nm"><b>${esc(ME)}</b><span>${hasImp(C,"reflex") ? "REFLEX" : C.origin === "nomad" ? "NOMAD" : "DRIVER"}</span></div><div class="pk-bar"><i>DIST</i><span><s id="rme" class="g" style="width:0%"></s></span></div><div class="pk-num"><span id="rhits">Car OK</span><em id="rmep">0%</em></div></div>
+      <div class="pk-hp foe show"><div class="pk-nm"><b>${esc(FOE)}</b><span>Lv${lvl * 10 + 5}</span></div><div class="pk-bar"><i>DIST</i><span><s id="rrv" class="r" style="width:0%"></s></span></div><div class="pk-num"><em id="rrvp">0%</em></div></div></div>
+    <div class="racewrap"><canvas class="racecv" id="rcv" width="${W}" height="${H}" aria-label="Race track"></canvas></div>
+    <div class="pk-panel pkr-panel" id="rcpanel"></div>
+  </div></div>`;
+  const panel = $("#rcpanel");
   const cv = $("#rcv"), g = cv.getContext("2d");
+  const ctrl = () => {
+    panel.innerHTML = `<div class="pk-text pk-rlog full" id="rlog">Tap the left or right side of the road (or ← →) to switch lanes. Cyan pads boost you.</div>
+      <div class="racepad full"><button class="pk-c fight" id="rl" aria-label="Left lane"><b>◀ LEFT</b></button><button class="pk-c fight" id="rr" aria-label="Right lane"><b>RIGHT ▶</b></button></div>
+      <div class="fsmall full"><button class="lnk" id="rq">Auto-resolve</button></div>`;
+    press($("#rl"), () => move(-1)); press($("#rr"), () => move(1));
+    ["#rl", "#rr"].forEach(id => $(id).addEventListener("click", ev => ev.preventDefault()));
+    $("#rq").onclick = () => { if (R_.over) return; const w = chance(raceOdds(lvl) - .08); end(w, w ? "You took it by a bumper." : "Second place. Nobody remembers second place."); };
+  };
   const say = t => { const l = $("#rlog"); if (l) l.textContent = t; };
-  const move = d => { if (!R_.over) R_.lane = Math.max(0, Math.min(2, R_.lane + d)); };
+  const move = d => { if (!R_.over && R_.live) R_.lane = Math.max(0, Math.min(2, R_.lane + d)); };
   // steer on press, not on click: no double-tap zoom, no ghost clicks, one lane per tap
   const press = (el, fn) => el.addEventListener("pointerdown", ev => { ev.preventDefault(); fn(ev); });
-  press($("#rl"), () => move(-1)); press($("#rr"), () => move(1));
   press(cv, ev => { const r = cv.getBoundingClientRect(); move(ev.clientX - r.left < r.width / 2 ? -1 : 1); });
-  ["#rl", "#rr"].forEach(id => $(id).addEventListener("click", ev => ev.preventDefault()));
-  const key = ev => { if (ev.code === "ArrowLeft" || ev.code === "KeyA") { ev.preventDefault(); move(-1); } if (ev.code === "ArrowRight" || ev.code === "KeyD") { ev.preventDefault(); move(1); } };
+  const key = ev => { if (!R_.live) return; if (ev.code === "ArrowLeft" || ev.code === "KeyA") { ev.preventDefault(); move(-1); } if (ev.code === "ArrowRight" || ev.code === "KeyD") { ev.preventDefault(); move(1); } };
   document.addEventListener("keydown", key);
-  $("#rq").onclick = () => { if (R_.over) return; const w = chance(raceOdds(lvl) - .08); end(w, w ? "You took it by a bumper." : "Second place. Nobody remembers second place."); };
-  const car = (x, y, body, glass, glow) => {
-    if (glow) { g.fillStyle = glow; g.fillRect(x - 9, y - 15, 18, 30); }
-    g.fillStyle = "#0b0710"; g.fillRect(x - 8, y - 13, 16, 26);
-    g.fillStyle = body; g.fillRect(x - 7, y - 12, 14, 24);
-    g.fillStyle = glass; g.fillRect(x - 5, y - 7, 10, 5); g.fillRect(x - 5, y + 4, 10, 3);
-    g.fillStyle = "#ffe9a8"; g.fillRect(x - 6, y - 12, 3, 2); g.fillRect(x + 3, y - 12, 3, 2);
-    g.fillStyle = "#ff2052"; g.fillRect(x - 6, y + 10, 3, 2); g.fillRect(x + 3, y + 10, 3, 2);
+  // pixel cars: outline, body, roof, glass, lights
+  const car = (x, y, body, glass, glow, me) => {
+    x = Math.round(x); y = Math.round(y);
+    if (glow) { g.fillStyle = glow; g.fillRect(x - 10, y - 16, 20, 34); }
+    g.fillStyle = "#06040a"; g.fillRect(x - 8, y - 14, 16, 28); g.fillRect(x - 9, y - 10, 18, 6); g.fillRect(x - 9, y + 4, 18, 6);
+    g.fillStyle = body; g.fillRect(x - 7, y - 13, 14, 26);
+    g.fillStyle = dk(body, .35); g.fillRect(x + 4, y - 13, 3, 26); g.fillRect(x - 8, y - 9, 1, 4); g.fillRect(x + 7, y - 9, 1, 4); g.fillRect(x - 8, y + 5, 1, 4); g.fillRect(x + 7, y + 5, 1, 4);
+    g.fillStyle = lt(body, .3); g.fillRect(x - 6, y - 12, 2, 24);
+    g.fillStyle = glass; g.fillRect(x - 5, y - 8, 10, 5); g.fillRect(x - 5, y + 4, 10, 3);
+    g.fillStyle = dk(body, .2); g.fillRect(x - 5, y - 3, 10, 7);
+    if (me) { g.fillStyle = "#29e7ff"; g.fillRect(x - 1, y - 13, 2, 26); }
+    g.fillStyle = "#ffe9a8"; g.fillRect(x - 6, y - 14, 3, 2); g.fillRect(x + 3, y - 14, 3, 2);
+    g.fillStyle = "#ff2052"; g.fillRect(x - 6, y + 12, 3, 2); g.fillRect(x + 3, y + 12, 3, 2);
   };
+  const SIGN = ["#ff3ea5", "#29e7ff", "#ffd27a", "#2bff9e"];
   const draw = () => {
-    g.fillStyle = "#120a1a"; g.fillRect(0, 0, W, H);
-    g.fillStyle = "#1c1227"; g.fillRect(22, 0, W - 44, H);
-    g.fillStyle = "#ff2052"; g.fillRect(20, 0, 2, H); g.fillRect(W - 22, 0, 2, H);
-    g.fillStyle = "#3a2347";
+    // buildings scroll by on both sides
+    g.fillStyle = "#0e0816"; g.fillRect(0, 0, W, H);
+    const bs = R_.scroll * .55;
+    for (let side = 0; side < 2; side++) for (let i = -1; i < 8; i++) {
+      const y = ((i * 48 + bs) % (48 * 8)) - 48, x = side ? W - 18 : 0, seed = (i + 20) * 7 + side * 3;
+      g.fillStyle = seed % 3 ? "#1a1028" : "#20142e"; g.fillRect(x, y, 18, 44);
+      for (let wy = 4; wy < 40; wy += 5) for (let wx = 3; wx < 15; wx += 4) if ((wx * 7 + wy * 3 + seed) % 5 < 2) { g.fillStyle = (wx + wy + seed) % 3 ? "#ffd27a" : "#5fe9ff"; g.fillRect(x + wx, y + wy, 2, 2); }
+      if (seed % 4 === 0) { g.fillStyle = SIGN[seed % 4 === 0 ? (seed >> 2) % 4 : 0]; g.fillRect(side ? x - 2 : x + 16, y + 10, 4, 18); }
+    }
+    // road, sidewalks and lane dashes
+    g.fillStyle = "#3a3448"; g.fillRect(18, 0, 4, H); g.fillRect(W - 22, 0, 4, H);
+    g.fillStyle = "#1c1627"; g.fillRect(22, 0, W - 44, H);
+    for (let y = (R_.scroll % 20) - 20; y < H; y += 20) { g.fillStyle = "#241d32"; g.fillRect(22, y, W - 44, 1); }
+    g.fillStyle = "#ff2052"; g.fillRect(22, 0, 1, H); g.fillRect(W - 23, 0, 1, H);
+    g.fillStyle = "#fcee0a";
     for (let y = (R_.scroll % 24) - 24; y < H; y += 24) { g.fillRect(66, y, 2, 12); g.fillRect(112, y, 2, 12); }
-    // city lights on the sides
-    for (let y = (R_.scroll * .5 % 40) - 40; y < H; y += 40) { g.fillStyle = "#29e7ff"; g.fillRect(6, y, 4, 2); g.fillStyle = "#ffc24a"; g.fillRect(W - 10, y + 18, 4, 2); }
+    // puddles reflecting neon
+    for (let i = 0; i < 4; i++) { const y = ((i * 83 + R_.scroll) % (H + 40)) - 20; g.globalAlpha = .35; g.fillStyle = SIGN[i]; g.fillRect(30 + i * 36, y, 10, 2); g.globalAlpha = 1; }
     R_.obs.forEach(o => {
-      if (o.kind === "pad") { g.fillStyle = "#29e7ff"; g.fillRect(LX[o.lane] - 9, o.y - 4, 18, 8); g.fillStyle = "#0b0710"; g.fillRect(LX[o.lane] - 3, o.y - 3, 6, 2); g.fillRect(LX[o.lane] - 2, o.y, 4, 2); }
+      if (o.kind === "pad") { g.fillStyle = "#06040a"; g.fillRect(LX[o.lane] - 10, o.y - 5, 20, 10); g.fillStyle = "#29e7ff"; g.fillRect(LX[o.lane] - 9, o.y - 4, 18, 8); g.fillStyle = "#e8fbff"; g.fillRect(LX[o.lane] - 3, o.y - 3, 6, 2); g.fillRect(LX[o.lane] - 2, o.y, 4, 2); }
       else car(LX[o.lane], o.y, o.col, "#2a3550", null);
     });
-    if (!(R_.flash > 0 && Math.floor(R_.flash * 10) % 2)) car(R_.x, 258, "#ff2052", "#29e7ff", R_.boost > 0 ? "rgba(41,231,255,.35)" : null);
-    if (R_.dist > R_.goal - 300) { const fy = 258 - (R_.goal - R_.dist) * .8; for (let i = 0; i < 17; i++) { g.fillStyle = i % 2 ? "#f3e9f5" : "#0b0710"; g.fillRect(22 + i * 8, fy, 8, 4); } }
+    if (!(R_.flash > 0 && Math.floor(R_.flash * 10) % 2)) car(R_.x, 258, "#ff2052", "#29e7ff", R_.boost > 0 ? "rgba(41,231,255,.35)" : null, true);
+    if (R_.boost > 0) { g.fillStyle = "#29e7ff"; for (let i = 0; i < 4; i++) g.fillRect(R_.x - 6 + i * 4, 274 + (Math.floor(R_.scroll / 6 + i) % 3) * 3, 2, 4); }
+    if (R_.dist > R_.goal - 300) { const fy = 258 - (R_.goal - R_.dist) * .8; for (let i = 0; i < 17; i++) { g.fillStyle = i % 2 ? "#f3e9f5" : "#0b0710"; g.fillRect(22 + i * 8, fy, 8, 4); g.fillStyle = i % 2 ? "#0b0710" : "#f3e9f5"; g.fillRect(22 + i * 8, fy + 4, 8, 4); } }
   };
   const step = now => {
     if (R_.over) return;
@@ -1788,14 +1904,15 @@ function startRace(target, cb){
     R_.obs = R_.obs.filter(o => o.y < H + 20 && !o.gone);
     for (const o of R_.obs) {
       if (o.lane !== R_.lane || Math.abs(o.y - 258) > (o.kind === "pad" ? 14 : 22)) continue;
-      if (o.kind === "pad") { o.gone = true; R_.boost = 1.6; say("Boost!"); continue; }
-      if (!R_.saved) { R_.saved = true; o.gone = true; R_.lane = R_.lane === 1 ? (chance(.5) ? 0 : 2) : 1; say("Capri yanked the wheel. \"Eyes up, choom.\""); continue; }
-      o.gone = true; R_.hits++; R_.slow = .9; R_.flash = .9; R_.speed *= .4; say(R_.hits >= 4 ? "That's the car totaled." : `Crash! (${R_.hits}/4)`);
+      if (o.kind === "pad") { o.gone = true; R_.boost = 1.6; say("BOOST! It's super effective."); continue; }
+      if (!R_.saved) { R_.saved = true; o.gone = true; R_.lane = R_.lane === 1 ? (chance(.5) ? 0 : 2) : 1; say("CAPRI yanked the wheel! “Eyes up, choom.”"); continue; }
+      o.gone = true; R_.hits++; R_.slow = .9; R_.flash = .9; R_.speed *= .4; say(R_.hits >= 4 ? "That's the car totaled." : `CRASH! The car took a hit (${R_.hits}/4).`);
+      const h = $("#rhits"); if (h) h.textContent = R_.hits ? `Damage ${R_.hits}/4` : "Car OK";
       if (R_.hits >= 4) { draw(); end(false, "You wrecked the car.", true); return; }
     }
-    const me = $("#rme"), rv = $("#rrv");
-    if (me) me.style.width = Math.min(100, R_.dist / R_.goal * 100) + "%";
-    if (rv) rv.style.width = Math.min(100, R_.rival / R_.goal * 100) + "%";
+    const me = $("#rme"), rv = $("#rrv"), mp = Math.min(100, R_.dist / R_.goal * 100), rp = Math.min(100, R_.rival / R_.goal * 100);
+    if (me) me.style.width = mp + "%"; if (rv) rv.style.width = rp + "%";
+    const a = $("#rmep"), b = $("#rrvp"); if (a) a.textContent = Math.round(mp) + "%"; if (b) b.textContent = Math.round(rp) + "%";
     draw();
     if (R_.dist >= R_.goal) { end(true, "First across the line!"); return; }
     if (R_.rival >= R_.goal) { end(false, `${target.foe || "The rival"} crossed the line first.`); return; }
@@ -1803,16 +1920,15 @@ function startRace(target, cb){
   };
   const end = (win, msg, wreck) => {
     if (R_.over) return;
-    R_.over = true; cancelAnimationFrame(R_.raf); document.removeEventListener("keydown", key);
-    let note = "";
-    if (wreck) { const h = R(6, 14); bump("health", -h); C.hurt = true; note = `Health -${h}`; }
-    $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>${win ? "You won the race" : wreck ? "Wrecked" : "You lost the race"}</h3><p>${esc(msg)}</p>${note ? `<p class="note">${esc(note)}</p>` : ""}<div class="choices"><button class="btn hot" id="rok">Continue</button></div></div></div>`;
+    R_.over = true; cancelAnimationFrame(R_.raf); document.removeEventListener("keydown", key); cv.id = "rcvdone";
+    if (wreck) { bump("health", -R(6, 14)); C.hurt = true; }
     if (win) C.flags.raceWins = (C.flags.raceWins || 0) + 1;
     ping(win ? "race_win" : "race_loss", `${win ? "Won" : "Lost"} ${target.name || "a street race"}`, true);
-    $("#rok").onclick = () => cb(win);
+    pkTypeSeq(panel, [win ? `${ME} wins the race!` : wreck ? `${ME}'s car is totaled!` : `${FOE} wins the race!`, msg], () => pkResults(panel, {win, then:cb, after, snap, id:"rok", title:win ? "FIRST PLACE" : wreck ? "WRECKED" : "SECOND PLACE", cls:win ? "win" : "lose", msg}));
   };
   draw();
-  R_.raf = requestAnimationFrame(t => { R_.last = t; R_.raf = requestAnimationFrame(step); });
+  const go = () => { ctrl(); R_.live = true; R_.raf = requestAnimationFrame(t => { R_.last = t; R_.raf = requestAnimationFrame(step); }); };
+  pkTypeSeq(panel, [`${FOE} wants to race!`, `${target.name || "Street race"}. 3... 2... 1... GO!`], go);
 }
 
 // ------------------------------------------------------------------ fight: a turn-based duel
