@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="NEON LIFE">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230b0710'/%3E%3Crect x='3' y='3' width='3' height='10' fill='%23ff2052'/%3E%3Crect x='10' y='3' width='3' height='10' fill='%23ff2052'/%3E%3Crect x='6' y='5' width='4' height='3' fill='%232bff9e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Pixelify+Sans:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a game, loud but readable
    IDEA a street-level life terminal: a cheap neon handheld that logs your whole life in Night City
@@ -510,6 +510,117 @@ kbd{font:700 11px "Chakra Petch",sans-serif;border:1px solid var(--edge);padding
 .node2.have{background:#0f2a1c;border-color:var(--grn);opacity:1;cursor:default}
 .node2:disabled:not(.have){opacity:.5;cursor:not-allowed}
 @media(max-width:640px){.branches{grid-template-columns:1fr}.cbig{grid-template-columns:1fr 1fr}.chead .cbond i{width:70px}}
+
+/* ---------------------------------------------------------------- Pokémon GBA-style battles, Night City colors */
+.pkm{padding:10px}
+.pk{width:min(100%,700px);background:#06040a;border:3px solid #fcee0a;box-shadow:0 0 0 3px #06040a,0 0 0 5px #ff2052,0 20px 60px rgba(0,0,0,.7);font-family:"Pixelify Sans","Chakra Petch",monospace;display:grid}
+.pk-stage{position:relative;aspect-ratio:240/128;background-size:100% 100%;image-rendering:pixelated;overflow:hidden;container-type:inline-size}
+.pk-stage{--u:calc(100cqw / 240)}
+.pk-stage img.pk-foe,.pk-stage img.pk-me{position:absolute;image-rendering:pixelated;will-change:transform}
+.pk-stage img.pk-foe{width:calc(var(--u) * 50);left:calc(var(--u) * 155);top:calc(var(--u) * 4.5)}
+.pk-stage img.pk-me{width:calc(var(--u) * 74);left:calc(var(--u) * 25);top:calc(var(--u) * 64)}
+.pk-hp{position:absolute;width:calc(var(--u) * 106);background:#f8f4e8;color:#1a1420;border:calc(var(--u) * 1.5) solid #2a2440;border-radius:calc(var(--u) * 6) calc(var(--u) * 2);box-shadow:inset 0 calc(var(--u) * -2) 0 #d8d0bc,calc(var(--u) * 2) calc(var(--u) * 2) 0 rgba(0,0,0,.45);padding:calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * 3);opacity:0;transition:opacity .25s,transform .35s steps(6)}
+.pk-hp.foe{left:calc(var(--u) * 6);top:calc(var(--u) * 7);transform:translateX(-30%)}
+.pk-hp.me{left:calc(var(--u) * 128);top:calc(var(--u) * 74);transform:translateX(30%)}
+.pk-hp.show{opacity:1;transform:none}
+.pk-hp::before{content:"";position:absolute;inset:calc(var(--u) * -1.5) auto calc(var(--u) * -1.5) calc(var(--u) * -1.5);width:calc(var(--u) * 3);background:#ff2052}
+.pk-hp.me::before{background:#29e7ff}
+.pk-nm{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:clamp(10px,calc(var(--u) * 7.5),17px);line-height:1.1}
+.pk-nm b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-nm span{font-size:.85em;color:#5a4a6a}
+.pk-bar{display:flex;align-items:center;gap:calc(var(--u) * 2);margin-top:calc(var(--u) * 2);background:#2a2440;padding:calc(var(--u) * 1) calc(var(--u) * 2);border-radius:calc(var(--u) * 3)}
+.pk-bar i{font-style:normal;font-weight:600;color:#fcee0a;font-size:clamp(8px,calc(var(--u) * 5),12px);line-height:1}
+.pk-bar span{flex:1;height:calc(var(--u) * 4);background:#4a4458;border-radius:calc(var(--u) * 2);overflow:hidden}
+.pk-bar s{display:block;height:100%;width:100%;text-decoration:none;transition:width .55s linear,background-color .2s}
+.pk-bar s.g{background:#38e878;box-shadow:inset 0 calc(var(--u) * -1.5) 0 #1fa850}
+.pk-bar s.y{background:#f8d030;box-shadow:inset 0 calc(var(--u) * -1.5) 0 #c8a010}
+.pk-bar s.r{background:#f84050;box-shadow:inset 0 calc(var(--u) * -1.5) 0 #b81828}
+.pk-num{display:flex;justify-content:space-between;font-size:clamp(10px,calc(var(--u) * 7),16px);margin-top:calc(var(--u) * 1);font-variant-numeric:tabular-nums;line-height:1.1}
+.pk-hp.foe .pk-num{justify-content:flex-end}
+.pk-num em{font-style:normal;color:#5a4a6a}
+.pk-tags{display:flex;flex-wrap:wrap;gap:2px;margin-top:calc(var(--u) * 1)}
+.pk-tags:empty{display:none}
+.pk-tags .ftag{font:600 clamp(8px,calc(var(--u) * 4.5),11px)/1.2 "Pixelify Sans",monospace;background:#2a2440;color:#fcee0a;border:0;padding:1px 4px;border-radius:2px}
+.pk-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.pk-flash.go{animation:pkflash .75s steps(1) forwards}
+@keyframes pkflash{0%,24%,48%{opacity:1}12%,36%,60%,100%{opacity:0}}
+.pk-foe.in{animation:pkinR 1s steps(16) both}
+.pk-me.in{animation:pkinL 1s steps(16) both}
+@keyframes pkinR{0%,45%{transform:translateX(calc(var(--u) * 140))}100%{transform:none}}
+@keyframes pkinL{0%,45%{transform:translateX(calc(var(--u) * -140))}100%{transform:none}}
+.pk-me.lunge{animation:pklunge .42s steps(6)}
+.pk-foe.lungef{animation:pklungef .42s steps(6)}
+@keyframes pklunge{40%{transform:translate(calc(var(--u) * 14),calc(var(--u) * -8))}}
+@keyframes pklungef{40%{transform:translate(calc(var(--u) * -14),calc(var(--u) * 8))}}
+.blink{animation:pkblink .52s steps(1)}
+@keyframes pkblink{0%,30%,60%{opacity:0}15%,45%,80%,100%{opacity:1}}
+.pk-foe.glitch{animation:pkglitch .65s steps(1)}
+@keyframes pkglitch{0%{filter:drop-shadow(3px 0 #29e7ff) drop-shadow(-3px 0 #ff2052);transform:translateX(3px)}20%{filter:hue-rotate(90deg) saturate(3);transform:translateX(-4px) skewX(8deg)}40%{filter:invert(1);transform:none}55%{filter:drop-shadow(-4px 0 #2bff9e);transform:translateX(5px)}75%{filter:none;opacity:.4}100%{filter:none;opacity:1;transform:none}}
+.pk-me.healfx{animation:pkheal .65s}
+@keyframes pkheal{30%{filter:brightness(1.6) drop-shadow(0 0 6px #2bff9e)}}
+.faint{animation:pkfaint .7s steps(8) forwards}
+@keyframes pkfaint{to{transform:translateY(60%);clip-path:inset(0 0 100% 0);opacity:.2}}
+.pk-me.fleeout{animation:pkflee .55s steps(8) forwards}
+@keyframes pkflee{to{transform:translateX(-140%)}}
+.pk-panel{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:6px;padding:6px;background:#0b0912;border-top:3px solid #fcee0a;min-height:132px}
+.pk-panel .full{grid-column:1/-1}
+.pk-text{position:relative;background:#120e1c;border:3px solid #2a2440;box-shadow:inset 0 0 0 2px #ff2052;padding:10px 14px;color:#f4eef6;font-size:clamp(15px,2.6vw,19px);line-height:1.4;min-height:108px;cursor:pointer}
+.pk-text p{margin:0}
+.pk-text.full{min-height:120px}
+.pk-next{position:absolute;right:12px;bottom:6px;color:#fcee0a;opacity:0}
+.pk-next.on{opacity:1;animation:pknext .7s steps(2) infinite}
+@keyframes pknext{50%{transform:translateY(3px)}}
+.pk-q b{color:#fcee0a;font-weight:600}
+.pk-intel{color:#ffb020;font-size:.82em;margin-top:6px!important}
+.pk-intel.sm{margin:0 0 6px!important;font-size:14px}
+.pk-loaded{color:#2bff9e;font-size:.8em;margin-top:6px!important}
+.pk-loaded .lnk{font-size:13px}
+.pk-cmd{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#f8f4e8;border:3px solid #2a2440;box-shadow:inset 0 0 0 2px #fcee0a;padding:6px}
+.pk-c{display:grid;align-content:center;gap:1px;text-align:left;background:none;border:0;border-radius:4px;padding:6px 8px 6px 20px;cursor:pointer;font-family:inherit;position:relative;min-height:48px}
+.pk-c b{font-size:clamp(16px,2.8vw,21px);font-weight:600;letter-spacing:.02em;line-height:1}
+.pk-c small{font:12px/1.2 "IBM Plex Sans",sans-serif;color:#5a4a6a}
+.pk-c.fight b{color:#d8102e}.pk-c.chrome b{color:#b07800}.pk-c.hack b{color:#109a58}.pk-c.bag b{color:#1878b8}
+.pk-c:hover:not(:disabled),.pk-c:focus-visible{background:#ece4d0;outline:none}
+.pk-c:hover:not(:disabled)::before,.pk-c:focus-visible::before{content:"▶";position:absolute;left:5px;top:50%;transform:translateY(-50%);color:#1a1420;font-size:13px}
+.pk-c:disabled{opacity:.35;cursor:not-allowed}
+.pk-sub{background:#120e1c;border:3px solid #2a2440;box-shadow:inset 0 0 0 2px #ff2052;padding:8px 10px;color:#f4eef6}
+.pk-subhead{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.pk-subhead b{font-size:18px;font-weight:600;color:#ff5a7c;letter-spacing:.04em}
+.pk-subhead.yel b{color:#fcee0a}.pk-subhead.grn b{color:#2bff9e}.pk-subhead.cyan b{color:#29e7ff}
+.pk-back{margin-left:auto;background:none;border:0;color:#b9aec7;font:600 15px "Pixelify Sans",monospace;cursor:pointer;min-height:36px;padding:0 6px}
+.pk-back:hover,.pk-back:focus-visible{color:#fcee0a;outline:none}
+.pk-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pk-o{display:grid;gap:2px;align-content:start;text-align:left;background:#1e1830;border:2px solid #3a3258;border-left:4px solid #ff2052;color:#f4eef6;padding:7px 10px;cursor:pointer;min-height:56px;font-family:inherit}
+.pk-o b{font-size:17px;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pk-o b i{font-style:normal;font-size:12px;color:#b9aec7;font-weight:400}
+.pk-o small{font:12px/1.3 "IBM Plex Sans",sans-serif;color:#b9aec7}
+.pk-o kbd{font:600 11px "Pixelify Sans",monospace;color:#b9aec7;border-color:#3a3258}
+.pk-o.cap{border-left-color:#2bff9e}.pk-o.cap b i{color:#2bff9e}
+.pk-o.cap.on{background:#10291c;border-color:#2bff9e}
+.pk-o:hover:not(:disabled),.pk-o:focus-visible{background:#2a2244;border-color:#fcee0a;outline:none}
+.pk-o:disabled{opacity:.38;cursor:not-allowed}
+.pk-o .tag{margin-top:3px}
+.pk-res{background:#120e1c;border:3px solid #2a2440;box-shadow:inset 0 0 0 2px #fcee0a;padding:12px 14px;color:#f4eef6;display:grid;gap:8px}
+.pk-res h3{margin:0;font:600 26px "Pixelify Sans",monospace;letter-spacing:.08em;color:#fcee0a;text-shadow:2px 2px 0 #ff2052}
+.pk-res.lose h3{color:#ff5a7c;text-shadow:2px 2px 0 #2a0a12}.pk-res.fled h3{color:#29e7ff;text-shadow:2px 2px 0 #0a1a2a}
+.pk-res p{margin:0;font:15px/1.45 "IBM Plex Sans",sans-serif}
+.pk-res ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px}
+.pk-res li{display:flex;justify-content:space-between;font-size:16px;border-bottom:1px dashed #3a3258;padding:2px 0}
+.pk-res li.up b{color:#2bff9e}.pk-res li.down b{color:#ff5a7c}
+.pk-res .btn{justify-self:start;font-family:"Pixelify Sans",monospace;font-size:18px}
+@media(max-width:560px){
+  .pkm{padding:4px}
+  .pk{border-width:2px}
+  .pk-panel{grid-template-columns:1fr;min-height:0;padding:5px;gap:5px}
+  .pk-text{min-height:0;font-size:16px;padding:8px 10px}
+  .pk-text.full{min-height:96px}
+  .pk-cmd{padding:4px}
+  .pk-c{min-height:44px;padding:5px 6px 5px 18px}
+  .pk-o{min-height:50px;padding:6px 8px}
+  .pk-o b{font-size:15px}
+  .pk-o small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.pk-foe,.pk-me,.pk-flash,.pk-next{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1518,7 +1629,7 @@ function resolveOutcome(out, done){
     const g = out.gig === "odd" ? {id:null, fixer:out.fixer, title:"Odd job", steps:{start:{text:`${FIXERS[out.fixer].name}: "${out.job.t}. Simple job, simple pay. You in?"`, choices:[{t:"Take it", go:out.job.go}, {t:"Pass", go:()=>({end:true, ok:true, rep:0, text:"You passed on the job."})}]}}} : GIG_BY_ID[out.gig];
     runGig(g, txt => resolveOutcome(txt, done)); return;
   }
-  if (out && out.fight) { startFight(out.fight, win => { const r = out.then(win); resolveOutcome(r, done); }); return; }
+  if (out && out.fight) { startFight(out.fight, win => out.then(win), r => resolveOutcome(r, done)); return; }
   if (out && out.race) { startRace(out.race, win => { const r = out.then(win); resolveOutcome(r, done); }); return; }
   if (out && out.hack) { startHack(out.hack, win => { const r = out.then(win); resolveOutcome(r, done); }); return; }
   if (typeof out === "string") { line(out); }
@@ -1751,7 +1862,306 @@ function fightOdds(){
   if (C.capri && !C.capri.gone) p += .1;
   return Math.min(.9, p);
 }
-function startFight(foe, cb){
+// ------------------------------------------------------------------ battle art: Pokémon GBA-style sprites and backdrops, Night City colors
+// Enemies are drawn front-on (44x58), you are drawn from behind (48x48), backdrops are 240x128 with the two holo-pads baked in.
+const FOE_ART = {
+  tyger:    {skin:"#e0b088", hair:["topknot","#14111a"], top:"#3a1450", acc:"#ff3ea5", pants:"#16141b", eye:"#ff3ea5", gear:["katana","tattoo"], ink:"#29e7ff"},
+  maelstrom:{skin:"#a9a2a8", head:"chrome", top:"#1a1418", acc:"#ff2052", pants:"#222026", eye:"#ff2052", gear:["optics3","spikes","pipe"]},
+  valentino:{skin:"#b07a52", hair:["slick","#120c0c"], top:"#f0ead8", acc:"#e8b83a", pants:"#2a2a2e", gear:["tank","chain","pistol"]},
+  sixth:    {skin:"#d9a27c", hat:["beanie","#5a6a3a"], top:"#55603a", acc:"#c8102e", pants:"#3d4630", gear:["vest","rifle","flag"]},
+  animals:  {skin:"#6b4630", hair:["buzz","#140c0a"], top:null, acc:"#7a1420", pants:"#7a1420", gear:["bulk","fists"]},
+  voodoo:   {skin:"#5a3a28", head:"hood", top:"#1a2a4a", acc:"#29e7ff", pants:"#141a2a", eye:"#29e7ff", gear:["cables"]},
+  ncpd:     {skin:"#d9a27c", hat:["cap","#1b2a55"], top:"#24376e", acc:"#e8b83a", pants:"#1b2a55", gear:["vest","pistol","badge"]},
+  maxtac:   {head:"helmet", helm:"#1a1a20", visor:"#fcee0a", top:"#202028", acc:"#fcee0a", pants:"#18181e", gear:["bulk","plates","rifle"]},
+  arasaka:  {skin:"#e8c4a0", hair:["slick","#0e0c12"], top:"#16141b", acc:"#c8102e", pants:"#16141b", gear:["suit","shades","katana"]},
+  corpsec:  {head:"helmet", helm:"#2a2e3a", visor:"#29e7ff", top:"#3a3f4e", acc:"#29e7ff", pants:"#2a2e3a", gear:["vest","smg"]},
+  militech: {head:"helmet", helm:"#4a5240", visor:"#ffb020", top:"#5a6250", acc:"#ffb020", pants:"#3e4436", gear:["plates","rifle"]},
+  psycho:   {skin:"#c8a090", hair:["wild","#d8d0c8"], top:"#3a1a1a", acc:"#ff2052", pants:"#2a2224", eye:"#ff3ea5", gear:["blades","veins","torn"]},
+  scav:     {head:"gasmask", top:"#4a3a2a", acc:"#a0a090", pants:"#3a3028", gear:["torn","pipe"]},
+  raffen:   {skin:"#c08a60", hair:["wild","#3a2414"], mask:"#a8742a", top:"#6a4a2a", acc:"#d0a050", pants:"#4a3a2a", gear:["goggles","shotgun"]},
+  inmate:   {skin:"#8a5a3a", hair:["buzz","#140c0a"], top:"#e8742a", acc:"#c45a1a", pants:"#e8742a", gear:["bulk"]},
+  kid:      {skin:"#e0b088", hair:["messy","#3a2414"], top:"#2a5a8a", acc:"#ffd27a", pants:"#24345e", gear:["small"]},
+  merc:     {skin:"#d9a27c", hair:["mohawk","#29e7ff"], top:"#2a2a30", acc:"#29e7ff", pants:"#1e1e24", gear:["vest","pistol","optic1"]},
+  mugger:   {skin:"#b07a52", head:"hood", top:"#3a3a40", acc:"#aeb9cc", pants:"#24242a", eye:"#ffb020", gear:["chromearm","knife"]},
+  thug:     {skin:null, hair:null, top:"#5a1a24", acc:"#ff2052", pants:"#24242a", gear:["bat"]}
+};
+function foeArtType(name){
+  const n = name.toLowerCase();
+  const T = [[/tyger/, "tyger"], [/maelstrom/, "maelstrom"], [/valentino/, "valentino"], [/6th|sixth/, "sixth"], [/animal/, "animals"],
+    [/voodoo|netrunner|runner/, "voodoo"], [/maxtac/, "maxtac"], [/ncpd|cop|police|patrol|officer/, "ncpd"], [/militech|operative|soldier/, "militech"],
+    [/arasaka|tower|elite|vos|tracker/, "arasaka"], [/security|guard|bodyguard|vault/, "corpsec"], [/psycho/, "psycho"], [/scav/, "scav"],
+    [/raffen|nomad|wraith|raider|clan/, "raffen"], [/bully|kid|school/, "kid"], [/yard|inmate|con\b|cellmate/, "inmate"], [/merc|fixer/, "merc"], [/mugger|chromed/, "mugger"]];
+  for (const [re, t] of T) if (re.test(n)) return t;
+  return "thug";
+}
+function drawFoeSprite(name){
+  const type = foeArtType(name), A = Object.assign({}, FOE_ART[type]);
+  let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const r = rngFrom(h % 99991 + 1), pk = a => a[Math.floor(r() * a.length)];
+  if (!A.skin) A.skin = pk(SKINS);
+  if (A.hair === null) A.hair = [pk(["buzz","messy","mohawk","slick"]), pk(["#1a1118","#ff2052","#c9c2b8","#6b3b22","#29e7ff"])];
+  const G = A.gear || [], has = x => G.includes(x);
+  const g = new Grid(44, 58);
+  const bulk = has("bulk") ? 2 : 0, small = has("small");
+  const S = A.skin, s1 = dk(S, .22), s2 = dk(S, .42), sl = lt(S, .18);
+  const top = A.top || S, t1 = dk(top, .28), t2 = dk(top, .5), tl = lt(top, .2);
+  const P = A.pants, p1 = dk(P, .3), p2 = dk(P, .55);
+  const yo = small ? 10 : 0;                                           // kids stand lower and shorter
+  // legs and boots
+  for (let y = 40 + yo / 2; y < 53; y++) { g.hline(15 - bulk / 2, 20, y, P); g.set(20, y, p1); g.hline(24, 29 + bulk / 2, y, P); g.set(29 + bulk / 2, y, p1); if (y % 5 === 0) { g.set(17, y, p1); g.set(26, y, p1); } }
+  g.set(22, 41 + yo / 2, p2);
+  g.rect(14 - bulk / 2, 53, 8, 4, "#1c1a22"); g.rect(23, 53, 8 + bulk / 2, 4, "#1c1a22"); g.hline(14 - bulk / 2, 21, 53, "#3a3844"); g.hline(23, 30 + bulk / 2, 53, "#3a3844");
+  // torso
+  const tx0 = 12 - bulk, tx1 = 32 + bulk;
+  for (let y = 22 + yo; y < 41 + yo / 2; y++) { const w = y < 24 + yo ? 1 : 0; for (let x = tx0 + w; x <= tx1 - w; x++) g.set(x, y, x >= tx1 - 3 ? t1 : x <= tx0 + 1 ? tl : top); }
+  if (!A.top) { // shirtless: pecs and abs
+    for (let y = 22 + yo; y < 41; y++) for (let x = tx0; x <= tx1; x++) g.set(x, y, x >= tx1 - 3 ? s1 : x <= tx0 + 1 ? sl : S);
+    g.hline(15, 20, 28, s1); g.hline(24, 29, 28, s1); for (const y of [31, 34, 37]) { g.hline(18, 20, y, s1); g.hline(24, 26, y, s1); } g.rect(12 - bulk, 38, tx1 - tx0 + 1, 3, P);
+  }
+  // arms and hands
+  const chromeArm = has("chromearm") || has("fists");
+  const armC = A.top && !has("tank") ? top : S;
+  for (let y = 23 + yo; y < 40 + yo / 2; y++) {
+    g.hline(tx0 - 4 - bulk, tx0 - 1, y, armC); g.set(tx0 - 1, y, A.top && !has("tank") ? t1 : s1);
+    g.hline(tx1 + 1, tx1 + 4 + bulk, y, chromeArm ? (y % 3 ? "#aeb9cc" : "#e6ecf6") : armC); g.set(tx1 + 4 + bulk, y, chromeArm ? "#6f7d96" : A.top && !has("tank") ? t2 : s2);
+  }
+  const hy = 40 + yo / 2;
+  if (has("fists")) { g.rect(tx0 - 6 - bulk, hy, 7 + bulk, 6, "#c9d2e0"); g.rect(tx1, hy, 7 + bulk, 6, "#c9d2e0"); g.hline(tx0 - 6 - bulk, tx0, hy, "#ffffff"); g.hline(tx1, tx1 + 6 + bulk, hy, "#ffffff"); }
+  else { g.rect(tx0 - 4 - bulk, hy, 4 + bulk, 3, S); g.rect(tx1 + 1, hy, 4 + bulk, 3, chromeArm ? "#c9d2e0" : s1); }
+  // neck and head
+  g.rect(19, 18 + yo, 7, 5, s1); g.hline(19, 25, 22 + yo, s2);
+  const cy = 12 + yo;
+  for (let y = cy - 8; y <= cy + 7; y++) { const dy = (y - cy) / 8, half = Math.round(7 * Math.sqrt(Math.max(0, 1 - dy * dy * (y > cy ? .9 : 1)))); for (let x = 22 - half; x <= 22 + half; x++) g.set(x, y, x >= 22 + half - 1 ? s1 : S); }
+  const eye = A.eye || "#1a0f14";
+  // face
+  const face = () => {
+    g.hline(17, 19, cy - 1, dk(S, .55)); g.hline(25, 27, cy - 1, dk(S, .55));
+    g.rect(18, cy, 2, 2, "#f4eef2"); g.rect(25, cy, 2, 2, "#f4eef2"); g.set(19, cy, eye); g.set(25, cy, eye); g.set(19, cy + 1, dk(eye, .3)); g.set(25, cy + 1, dk(eye, .3));
+    if (A.eye) { g.set(18, cy, eye); g.set(26, cy, eye); }
+    g.set(22, cy + 3, s2); g.hline(20, 24, cy + 5, dk(S, .55));
+    if (type === "psycho") { g.hline(19, 25, cy + 5, "#2a0a10"); for (let x = 19; x <= 25; x += 2) g.set(x, cy + 5, "#f4eef2"); }
+    if (type === "animals" || type === "inmate") { g.hline(17, 19, cy - 2, "#140c0a"); g.hline(25, 27, cy - 2, "#140c0a"); }
+  };
+  if (A.head === "chrome") {
+    for (let y = cy - 8; y <= cy + 7; y++) for (let x = 14; x <= 30; x++) if (g.get(x, y) === S || g.get(x, y) === s1) g.set(x, y, (x + y) % 6 === 0 ? "#e6ecf6" : x > 26 ? "#6f7d96" : "#aeb9cc");
+    g.hline(15, 29, cy - 3, "#6f7d96"); g.hline(16, 28, cy + 4, "#6f7d96"); g.set(22, cy - 7, "#e6ecf6");
+    g.hline(19, 25, cy + 5, "#2a0a10");
+  } else if (A.head === "hood") {
+    for (let y = cy - 10; y <= cy + 9; y++) { const dy = (y - cy) / 10, half = Math.round(9 * Math.sqrt(Math.max(0, 1 - dy * dy))); for (let x = 22 - half; x <= 22 + half; x++) { const inner = Math.abs(x - 22) < half - 2 && y > cy - 7; g.set(x, y, inner ? "#0c0a12" : x > 22 + half - 3 ? t1 : top); } }
+    g.rect(18, cy, 2, 1, eye); g.rect(25, cy, 2, 1, eye); g.set(17, cy, mix(eye, "#0c0a12", .5)); g.set(27, cy, mix(eye, "#0c0a12", .5));
+    for (let y = cy + 9; y < cy + 13; y++) g.hline(15, 29, y, t1);
+  } else if (A.head === "helmet") {
+    const H = A.helm;
+    for (let y = cy - 9; y <= cy + 7; y++) { const dy = (y - cy) / 9, half = Math.round(8 * Math.sqrt(Math.max(0, 1 - dy * dy * (y > cy ? .7 : 1)))); for (let x = 22 - half; x <= 22 + half; x++) g.set(x, y, x > 22 + half - 3 ? dk(H, .35) : x < 22 - half + 2 ? lt(H, .25) : H); }
+    g.rect(15, cy - 1, 15, 3, A.visor); g.hline(16, 28, cy - 1, lt(A.visor, .5)); g.rect(18, cy + 4, 9, 3, dk(H, .5)); for (let x = 19; x <= 25; x += 2) g.set(x, cy + 5, "#0a0a0e");
+  } else if (A.head === "gasmask") {
+    face(); for (let y = cy - 7; y <= cy + 7; y++) for (let x = 15; x <= 29; x++) if (g.get(x, y)) g.set(x, y, y < cy - 3 ? "#3a3028" : "#2a2a2a");
+    g.rect(17, cy - 1, 3, 3, "#d0a050"); g.rect(25, cy - 1, 3, 3, "#d0a050"); g.set(18, cy, "#fff3c0"); g.set(26, cy, "#fff3c0");
+    g.rect(14, cy + 4, 4, 4, "#5a5a50"); g.rect(27, cy + 4, 4, 4, "#5a5a50"); g.rect(20, cy + 4, 5, 3, "#4a4a44");
+  } else face();
+  if (A.mask) { for (let y = cy + 3; y <= cy + 8; y++) for (let x = 14; x <= 30; x++) if (g.get(x, y)) g.set(x, y, y === cy + 3 ? lt(A.mask, .2) : (x + y) % 4 === 0 ? dk(A.mask, .3) : A.mask); }
+  // hair and hats
+  if (A.hair) {
+    const [st, HC] = A.hair, h1 = dk(HC, .3), hl = lt(HC, .3);
+    const hp = (x, y) => g.set(x, y, (x + y) % 3 === 0 ? hl : x > 24 ? h1 : HC);
+    if (st === "buzz") for (let y = cy - 8; y <= cy - 4; y++) for (let x = 15; x <= 29; x++) { if (g.get(x, y) && (x + y) % 2 === 0) g.set(x, y, h1); else if (g.get(x, y)) g.set(x, y, HC); }
+    if (st === "slick") { for (let y = cy - 9; y <= cy - 3; y++) for (let x = 14; x <= 30; x++) if (g.get(x, y) || y < cy - 7) { const dy = (y - cy) / 9, half = Math.round(8 * Math.sqrt(Math.max(0, 1 - dy * dy))); if (Math.abs(x - 22) <= half) hp(x, y); } g.hline(16, 28, cy - 6, hl); }
+    if (st === "topknot") { for (let y = cy - 9; y <= cy - 4; y++) for (let x = 14; x <= 30; x++) { const dy = (y - cy) / 9, half = Math.round(8 * Math.sqrt(Math.max(0, 1 - dy * dy))); if (Math.abs(x - 22) <= half) hp(x, y); } g.rect(20, cy - 13, 5, 4, HC); g.hline(20, 24, cy - 13, hl); g.hline(19, 25, cy - 9, A.acc); }
+    if (st === "mohawk") for (let y = cy - 15; y <= cy - 4; y++) for (let x = 20; x <= 24; x++) if (y > cy - 13 + (x % 2) * 2) hp(x, y);
+    if (st === "wild" || st === "messy") { for (let y = cy - 11; y <= cy - 2; y++) for (let x = 12; x <= 32; x++) { const dy = (y - cy) / 10, half = Math.round((st === "wild" ? 10 : 8) * Math.sqrt(Math.max(0, 1 - dy * dy))) + (x % 3 === 0 ? 1 : 0); if (Math.abs(x - 22) <= half && (y < cy - 4 || Math.abs(x - 22) > 5)) hp(x, y); }
+      if (st === "wild") for (let x = 13; x <= 31; x += 3) g.set(x, cy - 12 + (x % 2), HC); }
+  }
+  if (A.hat) { const [ht, HC] = A.hat; for (let y = cy - 10; y <= cy - 4; y++) for (let x = 14; x <= 30; x++) { const dy = (y - cy) / 10, half = Math.round(8.5 * Math.sqrt(Math.max(0, 1 - dy * dy))); if (Math.abs(x - 22) <= half) g.set(x, y, x > 26 ? dk(HC, .3) : HC); }
+    if (ht === "cap") { g.hline(13, 31, cy - 4, dk(HC, .45)); g.hline(14, 32, cy - 3, dk(HC, .45)); g.rect(21, cy - 8, 3, 2, "#e8b83a"); }
+    if (ht === "beanie") { g.hline(14, 30, cy - 4, lt(HC, .2)); for (let x = 15; x <= 29; x += 2) g.set(x, cy - 7, dk(HC, .3)); } }
+  // gear
+  const ty = 22 + yo;
+  if (has("tank")) { for (let y = ty; y < ty + 4; y++) for (let x = tx0; x <= tx1; x++) if (x < 17 || x > 27) g.set(x, y, x > 27 ? s1 : S); }
+  if (has("suit")) { for (let y = ty; y < ty + 9; y++) g.hline(22 - Math.floor((ty + 8 - y) / 3), 22 + Math.floor((ty + 8 - y) / 3), y, "#ecebf0"); g.rect(21, ty + 1, 3, 11, A.acc); g.set(22, ty + 1, lt(A.acc, .4)); for (let y = ty + 2; y < 40; y++) { g.set(17, y, t2); g.set(27, y, t2); } }
+  if (has("vest")) { g.rect(tx0 + 2, ty + 4, tx1 - tx0 - 3, 11, dk(top, .4)); for (const x of [tx0 + 4, tx1 - 7]) { g.rect(x, ty + 9, 4, 4, dk(top, .55)); g.hline(x, x + 3, ty + 9, lt(top, .1)); } }
+  if (has("plates")) { for (const [x0, x1] of [[tx0 - 5 - bulk, tx0 + 2], [tx1 - 2, tx1 + 5 + bulk]]) { g.rect(x0, ty - 1, x1 - x0 + 1, 5, dk(top, .1)); g.hline(x0, x1, ty - 1, lt(top, .35)); g.set(x0 + 2, ty + 1, A.acc); } g.rect(16, ty + 5, 13, 8, lt(top, .08)); g.hline(16, 28, ty + 5, lt(top, .35)); g.hline(18, 26, ty + 9, A.acc); }
+  if (has("badge")) { g.rect(15, ty + 4, 3, 3, A.acc); g.set(16, ty + 4, "#fff3c0"); }
+  if (has("flag")) { g.rect(tx0 - 4 - bulk, ty + 2, 4, 3, "#ecebf0"); g.hline(tx0 - 4 - bulk, tx0 - 1, ty + 3, "#c8102e"); g.set(tx0 - 4 - bulk, ty + 2, "#1b2a55"); }
+  if (has("chain")) { for (let x = 16; x <= 28; x++) g.set(x, ty + 3 + Math.round(Math.abs(x - 22) < 3 ? 2 : Math.abs(x - 22) < 5 ? 1 : 0), x % 2 ? A.acc : lt(A.acc, .4)); g.rect(21, ty + 6, 3, 3, A.acc); }
+  if (has("tattoo")) { for (let y = ty + 2; y < 39; y += 2) { g.set(tx0 - 3, y, A.ink); g.set(tx1 + 2 + (y % 4 ? 1 : 0), y, A.ink); } }
+  if (has("spikes")) for (const x of [tx0 - 4, tx0 - 1, tx1 + 1, tx1 + 4]) { g.set(x, ty - 2, "#e6ecf6"); g.set(x, ty - 1, "#aeb9cc"); g.set(x, ty - 3, "#ffffff"); }
+  if (has("optics3")) { g.rect(17, cy - 1, 3, 3, "#2a0a10"); g.rect(24, cy - 1, 3, 3, "#2a0a10"); g.set(18, cy, A.eye); g.set(25, cy, A.eye); g.set(22, cy - 3, A.eye); g.set(21, cy - 3, "#2a0a10"); g.set(23, cy - 3, "#2a0a10"); }
+  if (has("optic1")) { g.rect(24, cy - 1, 4, 3, "#1a1a20"); g.set(25, cy, A.acc); g.set(26, cy, A.acc); }
+  if (has("shades")) { g.rect(16, cy - 1, 13, 3, "#0a0a0e"); g.hline(17, 19, cy - 1, "#3a3a50"); g.hline(25, 27, cy - 1, "#3a3a50"); }
+  if (has("goggles")) { g.rect(16, cy - 6, 5, 3, "#2a2a2a"); g.rect(24, cy - 6, 5, 3, "#2a2a2a"); g.set(17, cy - 5, "#ffb020"); g.set(25, cy - 5, "#ffb020"); g.hline(14, 30, cy - 5, "#3a2414"); }
+  if (has("cables")) for (let i = 0; i < 3; i++) for (let y = cy - 4; y < cy + 16; y++) g.set(31 + i * 2 + Math.round(Math.sin((y + i * 3) * .5)), y, i % 2 ? A.acc : "#1a5a7a");
+  if (has("veins")) { for (let y = ty + 2; y < 39; y += 3) { g.set(tx0 - 2, y, "#ff3ea5"); g.set(tx1 + 3, y + 1, "#ff3ea5"); } g.set(16, cy + 2, "#ff3ea5"); g.set(28, cy + 3, "#ff3ea5"); }
+  if (has("torn")) for (let x = tx0; x <= tx1; x += 3) { g.set(x, 40, null); g.set(x + 1, 39, null); g.set(x, 39, dk(top, .6)); }
+  // weapons
+  if (has("katana")) for (let i = 0; i < 22; i++) { const x = tx1 + 3 + bulk + Math.round(i * .45), y = hy + 1 - i; g.set(x, y, i < 4 ? "#1a1418" : i === 4 ? A.acc : "#e8eef8"); g.set(x + 1, y, i < 4 ? "#3a2a30" : i === 4 ? A.acc : "#9aa6ba"); }
+  if (has("pistol")) { g.rect(tx1 + 2, hy + 2, 6, 3, "#2a2a32"); g.rect(tx1 + 3, hy + 4, 2, 3, "#2a2a32"); g.hline(tx1 + 2, tx1 + 7, hy + 2, "#5a5a68"); }
+  if (has("smg")) { g.rect(tx1, hy - 1, 9, 4, "#2a2e3a"); g.rect(tx1 + 2, hy + 3, 2, 4, "#1a1d26"); g.set(tx1 + 8, hy, A.acc); }
+  if (has("rifle")) { for (let x = tx0 - 6; x <= tx1 + 7; x++) { g.set(x, ty + 12, "#2a2a32"); g.set(x, ty + 13, x > tx1 ? "#1a1a22" : "#3a3a48"); } g.rect(tx0 - 3, ty + 14, 3, 3, "#2a2a32"); g.set(tx1 + 7, ty + 12, A.acc); }
+  if (has("shotgun")) { for (let x = tx0 - 4; x <= tx1 + 6; x++) { g.set(x, ty + 13, "#3a2414"); g.set(x, ty + 14, x > tx1 - 2 ? "#5a5a5a" : "#5a3a24"); } }
+  if (has("pipe")) for (let i = 0; i < 16; i++) g.set(tx0 - 3 - bulk - Math.round(i * .5), hy + 1 - i, i % 4 ? "#8a8a90" : "#5a5a60");
+  if (has("bat")) for (let i = 0; i < 15; i++) { const x = tx0 - 3 - Math.round(i * .45), y = hy + 1 - i; g.set(x, y, "#a0703a"); if (i > 8) g.set(x - 1, y, "#7a5228"); }
+  if (has("knife")) for (let i = 0; i < 6; i++) g.set(tx1 + 3 + i, hy + 2 - Math.round(i * .3), i < 2 ? "#1a1418" : "#e8eef8");
+  if (has("blades")) for (let side of [-1, 1]) for (let i = 0; i < 16; i++) { const x = side < 0 ? tx0 - 3 - Math.round(i * .55) : tx1 + 3 + Math.round(i * .55), y = 30 + i; g.set(x, y, i % 3 ? "#e8f2ff" : "#29e7ff"); g.set(x + side, y, "#9ab0d0"); }
+  g.outline("#0a0509");
+  return g.url();
+}
+
+// you, from behind, the way a Pokémon trainer's partner faces the enemy
+function drawBackSprite(c){
+  const L = lookOf(c), g = new Grid(48, 48);
+  const S = L.skin, s1 = dk(S, .22), s2 = dk(S, .42);
+  const o = outfitFor(c, L), col = outColor(c, L), c1 = dk(col, .28), c2 = dk(col, .5), cl = lt(col, .2);
+  const HC = L.hairC, tone = hairToner(L, HC);
+  // shoulders and back
+  for (let y = 27; y < 48; y++) { const half = Math.min(23, 9 + Math.round((y - 27) * 1.9)); for (let x = 24 - half; x < 24 + half; x++) g.set(x, y, x > 24 + half - 5 ? c1 : x < 24 - half + 3 ? cl : col); }
+  // arms hanging at the sides
+  const chromeArm = hasImp(c,"blades") || hasImp(c,"fists");
+  for (let y = 34; y < 48; y++) { g.hline(0, 4, y, o === "tank" ? S : col); g.set(4, y, o === "tank" ? s1 : c1); g.hline(43, 47, y, chromeArm ? (y % 3 ? "#aeb9cc" : "#e6ecf6") : o === "tank" ? s1 : c1); }
+  // outfit from behind
+  if (o === "hoodie") { for (let y = 24; y < 33; y++) { const half = 8 - Math.abs(y - 28); g.hline(24 - half - 4, 24 + half + 3, y, y > 30 ? c2 : c1); } for (let y = 33; y < 48; y++) g.set(24, y, c1); }
+  if (o === "jacket") { for (let y = 22; y < 29; y++) g.hline(15, 32, y, y === 22 ? cl : c1); for (let y = 29; y < 48; y++) g.set(24, y, c2); }
+  if (o === "bomber") { g.rect(15, 25, 18, 4, "#3a2418"); g.hline(15, 32, 25, "#5a3a24"); for (let y = 34; y < 48; y += 4) g.hline(6, 41, y, c2); }
+  if (o === "coat") { g.rect(14, 23, 20, 6, c1); g.hline(14, 33, 23, cl); for (let y = 29; y < 48; y++) { g.set(24, y, c2); } g.hline(10, 38, 40, c2); }
+  if (o === "suit") { g.rect(19, 25, 10, 3, "#ecebf0"); for (let y = 28; y < 48; y++) g.set(24, y, c2); }
+  if (o === "puffer") { g.rect(16, 24, 16, 5, c1); for (const y of [33, 38, 43]) g.hline(4, 43, y, c2); }
+  if (o === "tank") { for (let y = 27; y < 48; y++) for (let x = 0; x < 48; x++) { const p = g.get(x, y); if (p && (x < 16 || x > 31 || y < 30)) g.set(x, y, x > 31 ? s1 : S); } g.rect(17, 27, 3, 4, col); g.rect(28, 27, 3, 4, col); g.hline(15, 18, 38, s1); g.hline(29, 32, 38, s1); }
+  if (c.gang) { g.rect(20, 35, 8, 7, "#ff2052"); g.rect(22, 37, 4, 3, "#2a0f18"); g.hline(20, 27, 35, "#ff7a95"); }
+  if (c.prison) { g.rect(19, 36, 10, 4, "#1a1a1a"); g.hline(20, 27, 37, "#e8e2d8"); }
+  // neck
+  g.rect(19, 21, 10, 7, s1); g.hline(19, 28, 27, s2);
+  if (hasImp(c,"port")) { g.rect(23, 23, 2, 2, "#29e7ff"); g.set(23, 23, "#ffffff"); }
+  if (hasImp(c,"glow")) for (let y = 29; y < 46; y += 2) g.set(24, y, "#2bff9e");
+  // head from behind
+  const hcx = 24, hcy = 13;
+  for (let y = 2; y <= 24; y++) { const dy = (y - hcy) / 11, half = Math.round(9.5 * Math.sqrt(Math.max(0, 1 - dy * dy))); for (let x = hcx - half; x <= hcx + half; x++) g.set(x, y, x > hcx + half - 2 ? s1 : S); }
+  g.rect(13, 12, 2, 5, s1); g.rect(33, 12, 2, 5, s2); g.set(13, 13, S);       // ears
+  const hp = (x, y) => g.set(x, y, tone(Math.round(x), Math.round(y) + 6, 1));
+  const st = L.hair;
+  const cover = (yMax, extra) => { for (let y = 1; y <= yMax; y++) for (let x = 10; x <= 38; x++) { const dy = (y - hcy) / 11.5, half = Math.round(10.5 * Math.sqrt(Math.max(0, 1 - dy * dy))) + (extra ? extra(x, y) : 0); if (Math.abs(x - hcx) <= half) hp(x, y); } };
+  if (st === "buzz") { for (let y = 2; y <= 19; y++) for (let x = 14; x <= 34; x++) if (g.get(x, y) === S || g.get(x, y) === s1) g.set(x, y, (x * 3 + y) % 4 === 0 ? dk(HC, .35) : mix(HC, S, .25)); }
+  else if (st === "mohawk") { for (let y = 0; y <= 20; y++) for (let x = 21; x <= 27; x++) if (y > (x % 2 ? 0 : 2)) hp(x, y); for (let y = 6; y <= 18; y++) for (let x = 14; x <= 34; x++) if ((g.get(x, y) === S) && (x + y) % 3 === 0) g.set(x, y, mix(HC, S, .55)); }
+  else if (st === "long") { cover(21); for (let y = 20; y < 42; y++) { const half = 12 - Math.max(0, y - 34); for (let x = hcx - half; x <= hcx + half; x++) hp(x, y); } }
+  else if (st === "bob") { cover(25, (x, y) => y > 14 ? 1 : 0); }
+  else if (st === "bun") { cover(20); for (let y = 0; y < 7; y++) for (let x = 19; x <= 29; x++) if (Math.hypot(x - 24, y - 3) < 4.8) hp(x, y); g.hline(20, 28, 7, dk(HC, .4)); }
+  else if (st === "spiky") { cover(19, (x, y) => (y < 8 && x % 4 === 1) ? 2 : 0); for (let x = 13; x <= 35; x += 4) { g.set(x - 1, 2, HC); g.set(x, 0, HC); g.set(x, 1, HC); } }
+  else if (st === "curls") { cover(22, (x, y) => (x + y) % 3 === 0 ? 1 : 0); }
+  else cover(20, (x, y) => (y > 14 && x % 3 === 0) ? 1 : 0);
+  if (c.age >= 62 && !L.dyed) for (let y = 0; y < 26; y++) for (let x = 0; x < 48; x++) { const p = g.get(x, y); if (p && (x + y) % 5 === 0) g.set(x, y, "#e8e2d8"); }
+  g.outline("#0a0509");
+  return g.url();
+}
+const PK_CACHE = new Map();
+function foeSpriteURL(name){ const k = "f:" + name; if (!PK_CACHE.has(k)) PK_CACHE.set(k, drawFoeSprite(name)); return PK_CACHE.get(k); }
+function backSpriteURL(c){ const k = artKey(c, "back"); if (!PK_CACHE.has(k)) PK_CACHE.set(k, drawBackSprite(c)); return PK_CACHE.get(k); }
+
+// backdrops: a scene per location with two holo-pads (foe top-right, you bottom-left)
+function battleScene(foe){
+  if (C.prison > 0) return "prison";
+  const s = foe.scene;
+  if (s === "club" || s === "net" || s === "badlands" || s === "tower" || s === "afterlife") return s;
+  const d = C.district || "watson";
+  return {watson:"alley", westbrook:"japantown", center:"tower", heywood:"alley2", santo:"industrial", pacifica:"pacifica", badlands:"badlands"}[d] || "alley";
+}
+function battleBG(key){
+  const ck = "bg:" + key; if (PK_CACHE.has(ck)) return PK_CACHE.get(ck);
+  const W = 240, H = 128, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d"), r = rngFrom([...key].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 11) % 99991 + 1);
+  const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  // dithered sky bands, GBA style
+  const sky = (cols, y0 = 0, y1 = 80) => { const n = cols.length - 1; for (let y = y0; y < y1; y++) { const t = (y - y0) / (y1 - y0) * n, i = Math.min(n - 1, Math.floor(t)), f = t - i; for (let x = 0; x < W; x++) px(x, y, 1, 1, ((x + y) % 2 === 0 && f > .5) || f > .8 ? cols[i + 1] : cols[i]); } };
+  const skyline = (base, col, minH, maxH, lit, litC = ["#ffd27a", "#5fe9ff", "#ff6ad5"]) => { for (let x = -4; x < W;) { const w = 8 + Math.floor(r() * 16), h = minH + Math.floor(r() * (maxH - minH)); px(x, base - h, w, h, col); if (r() < .3) px(x + w / 2 - 1, base - h - 6, 2, 6, col); for (let wy = base - h + 3; wy < base - 2; wy += 3) for (let wx = x + 2; wx < x + w - 2; wx += 3) if (r() < lit) px(wx, wy, 1, 1, litC[Math.floor(r() * litC.length)]); x += w + Math.floor(r() * 4); } };
+  const sign = (x, y, w, h, c) => { px(x - 1, y - 1, w + 2, h + 2, dk(c, .6)); px(x, y, w, h, dk(c, .75)); for (let i = 0; i < h; i += 3) for (let j = 1; j < w - 1; j++) if (r() < .6) px(x + j, y + i + 1, 1, 1, c); g.globalAlpha = .18; px(x - 4, y - 4, w + 8, h + 8, c); g.globalAlpha = 1; };
+  const ground = (y, c1, c2, lines) => { for (let yy = y; yy < H; yy++) px(0, yy, W, 1, mix(c1, c2, (yy - y) / (H - y))); if (lines) for (let yy = y + 4; yy < H; yy += 6 + Math.floor((yy - y) / 6)) px(0, yy, W, 1, dk(c2, .2)); };
+  const reflect = (y, cols) => { for (let i = 0; i < 40; i++) { const x = Math.floor(r() * W), yy = y + 2 + Math.floor(r() * (H - y - 4)); g.globalAlpha = .35; px(x, yy, 1 + Math.floor(r() * 3), 1, cols[Math.floor(r() * cols.length)]); g.globalAlpha = 1; } };
+  const pad = (cx, cy, rx, ry, rim, top) => {
+    for (let y = -ry; y <= ry + 3; y++) for (let x = -rx; x <= rx; x++) { const d = (x * x) / (rx * rx) + (y * y) / (ry * ry), dd = (x * x) / (rx * rx) + ((y - 3) * (y - 3)) / (ry * ry);
+      if (d <= 1) px(cx + x, cy + y, 1, 1, d > .82 ? rim : (Math.abs(x) % 8 === 0 || Math.abs(y) % 4 === 0) && d < .7 ? lt(top, .12) : top);
+      else if (dd <= 1 && y > 0) px(cx + x, cy + y, 1, 1, dk(rim, .55)); }
+    g.globalAlpha = .25; for (let y = -ry - 2; y <= ry + 2; y++) for (let x = -rx - 3; x <= rx + 3; x++) { const d = (x * x) / ((rx + 3) * (rx + 3)) + (y * y) / ((ry + 2) * (ry + 2)); if (d <= 1 && d > .86) px(cx + x, cy + y, 1, 1, rim); } g.globalAlpha = 1;
+  };
+  let rim = "#ff2a8a", topC = "#2a1636";
+  if (key === "alley" || key === "alley2") {
+    const warm = key === "alley2";
+    sky(warm ? ["#120a1e", "#3a1238", "#7a1e4a", "#c2385a"] : ["#08061a", "#1a0e3a", "#3a1660", "#7a2a8a"], 0, 64);
+    skyline(66, "#1a1230", 18, 46, .12); skyline(70, "#0f0a1c", 10, 34, .2);
+    px(0, 40, 22, 40, "#140c20"); px(214, 30, 26, 50, "#140c20");
+    sign(4, 44, 12, 22, "#ff3ea5"); sign(220, 36, 14, 18, "#29e7ff"); sign(60, 24, 18, 7, warm ? "#ffb020" : "#2bff9e"); sign(150, 30, 10, 16, "#ff3ea5");
+    ground(70, "#1a1424", "#2c2238", true); reflect(70, ["#ff3ea5", "#29e7ff", "#ffd27a"]);
+    rim = warm ? "#ffb020" : "#ff2a8a"; topC = "#241a30";
+  } else if (key === "japantown") {
+    sky(["#1a0820", "#4a1240", "#a02a5a", "#ff6a7a"], 0, 64);
+    skyline(66, "#2a1030", 16, 40, .15, ["#ffd27a", "#ff6ad5"]);
+    for (const x of [30, 120, 196]) { px(x, 34, 30, 4, "#3a0f20"); px(x + 4, 30, 22, 4, "#4a1428"); px(x + 6, 38, 18, 28, "#24101c"); }
+    for (let i = 0; i < 9; i++) { const x = 10 + i * 26; px(x, 46, 5, 7, "#ff3a3a"); px(x + 1, 47, 3, 5, "#ffb070"); }
+    sign(90, 22, 10, 26, "#ff3ea5"); sign(170, 26, 8, 20, "#ffd27a");
+    ground(70, "#2a1424", "#3a2030", true); reflect(70, ["#ff3a3a", "#ffd27a"]);
+    rim = "#ff6ad5"; topC = "#2a1830";
+  } else if (key === "tower") {
+    sky(["#04060e", "#0a1028", "#16204a", "#2a3a6a"], 0, 70);
+    skyline(70, "#0e1428", 24, 54, .25, ["#9ad0ff", "#ffffff"]);
+    px(104, 2, 32, 68, "#0a0e1c"); px(108, 6, 24, 64, "#121a30"); for (let y = 8; y < 68; y += 3) px(119, y, 2, 2, "#ff2052"); px(110, 2, 20, 3, "#ff2052");
+    g.globalAlpha = .2; px(96, 0, 48, 70, "#ff2052"); g.globalAlpha = 1;
+    ground(70, "#1a2034", "#2a3248", false); for (let y = 72; y < H; y += 6) for (let x = (y % 12 ? 0 : 10); x < W; x += 20) px(x, y, 1, 6, "#3a4460");
+    rim = "#29e7ff"; topC = "#1a2236";
+  } else if (key === "industrial") {
+    sky(["#1a0a06", "#4a1a0a", "#a03a12", "#ff8a2a"], 0, 66);
+    for (let i = 0; i < 6; i++) { const x = 10 + i * 40; px(x, 26, 6, 42, "#1a1010"); g.globalAlpha = .4; px(x - 4, 8, 14, 18, "#5a3a3a"); g.globalAlpha = 1; }
+    skyline(70, "#140c0c", 14, 30, .1, ["#ffb020"]);
+    ground(70, "#24180e", "#3a2a1a", true); reflect(70, ["#ffb020"]);
+    rim = "#ffb020"; topC = "#2a1e14";
+  } else if (key === "pacifica") {
+    sky(["#0a0a20", "#1a1440", "#3a2a6a", "#6a4a8a"], 0, 58);
+    px(186, 10, 12, 12, "#f4eecf"); px(188, 8, 8, 16, "#f4eecf");
+    px(0, 58, W, 10, "#141a3a"); for (let x = 0; x < W; x += 3) px(x, 58 + (x % 7), 2, 1, "#3a4a8a");
+    px(20, 30, 70, 38, "#1a1420"); for (let y = 34; y < 66; y += 6) for (let x = 24; x < 88; x += 8) px(x, y, 4, 3, r() < .3 ? "#29e7ff" : "#0a0a12");
+    for (const x of [110, 150, 210]) { px(x, 36, 2, 32, "#1a1210"); for (let i = -6; i <= 6; i++) px(x + i, 36 - Math.abs(i) / 2, 1, 2, "#1e3a24"); }
+    ground(68, "#2a2430", "#3a3240", false); reflect(68, ["#29e7ff"]);
+    rim = "#29e7ff"; topC = "#222032";
+  } else if (key === "badlands") {
+    sky(["#2a0f3a", "#7a2a5a", "#e05a4a", "#ffb04a"], 0, 60);
+    px(150, 42, 20, 12, "#ffe08a"); px(146, 46, 28, 6, "#ffe08a");
+    for (let x = 0; x < W; x++) { const hh = 6 + Math.round(4 * Math.sin(x * .05) + 3 * Math.sin(x * .13)); px(x, 60 - hh, 1, hh + 8, "#5a2a3a"); }
+    for (const x of [40, 70, 200]) { px(x, 30, 1, 30, "#2a1420"); px(x - 7, 30, 15, 1, "#2a1420"); px(x, 23, 1, 14, "#2a1420"); }
+    px(96, 34, 30, 14, "#3a1a24"); px(100, 48, 2, 14, "#3a1a24"); px(120, 48, 2, 14, "#3a1a24"); px(99, 37, 24, 8, "#5a2a34");
+    ground(64, "#b06a3a", "#d08a4a", false); for (let i = 0; i < 70; i++) px(r() * W, 64 + r() * 64, 2, 1, "#8a4a2a");
+    rim = "#ffb020"; topC = "#6a3a24";
+  } else if (key === "club") {
+    sky(["#0a0410", "#14081e", "#1e0c2a"], 0, 80);
+    for (let i = 0; i < 6; i++) { g.globalAlpha = .35; g.strokeStyle = i % 2 ? "#ff3ea5" : "#29e7ff"; g.beginPath(); g.moveTo(40 * i, 0); g.lineTo(120 + (i - 3) * 30, 80); g.stroke(); g.globalAlpha = 1; }
+    for (let x = 0; x < W; x += 6) { const hh = 8 + Math.floor(r() * 8); px(x, 70 - hh, 5, hh, "#0e0614"); px(x + 1, 70 - hh - 3, 3, 3, "#0e0614"); }
+    for (let y = 70; y < H; y += 8) for (let x = ((y / 8) % 2) * 16; x < W; x += 32) px(x, y, 16, 8, ["#3a0a3a", "#0a2a3a", "#3a2a0a"][Math.floor(r() * 3)]);
+    rim = "#29e7ff"; topC = "#1e1028";
+  } else if (key === "afterlife") {
+    sky(["#140406", "#220810", "#30101a"], 0, 80);
+    px(0, 20, W, 30, "#1a0a0e"); for (let x = 6; x < W; x += 7) { px(x, 26, 3, 8, ["#5a8a3a", "#8a3a2a", "#c8a03a", "#3a5a8a"][Math.floor(r() * 4)]); px(x, 38, 3, 8, ["#5a8a3a", "#8a3a2a", "#c8a03a"][Math.floor(r() * 3)]); }
+    px(0, 34, W, 2, "#3a1a1a"); px(0, 46, W, 2, "#3a1a1a");
+    sign(84, 6, 72, 10, "#ff2052");
+    px(0, 58, W, 12, "#2a1010"); px(0, 58, W, 2, "#6a2a1a");
+    ground(70, "#1a0c0e", "#2a1418", true);
+    rim = "#ff2052"; topC = "#2a1218";
+  } else if (key === "net") {
+    sky(["#020208", "#060418", "#0e0828", "#1a0a3a"], 0, 70);
+    for (let i = 0; i < 26; i++) { const x = r() * W, y = r() * 60, s = 2 + Math.floor(r() * 4); px(x, y, s, s, r() < .5 ? "#29e7ff" : "#a04aff"); px(x + 1, y + 1, s - 2, s - 2, "#020208"); }
+    ground(70, "#06041a", "#0a0828", false);
+    for (let y = 70, s = 2; y < H; y += s, s += 1) px(0, y, W, 1, "#2a4a9a");
+    for (let x = -240; x < 480; x += 24) { g.strokeStyle = "#2a4a9a"; g.beginPath(); g.moveTo(120 + (x - 120) * .25, 70); g.lineTo(x, H); g.stroke(); }
+    rim = "#29e7ff"; topC = "#0e0c2a";
+  } else if (key === "prison") {
+    sky(["#0a0c12", "#141824", "#1e2432"], 0, 50);
+    px(0, 26, W, 44, "#3a3c44"); for (let y = 30; y < 70; y += 8) px(0, y, W, 1, "#2e3038"); for (let x = 0; x < W; x += 16) px(x + (Math.floor(x / 16) % 2) * 8, 26, 1, 44, "#2e3038");
+    for (let x = 0; x < W; x += 2) px(x, 18 + (x % 4 ? 0 : 1), 1, 1, "#8a8a90");
+    for (const x of [30, 200]) { px(x, 4, 4, 22, "#1a1a20"); px(x - 4, 2, 12, 4, "#e8e2c8"); g.globalAlpha = .12; g.fillStyle = "#fff8d0"; g.beginPath(); g.moveTo(x - 4, 6); g.lineTo(x + 8, 6); g.lineTo(x + 40, 90); g.lineTo(x - 36, 90); g.fill(); g.globalAlpha = 1; }
+    ground(70, "#4a4440", "#5a544e", true);
+    rim = "#e8742a"; topC = "#3a3430";
+  }
+  // rain over the night city scenes
+  if (["alley", "alley2", "japantown", "tower", "pacifica", "industrial"].includes(key)) { g.globalAlpha = .28; for (let i = 0; i < 90; i++) px(r() * W, r() * H, 1, 3, "#9ab0ff"); g.globalAlpha = 1; }
+  pad(180, 69, 46, 10, rim, topC);
+  pad(62, 126, 60, 13, rim, topC);
+  const u = cv.toDataURL(); PK_CACHE.set(ck, u); return u;
+}
+
+function startFight(foe, cb, after){
   const lvl = Math.max(1, foe.lvl - Math.min(2, C.lossStreak || 0) * .5);
   const kind = foeKind(foe), K = FOE_KINDS[kind];
   const k = C.capri && !C.capri.gone ? C.capri : null;
@@ -1778,68 +2188,206 @@ function startFight(foe, cb){
     win:["Told you we're a good team.", "That's what happens when you mess with my host."],
     hack:["Got 'em.", "Their firewall was a joke.", "Watch this.", "Mine now."]
   };
-  const say = t => { if (t) F.log.push(t); };
+  const say = t => { if (t) { F.log.push(t); F.seq.push({t, me:Math.max(0, F.me), them:Math.max(0, F.them)}); } };
   const capSay = arr => { if (k) F.cap = pick(arr); };
   if (k) F.cap = pick(CAP_TALK.start);
-  if (k && (capInit(k).mood === "playful" || k.mood === "proud") && chance(.3)) { F.them -= 8; F.big = [{t:"Capri didn't wait for you: Short Circuit, 8", c:"out"}]; F.fx = {foe:true}; }
+  if (k && (capInit(k).mood === "playful" || k.mood === "proud") && chance(.3)) { F.them -= 8; F.pre = {t:"CAPRI couldn't wait! SHORT CIRCUIT hits for 8!", me:F.me, them:F.them}; }
   const tags = (who) => {
     const t = [];
     if (who === "foe") { if (F.poison) t.push(`Poisoned ${F.poison}`); if (F.bleed) t.push(`Bleeding ${F.bleed}`); if (F.burn) t.push(`Burning ${F.burn}`); if (F.blind) t.push("Blind"); if (F.malf) t.push("Chrome offline"); if (F.rage) t.push("Berserk"); if (kind !== "ganger") t.push(K.label); }
     else { if (F.sandy) t.push("Sandevistan"); if (F.berserk) t.push("Berserk"); if (F.camo) t.push("Camo"); if (F.shield) t.push("Metal shield"); if (F.charge) t.push(`Charge ${F.charge}`); }
     return t.map(x => `<span class="ftag">${esc(x)}</span>`).join("");
   };
-  F.menu = "main";
+  // ---------------------------------------------------------------- Pokémon-style battle screen (display only; the rules above are unchanged)
+  const FAST = !!window.PK_FAST;                              // test bots skip typing and animations
+  const ME = (C.handle || C.first || "You").toUpperCase(), FOE = foe.name.toUpperCase();
+  const myLv = Math.max(1, Math.min(99, 3 + Math.floor(C.age / 3) + Math.floor(C.st.cred / 6) + (C.imp || []).length * 2));
+  const foeLv = Math.max(1, Math.min(99, Math.round(lvl * 9 + (K.hp - 1) * 20 + R(0, 4))));
+  const MOVE_NAME = {strike:"STRIKE", heavy:"HEAVY SWING", guard:"GUARD", dodge:"DODGE", stim:"MAXDOC STIM", flee:"RUN"};
+  const core = [["strike","Strike","Quick hit. Stops wind-ups and uploads"],["heavy","Heavy Swing","Breaks guard and armor"],["guard","Guard","Soaks strikes and counters"],["dodge","Dodge","Slips heavy swings"]];
+  const core4 = core.map(x => x[0]);
+  const hackList = () => ramMax ? HACKS.filter(h => (!h.sk || capSk(h.sk)) && (h.id !== "wall" || (k && (k.stage >= 4 || C.flags.blackwall) && k.bond >= 60))) : [];
   const pct = (a, b) => Math.max(0, Math.round(a / b * 100));
-  const draw = () => {
-    const tell = F.blind ? "They're blind this turn." : F.charged && F.intent === "heavy" ? "Fully wound up: a huge swing is coming. Dodge it!" : F.intent === "upload" && (reads || chance(.6)) ? "They're uploading a quickhack. Hit them to cut it!" : reads ? `${k && !hasImp(C,"optics") && !hasImp(C,"scanner") ? "Capri" : "Kiroshi"}: they're about to ${INTENT[F.intent]}.` : chance(.5 + C.st.cred / 300) ? HINT[F.intent] : "You can't read them.";
-    const core = [["strike","Strike","Stops wind-ups and uploads"],["heavy","Heavy","Breaks guard and armor"],["guard","Guard","Soaks strikes, counters"],["dodge","Dodge","Slips heavy swings"]];
-    const hackList = ramMax ? HACKS.filter(h => (!h.sk || capSk(h.sk)) && (h.id !== "wall" || (k && (k.stage >= 4 || C.flags.blackwall) && k.bond >= 60))) : [];
-    const who = k ? "Capri" : "Cyberdeck";
-    const END = `<em class="tag end">Ends turn</em>`, FREE = `<em class="tag free">Free · then pick a move</em>`;
-    const back = `<button class="fback" data-menu="main">‹ Back</button>`;
-    let menu = "";
-    if (F.menu === "attack") menu = `<div class="fsubhead"><b>Attack</b>${END}</div><div class="fgrid four">${core.map(([id, t, s], i) => `<button class="fopt${id === "strike" ? " lead" : ""}" data-m="${id}"><b><kbd>${i + 1}</kbd>${t}</b><small>${s}</small></button>`).join("")}</div>${back}`;
-    else if (F.menu === "chrome") menu = `<div class="fsubhead"><b>Chrome</b>${END}</div><div class="fgrid">${myRace.map(sk => `<button class="fopt" data-s="${sk}" ${F.cd[sk] ? "disabled" : ""}><b>${esc(SKILLS[sk].name)}${F.cd[sk] ? `<i class="cd">ready in ${F.cd[sk]}</i>` : ""}</b><small>${esc(SKILLS[sk].about)}</small></button>`).join("")}</div>${back}`;
-    else if (F.menu === "capri") menu = `<div class="fsubhead cap"><b>${who} · RAM ${F.ram}/${ramMax}</b>${FREE}</div><div class="fgrid">${hackList.map(h => { const off = h.id === "wall" ? F.wallUsed : F.ram < h.ram; return `<button class="fopt cap${F.hack === h.id ? " on" : ""}" data-h="${h.id}" ${off ? "disabled" : ""}><b>${esc(h.name)}<i class="ram">${h.ram ? h.ram + " RAM" : "once"}</i></b><small>${esc(h.about)}</small></button>`; }).join("")}</div>${back}`;
-    else if (F.menu === "items") menu = `<div class="fsubhead"><b>Items</b></div><div class="fgrid">
-        <button class="fopt" data-m="stim" ${F.stim ? "" : "disabled"}><b>MaxDoc stim<i class="cd">${F.stim} left</i></b><small>Heal 30</small>${END}</button>
-        <button class="fopt" data-m="flee"><b>Run</b><small>Try to get away</small>${END}</button>
-        <button class="fopt" data-m="quick"><b>Auto-resolve</b><small>Skip to the result</small><em class="tag">Ends fight</em></button></div>${back}`;
-    else menu = `<div class="fmain">
-        <button class="fcmd lead" data-menu="attack"><b>Attack</b><small>Strike · Heavy · Guard · Dodge</small>${END}</button>
-        <button class="fcmd" data-menu="chrome" ${myRace.length ? "" : "disabled"}><b>Chrome</b><small>${myRace.length ? myRace.map(sk => SKILLS[sk].name + (F.cd[sk] ? ` (${F.cd[sk]})` : "")).join(" · ") : "No combat chrome"}</small>${myRace.length ? END : ""}</button>
-        <button class="fcmd cap" data-menu="capri" ${hackList.length ? "" : "disabled"}><b>${hackList.length ? who : "Quickhacks"}</b><small>${hackList.length ? `RAM ${F.ram}/${ramMax}` : "Needs Capri or a cyberdeck"}</small>${hackList.length ? FREE : ""}</button>
-        <button class="fcmd" data-menu="items"><b>Items</b><small>Stim ${F.stim} · Run · Auto</small></button></div>`;
-    const queued = F.hack ? `<div class="fqueue"><span><b>${esc(HACKS.find(h => h.id === F.hack).name)}</b> is ready. It fires with your next move.</span><button class="fback" data-unq>Cancel</button></div>` : "";
-    const fx = F.fx || {}; F.fx = null;
-    const big = F.big ? `<div class="fbig">${F.big.map(b => `<span class="${b.c}">${esc(b.t)}</span>`).join("")}</div>` : `<div class="fbig"><span class="neutral">${esc(K.note || "Read their move, then pick yours.")}</span></div>`;
-    const oldBox = document.querySelector("#modal .box"), keep = oldBox ? oldBox.scrollTop : 0;
-    $("#modal").innerHTML = `<div class="modal"><div class="box fightbox fx2" role="dialog" aria-modal="true">
-      <div class="scenebar" style="background-image:url(${sceneURL(foe.scene || "street")})"><h3>${esc(foe.name)}</h3><span>Turn ${F.turn}</span></div>
-      <div class="farena">
-        <div class="fcard me${fx.me ? " hit" : ""}${fx.heal ? " heal" : ""}">${smallPortrait(C)}<div class="fstat"><div class="fname">${esc(C.handle || C.first)}</div>
-          <div class="fhp"><b style="width:${pct(F.me, F.meMax)}%"></b></div><div class="fnum"><span>${Math.max(0, F.me)}/${F.meMax}</span><b>${pct(F.me, F.meMax)}%</b></div><div class="ftags">${tags("me")}</div></div></div>
-        <div class="fcard foe${fx.foe ? " hit" : ""}">${foeSvg(foe.name)}<div class="fstat"><div class="fname">${esc(foe.name)}</div>
-          <div class="fhp"><b style="width:${pct(F.them, F.max)}%"></b></div><div class="fnum"><span>${Math.max(0, F.them)}/${F.max}</span><b>${pct(F.them, F.max)}%</b></div><div class="ftags">${tags("foe")}</div></div></div>
-      </div>
-      ${big}
-      ${F.log.length ? `<details class="fdetail"><summary>What happened</summary><p>${F.log.map(esc).join(" ")}</p></details>` : ""}
-      <div class="ftell"><b>Intel</b> ${esc(tell)}</div>
-      ${k && F.cap ? `<div class="capsay">Capri: “${esc(F.cap)}”</div>` : ""}
-      ${queued}
-      <div class="fmoves">${menu}</div>
-      </div></div>`;
-    document.querySelectorAll("#modal [data-m]").forEach(b => b.onclick = () => act(b.dataset.m));
-    document.querySelectorAll("#modal [data-s]").forEach(b => b.onclick = () => act("skill:" + b.dataset.s));
-    document.querySelectorAll("#modal [data-menu]").forEach(b => b.onclick = () => { F.menu = b.dataset.menu; draw(); });
-    const nb = document.querySelector("#modal .box"); if (nb && keep) nb.scrollTop = keep;
-    document.querySelectorAll("#modal [data-h]").forEach(b => b.onclick = () => { F.hack = F.hack === b.dataset.h ? null : b.dataset.h; F.menu = "main"; draw(); });
-    const uq = document.querySelector("#modal [data-unq]"); if (uq) uq.onclick = () => { F.hack = null; draw(); };
+  const hpCol = p => p > 50 ? "g" : p > 20 ? "y" : "r";
+  const el = id => document.getElementById(id);
+  const snap0 = {creds:C.creds, cred:C.st.cred, followers:C.followers || 0, heat:C.heat, health:C.st.health};
+  F.dMe = F.me; F.dThem = F.max; F.menu = "main"; F.state = "intro"; F.seq = [];
+  const tellNow = () => F.blind ? "They're blind this turn." : F.charged && F.intent === "heavy" ? "Fully wound up! A huge swing is coming. DODGE it!" : F.intent === "upload" && (reads || chance(.6)) ? "They're uploading a quickhack. STRIKE to cut it!" : reads ? `${k && !hasImp(C,"optics") && !hasImp(C,"scanner") ? "Capri" : "Kiroshi"}: they're about to ${INTENT[F.intent]}.` : chance(.5 + C.st.cred / 300) ? HINT[F.intent] : "You can't read them.";
+
+  $("#modal").innerHTML = `<div class="modal pkm"><div class="pk" role="dialog" aria-modal="true" aria-label="Fight: ${esc(foe.name)}">
+    <div class="pk-stage" style="background-image:url(${battleBG(battleScene(foe))})">
+      <div class="pk-hp foe" id="pkhpf"><div class="pk-nm"><b>${esc(FOE)}</b><span>Lv${foeLv}</span></div><div class="pk-bar"><i>HP</i><span><s id="pkbf"></s></span></div><div class="pk-num"><em id="pkpf"></em></div><div class="pk-tags" id="pktf"></div></div>
+      <img class="pk-foe px" id="pkfoe" src="${foeSpriteURL(foe.name)}" alt="${esc(foe.name)}">
+      <img class="pk-me px" id="pkme" src="${backSpriteURL(C)}" alt="You">
+      <div class="pk-hp me" id="pkhpm"><div class="pk-nm"><b>${esc(ME)}</b><span>Lv${myLv}</span></div><div class="pk-bar"><i>HP</i><span><s id="pkbm"></s></span></div><div class="pk-num"><span id="pknum"></span><em id="pkpm"></em></div><div class="pk-tags" id="pktm"></div></div>
+      <div class="pk-flash" id="pkflash"></div>
+    </div>
+    <div class="pk-panel fmoves" id="pkpanel"></div>
+  </div></div>`;
+
+  let shownMe = F.dMe;
+  const setBars = instant => {
+    const bm = el("pkbm"), bf = el("pkbf"); if (!bm) return;
+    const pm = pct(F.dMe, F.meMax), pf = pct(F.dThem, F.max);
+    [bm, bf].forEach(b => b.style.transition = instant || FAST ? "none" : "");
+    bm.style.width = pm + "%"; bm.className = hpCol(pm); bf.style.width = pf + "%"; bf.className = hpCol(pf);
+    el("pkpm").textContent = pm + "%"; el("pkpf").textContent = pf + "%";
+    el("pktf").innerHTML = tags("foe"); el("pktm").innerHTML = tags("me");
+    const target = Math.max(0, Math.round(F.dMe)), from = shownMe, t0 = performance.now();
+    const tick = now => { const t = instant || FAST ? 1 : Math.min(1, (now - t0) / 550); shownMe = Math.round(from + (target - from) * t); const n = el("pknum"); if (n) n.textContent = `${shownMe}/${F.meMax}`; if (t < 1) requestAnimationFrame(tick); };
+    tick(t0);
   };
+  const anim = (id, cls, ms) => { const e = el(id); if (!e || FAST) return; e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), ms); };
+  const persist = fx => { const map = {faintFoe:["pkfoe","faint"], faintMe:["pkme","faint"], flee:["pkme","fleeout"]}; const m = map[fx]; if (m && el(m[0])) el(m[0]).classList.add(m[1]); };
+  const playFx = m => {
+    if (m.fx) persist(m.fx);
+    if (m.me === undefined) return;
+    const dThem = m.them - F.dThem, dMe = m.me - F.dMe;
+    const hacky = /Short Circuit|Reboot Optics|Overheat|Malfunction|Synapse|Contagion|System Collapse|Blackwall|CAPRI used|CYBERDECK used|couldn't wait/i.test(m.t);
+    const dot = /^(Bleeding|Burning|Contagion):/.test(m.t);
+    if (dThem < 0) { if (hacky) anim("pkfoe", "glitch", 650); else if (!dot) anim("pkme", "lunge", 420); setTimeout(() => { anim("pkfoe", "blink", 520); F.dThem = m.them; setBars(); }, FAST || dot || hacky ? 0 : 200); }
+    if (dMe < 0) { anim("pkfoe", "lungef", 420); setTimeout(() => { anim("pkme", "blink", 520); F.dMe = m.me; setBars(); }, FAST ? 0 : 200); }
+    if (dMe > 0) { anim("pkme", "healfx", 650); F.dMe = m.me; setBars(); }
+  };
+  // text box: types out one line at a time; tap / Enter / Z to go on
+  let typer = null, typeFull = "", typeDone = null;
+  const typeText = (t, done) => {
+    const p = el("pkt"); typeFull = t; typeDone = done; let i = 0; clearInterval(typer);
+    typer = setInterval(() => { i += t.length > 60 ? 2 : 1; if (p) p.textContent = t.slice(0, i); if (i >= t.length) { clearInterval(typer); typer = null; const d = typeDone; typeDone = null; d && d(); } }, 22);
+  };
+  const finishType = () => { if (!typer) return false; clearInterval(typer); typer = null; const p = el("pkt"); if (p) p.textContent = typeFull; const d = typeDone; typeDone = null; d && d(); return true; };
+  const showMsgs = (msgs, done) => {
+    F.state = "msg"; F.advance = null;
+    if (FAST) { msgs.forEach(m => { if (m.fx) persist(m.fx); if (m.me !== undefined) { F.dMe = m.me; F.dThem = m.them; } }); setBars(true); done(); return; }
+    const panel = el("pkpanel");
+    panel.innerHTML = `<div class="pk-text full" id="pktext" role="button" tabindex="0" aria-label="Next"><p id="pkt" aria-live="polite"></p><span class="pk-next" id="pknext">▼</span></div>`;
+    let i = 0;
+    const step = () => {
+      if (i >= msgs.length) { done(); return; }
+      const m = msgs[i++]; el("pknext").classList.remove("on"); playFx(m);
+      typeText(m.t, () => { const n = el("pknext"); if (n) n.classList.add("on"); F.advance = () => { F.advance = null; step(); }; });
+    };
+    el("pktext").onclick = () => { if (finishType()) return; if (F.advance) F.advance(); };
+    step();
+  };
+  const flavor = t => t
+    .replace(/^They hit you: (\d+)\.$/, `${FOE} attacks! You take $1.`)
+    .replace(/^Their heavy lands: (\d+)\.$/, `${FOE} lands a HEAVY SWING! You take $1.`)
+    .replace(/^Their quickhack burns through your synapses: (\d+)\.$/, `${FOE} uploads a quickhack! You take $1.`)
+    .replace(/^You hit for (\d+)\.$/, "It hits for $1!");
+  const playTurn = () => {
+    const seq = F.seq, he = F.hackEnd || 0, pre = {me:F.h0.me, them:F.h0.them}, msgs = [];
+    F.seq = [];
+    if (F.firedHack) msgs.push({t:`${k ? "CAPRI" : "CYBERDECK"} used ${F.firedHack.toUpperCase()}!`, ...pre});
+    seq.slice(0, he).forEach(x => msgs.push({...x, t:flavor(x.t)}));
+    const mid = he ? seq[he - 1] : pre, mv = F.lastMove;
+    const mvName = mv && mv.startsWith("skill:") ? SKILLS[mv.slice(6)].name.toUpperCase() : MOVE_NAME[mv];
+    if (mvName) msgs.push({t:`${ME} used ${mvName}!`, me:mid.me, them:mid.them});
+    seq.slice(he).forEach(x => msgs.push({...x, t:flavor(x.t)}));
+    if (k && F.cap) msgs.push({t:`CAPRI: “${F.cap}”`, me:F.me, them:Math.max(0, F.them)});
+    showMsgs(msgs, () => F.pendingEnd ? runEnd() : prompt());
+  };
+  // the command box
+  const prompt = () => {
+    F.state = "prompt"; F.advance = null;
+    const panel = el("pkpanel"); if (!panel) return;
+    const hl = hackList(), tell = tellNow();
+    const END = `<em class="tag end">Ends turn</em>`, FREE = `<em class="tag free">Free, then pick a move</em>`;
+    const head = (t, tag, cls) => `<div class="pk-subhead ${cls || ""}"><b>${t}</b>${tag}<button class="pk-back" data-menu="main">◀ Back</button></div>`;
+    if (F.menu === "main") {
+      panel.innerHTML = `<div class="pk-text"><p class="pk-q">What will <b>${esc(ME)}</b> do?</p><p class="pk-intel">${esc(tell)}</p>${F.hack ? `<p class="pk-loaded">${esc(HACKS.find(h => h.id === F.hack).name)} loaded. Pick a move. <button class="lnk" data-unq>Cancel</button></p>` : ""}</div>
+        <div class="pk-cmd">
+          <button class="pk-c fight" data-menu="attack"><b>FIGHT</b><small>Ends turn</small></button>
+          <button class="pk-c chrome" data-menu="chrome" ${myRace.length ? "" : "disabled"}><b>CHROME</b><small>${myRace.length ? "Ends turn" : "No combat chrome"}</small></button>
+          <button class="pk-c hack" data-menu="capri" ${hl.length ? "" : "disabled"}><b>HACK</b><small>${hl.length ? `Free · RAM ${F.ram}/${ramMax}` : "Needs Capri or a deck"}</small></button>
+          <button class="pk-c bag" data-menu="items"><b>BAG</b><small>Stim · Run</small></button>
+        </div>`;
+    } else {
+      let body = "";
+      if (F.menu === "attack") body = head("FIGHT", END) + `<p class="pk-intel sm">${esc(tell)}</p><div class="pk-grid">${core.map(([id, t, d], i) => `<button class="pk-o" data-m="${id}"><b><kbd>${i + 1}</kbd>${t}</b><small>${d}</small></button>`).join("")}</div>`;
+      if (F.menu === "chrome") body = head("CHROME", END, "yel") + `<p class="pk-intel sm">${esc(tell)}</p><div class="pk-grid">${myRace.map(sk => `<button class="pk-o" data-s="${sk}" ${F.cd[sk] ? "disabled" : ""}><b>${esc(SKILLS[sk].name)}${F.cd[sk] ? `<i>ready in ${F.cd[sk]}</i>` : ""}</b><small>${esc(SKILLS[sk].about)}</small></button>`).join("")}</div>`;
+      if (F.menu === "capri") body = head(`${k ? "CAPRI" : "CYBERDECK"} · RAM ${F.ram}/${ramMax}`, FREE, "grn") + `<div class="pk-grid">${hl.map(h => { const off = h.id === "wall" ? F.wallUsed : F.ram < h.ram; return `<button class="pk-o cap${F.hack === h.id ? " on" : ""}" data-h="${h.id}" ${off ? "disabled" : ""}><b>${esc(h.name)}<i>${h.ram ? h.ram + " RAM" : "once"}</i></b><small>${esc(h.about)}</small></button>`; }).join("")}</div>`;
+      if (F.menu === "items") body = head("BAG", "", "cyan") + `<div class="pk-grid">
+        <button class="pk-o" data-m="stim" ${F.stim ? "" : "disabled"}><b>MaxDoc stim<i>×${F.stim}</i></b><small>Heal 30</small>${END}</button>
+        <button class="pk-o" data-m="flee"><b>Run</b><small>Try to get away</small>${END}</button>
+        <button class="pk-o" data-m="quick"><b>Auto-resolve</b><small>Skip to the result</small><em class="tag">Ends fight</em></button></div>`;
+      panel.innerHTML = `<div class="pk-sub full">${body}</div>`;
+    }
+    panel.querySelectorAll("[data-m]").forEach(b => b.onclick = () => act(b.dataset.m));
+    panel.querySelectorAll("[data-s]").forEach(b => b.onclick = () => act("skill:" + b.dataset.s));
+    panel.querySelectorAll("[data-menu]").forEach(b => b.onclick = () => { F.menu = b.dataset.menu; prompt(); });
+    panel.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { F.hack = F.hack === b.dataset.h ? null : b.dataset.h; F.menu = "main"; prompt(); });
+    const uq = panel.querySelector("[data-unq]"); if (uq) uq.onclick = () => { F.hack = null; prompt(); };
+    if (F.kb) { const first = panel.querySelector(".pk-cmd button:not([disabled]), .pk-grid button:not([disabled])"); if (first) first.focus({preventScroll:true}); }
+  };
+  const intro = () => {
+    const msgs = [{t:kind === "psycho" ? `${FOE} is losing it!` : kind === "boss" ? `${FOE} steps out of the shadows!` : `${FOE} wants to fight!`}, {t:`Go, ${ME}!`}];
+    if (F.pre) msgs.push(F.pre);
+    if (k && F.cap) msgs.push({t:`CAPRI: “${F.cap}”`});
+    F.cap = "";
+    const go = () => { el("pkhpf").classList.add("show"); el("pkhpm").classList.add("show"); setBars(true); showMsgs(msgs, prompt); };
+    if (FAST) { el("pkfoe").classList.add("still"); go(); return; }
+    el("pkflash").classList.add("go"); el("pkfoe").classList.add("in"); el("pkme").classList.add("in");
+    setTimeout(go, 1100);
+  };
+  const key = ev => {
+    if (ev.target.tagName === "INPUT") return;
+    if (F.state === "msg") { if (["Enter", " ", "z", "Z"].includes(ev.key)) { ev.preventDefault(); if (!finishType() && F.advance) F.advance(); } return; }
+    if (F.state !== "prompt") return;
+    const n = +ev.key; if (n >= 1 && n <= 4 && !ev.repeat) { ev.preventDefault(); act(core4[n - 1]); return; }
+    if (["Escape", "x", "X", "Backspace"].includes(ev.key) && F.menu !== "main") { ev.preventDefault(); F.menu = "main"; F.kb = true; prompt(); return; }
+    if (ev.key.startsWith("Arrow")) {
+      ev.preventDefault(); F.kb = true;
+      const btns = [...document.querySelectorAll("#pkpanel .pk-cmd button, #pkpanel .pk-grid button")].filter(b => !b.disabled);
+      if (!btns.length) return;
+      let i = btns.indexOf(document.activeElement); if (i < 0) { btns[0].focus(); return; }
+      i += {ArrowRight:1, ArrowLeft:-1, ArrowDown:2, ArrowUp:-2}[ev.key];
+      btns[Math.max(0, Math.min(btns.length - 1, i))].focus();
+    }
+  };
+  document.addEventListener("keydown", key);
+  // end of the fight: faint, then a results screen with what you gained or lost
+  const end = (win, msg, fled) => {
+    if (F.over) return; F.over = true;
+    let hurt = Math.round((F.meMax - Math.max(0, F.me)) / 4);
+    if (C.st.health - hurt <= 0 && C.st.health > 20) hurt = C.st.health - R(3,8);      // a lost fight only kills you when you were already in bad shape
+    if (hurt > 0) bump("health", -hurt);
+    if (!win && !fled && chance(.35)) C.scars = true;
+    if (!win && !fled) C.hurt = true;
+    C.lossStreak = win ? 0 : fled ? (C.lossStreak || 0) : Math.min(3, (C.lossStreak || 0) + 1);
+    if (win && k) { k.bond = clamp(k.bond + 2); }
+    if (win) C.flags.yearWins = (C.flags.yearWins || 0) + 1;
+    if (!fled) ping(win ? "fight_win" : "fight_loss", `${win ? "Beat" : "Lost to"} ${foe.name}`, true);
+    F.endInfo = {win, msg, fled}; F.pendingEnd = true;
+    if (F.lastMove === "quick" || !F.h0) runEnd(); else playTurn();
+  };
+  const runEnd = () => {
+    F.pendingEnd = false;
+    const {win, msg, fled} = F.endInfo, msgs = [];
+    if (fled) msgs.push({t:"Got away safely!", fx:"flee"});
+    else if (win) { msgs.push({t:`${FOE} is down!`, fx:"faintFoe", me:Math.max(0, F.me), them:0}); if (msg && F.lastMove === "quick") msgs.push({t:msg}); }
+    else msgs.push({t:`${ME} blacked out!`, fx:"faintMe", me:0, them:Math.max(0, F.them)});
+    showMsgs(msgs, results);
+  };
+  const results = () => {
+    document.removeEventListener("keydown", key);
+    const {win, fled} = F.endInfo;
+    const r = after ? cb(win) : null;
+    const rows = [], add = (label, d, money, invert) => { if (!d) return; const good = invert ? d < 0 : d > 0; rows.push(`<li class="${good ? "up" : "down"}"><span>${label}</span><b>${d > 0 ? "+" : "−"}${money ? fmt(Math.abs(d)) : Math.abs(d).toLocaleString()}</b></li>`); };
+    add("Eddies", C.creds - snap0.creds, true); add("Street Cred", C.st.cred - snap0.cred); add("Followers", (C.followers || 0) - snap0.followers); add("Heat", C.heat - snap0.heat, false, true); add("Health", C.st.health - snap0.health);
+    if (win && k) rows.push(`<li class="up"><span>Capri Bond</span><b>+2</b></li>`);
+    const capQ = k ? `<p class="capline">Capri: “${esc(pick(win ? CAP_TALK.win : ["Next time we hit first.", "Get up. I'm not done with this body."]))}”</p>` : "";
+    const panel = el("pkpanel"); F.state = "done"; panel.classList.remove("fmoves");
+    panel.innerHTML = `<div class="pk-res full ${win ? "win" : fled ? "fled" : "lose"}"><h3>${win ? "VICTORY" : fled ? "ESCAPED" : "DEFEAT"}</h3>${typeof r === "string" ? `<p>${esc(r)}</p>` : ""}${rows.length ? `<ul>${rows.join("")}</ul>` : ""}${capQ}<div class="choices"><button class="btn hot" id="fok">Continue</button></div></div>`;
+    el("fok").onclick = () => { if (after) after(r); else cb(win); };
+    if (F.kb) el("fok").focus({preventScroll:true});
+  };
+  document.addEventListener("keydown", ev => { if (ev.key.startsWith("Arrow") || ev.key === "Tab") F.kb = true; }, {once:true});
   const hitFoe = (n, why) => { if (!n) return 0; let d = n; if (kind === "armored" || kind === "boss") { if (!F.malf && why !== "heavy" && why !== "pierce") d = Math.round(d * .6); } if (F.camo && why !== "dot") { d *= 2; F.camo = 0; } if (F.berserk && why !== "dot") d = Math.round(d * 1.3); if (F.sandy && why === "strike") d = Math.round(d * 1.5); F.them -= d; return d; };
   const runHack = () => {
     const h = F.hack; F.hack = null; if (!h) return;
     const H = HACKS.find(x => x.id === h); if (h !== "wall") F.ram -= H.ram; else F.wallUsed = true;
+    F.firedHack = H.name;
     const bond = k ? clamp(k.bond) : 30;
     if (h === "sc") { const d = hitFoe(R(6, 10) + Math.round(bond / 10), "pierce"); say(`Short Circuit: ${d}.`); if (F.intent === "upload") { F.intent = "none"; say("Their upload fries."); } }
     if (h === "optics") { F.blind = 1; say("Reboot Optics: they're blind."); }
@@ -1853,9 +2401,11 @@ function startFight(foe, cb){
   };
   const act = m => {
     if (F.over) return;
-    F.log = []; F.cap = ""; F.h0 = {me:F.me, them:F.them}; F.lastMove = m;
+    if (F.state !== "prompt") return;
+    F.log = []; F.cap = ""; F.h0 = {me:F.me, them:F.them}; F.lastMove = m; F.seq = []; F.firedHack = null; F.hackEnd = 0;
     if (m === "quick") { const w = chance(fightOdds() - .08); end(w, w ? "You won the scrap." : "You lost the scrap."); return; }
     runHack();
+    F.hackEnd = F.seq.length;
     if (F.them <= 0) return next();
     const e = F.blind ? "blind" : F.intent;
     const base = {strike:R(6, 10) + lvl * 2, heavy:R(14, 20) + lvl * 3, upload:R(10, 14) + lvl * 2}[e] || 0;
@@ -1925,37 +2475,9 @@ function startFight(foe, cb){
     ["blind","malf","sandy","berserk","shield","camo"].forEach(x => { if (F[x] > 0) F[x]--; });
     if (k && !F.cap) { if (F.me < 35) capSay(CAP_TALK.low); else if (chance(.3)) capSay(F.intent === "wind" ? ["They're winding up. Interrupt them."] : ["Keep going.", "Left side's open.", "I can see their heartbeat. It's fast."]); }
     F.intent = pickIntent();
-    summarize();
-    draw();
+    playTurn();
   };
-  // the big line under the fighters: what this turn did, in numbers
-  const summarize = () => {
-    if (!F.h0) return;
-    const out = F.h0.them - F.them, inn = F.h0.me - F.me, b = [];
-    b.push(out > 0 ? {t:`You dealt ${out}`, c:"out"} : {t:F.lastMove === "guard" || F.lastMove === "stim" ? "You held back" : "You missed", c:"neutral"});
-    b.push(inn > 0 ? {t:`You took ${inn}`, c:"in"} : inn < 0 ? {t:`You healed ${-inn}`, c:"heal"} : {t:"They didn't touch you", c:"neutral"});
-    F.big = b; F.fx = {foe:out > 0, me:inn > 0, heal:inn < 0};
-    if (F.lastMove && F.lastMove.startsWith("skill:")) F.menu = "main"; else if (core4.includes(F.lastMove)) F.menu = "attack"; else F.menu = "main";
-  };
-  const core4 = ["strike","heavy","guard","dodge"];
-  const key = ev => { if (F.over || ev.target.tagName === "INPUT") return; const n = +ev.key; if (n >= 1 && n <= 4) { ev.preventDefault(); act(core4[n - 1]); } if (ev.key === "Escape" && F.menu !== "main") { ev.preventDefault(); F.menu = "main"; draw(); } };
-  document.addEventListener("keydown", key);
-  const end = (win, msg, fled) => {
-    if (F.over) return; F.over = true; document.removeEventListener("keydown", key);
-    let hurt = Math.round((F.meMax - Math.max(0, F.me)) / 4);
-    if (C.st.health - hurt <= 0 && C.st.health > 20) hurt = C.st.health - R(3,8);      // a lost fight only kills you when you were already in bad shape
-    if (hurt > 0) bump("health", -hurt);
-    if (!win && !fled && chance(.35)) C.scars = true;
-    if (!win && !fled) C.hurt = true;
-    C.lossStreak = win ? 0 : fled ? (C.lossStreak || 0) : Math.min(3, (C.lossStreak || 0) + 1);
-    if (win && k) { k.bond = clamp(k.bond + 2); }
-    if (win) C.flags.yearWins = (C.flags.yearWins || 0) + 1;
-    const capLine_ = k ? `<p class="capline">Capri: “${esc(pick(win ? CAP_TALK.win : ["Next time we hit first.", "Get up. I'm not done with this body."]))}”</p>` : "";
-    $("#modal").innerHTML = `<div class="modal"><div class="box"><h3>${win ? "You won" : fled ? "You ran" : "You lost"}</h3><p>${esc(msg)}</p>${hurt?`<p class="note">Health -${hurt}</p>`:""}${capLine_}<div class="choices"><button class="btn hot" id="fok">Continue</button></div></div></div>`;
-    if (!fled) ping(win ? "fight_win" : "fight_loss", `${win ? "Beat" : "Lost to"} ${foe.name}`, true);
-    $("#fok").onclick = () => cb(win);
-  };
-  draw();
+  intro();
 }
 
 // ------------------------------------------------------------------ pixel scenes: small 160x72 backdrops drawn in code, scaled up crisp
